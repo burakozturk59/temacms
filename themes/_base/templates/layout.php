@@ -41,7 +41,7 @@ $schema = array_filter([
 <?= Theme::headAssets() ?>
 <script type="application/ld+json"><?= json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>
 </head>
-<body class="theme-<?= e($slug) ?><?= mobile_app_enabled() ? ' has-app' : '' ?><?= !empty($meta['overlay']) ? ' header-overlay' : '' ?>">
+<body class="theme-<?= e($slug) ?><?= mobile_app_enabled() ? ' has-app' : '' ?><?= !empty($meta['overlay']) ? ' header-overlay' : '' ?> <?= e(motion_classes()) ?>">
 <a class="skip" href="#main">İçeriğe geç</a>
 <?php if (class_exists('Site', false) && Site::maintenance() && Auth::check()): ?>
 <div class="maintenance-bar" role="status">Bakım modu açık — ziyaretçiler “<?= e(trim((string)setting('maintenance_title', '')) ?: 'Çok yakında') ?>” sayfasını görüyor. <a href="<?= e(admin_url('settings') . '#bakim-modu') ?>">Ayarlar</a></div>
@@ -56,5 +56,6 @@ $schema = array_filter([
 <?php endif; ?>
 <script src="<?= e(url('themes/_base/assets/app.js')) ?>?v=<?= APP_VERSION ?>" defer></script>
 <script src="<?= e(url('themes/_base/assets/base.js')) ?>?v=<?= APP_VERSION ?>" defer></script>
+<?php if (!str_contains(motion_classes(), 'motion-off')): ?><script src="<?= e(url('themes/_base/assets/motion.js')) ?>?v=<?= APP_VERSION ?>" defer></script><?php endif; ?>
 </body>
 </html>

@@ -62,3 +62,18 @@ body{font-size:16.5px}
 /* editorial layer */
 .theme-restoran{--hl-style:italic;--hl-color:var(--c-primary);--hl-mark:color-mix(in srgb,var(--c-accent) 45%,transparent)}
 .theme-restoran .tm-row .testimonial{background:var(--c-surface);border-radius:4px}
+
+/* motion character: slow and cinematic. Long in-out curves, a letterbox curtain from the centre, images drift in like a slow zoom */
+.theme-restoran{--m-ease:cubic-bezier(.65,0,.35,1);--m-scroll-ease:cubic-bezier(.45,0,.55,1);--m-dur:1.6s;--m-step-from:translate3d(0,12px,0);
+  --m-hero-range:1.15;--m-hero-zoom:.08;--m-hero-lift:60px;--m-hero-round:4px;
+  --m-clip-from:inset(50% 0 50% 0);--m-clip-to:inset(0 0 0 0);--m-clip-range:entry 0% cover 58%;
+  --m-swap-scale:1.14;--m-tf-dim:.14;--m-tf-range:cover 10% cover 60%;--m-hs-pace:1.35;--m-inertia:.06}
+.theme-restoran .story-step h3,.theme-restoran .tf-text{font-weight:500}
+.theme-restoran .tf-text{font-style:italic}
+.theme-restoran .story-label{font-family:var(--f-heading);font-style:italic;text-transform:none;letter-spacing:0;font-size:1.15rem;color:var(--c-accent)}
+.theme-restoran .hs-card{border:0;background:transparent;border-radius:2px}
+.theme-restoran .hs-body{padding:16px 2px 0;text-align:center}
+.theme-restoran .hs-meta{justify-content:center}
+.theme-restoran .hs-card h3{font-weight:500;font-style:italic;font-size:1.45rem}
+.theme-restoran .hs-cta{background:var(--c-accent);color:#1d1a16}
+.theme-restoran .section-head-left h2::after{margin-left:0}

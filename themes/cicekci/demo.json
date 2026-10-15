@@ -170,6 +170,44 @@
           }
         },
         {
+          "type": "scroll_story",
+          "data": {
+            "eyebrow": "Bir buketin yolculuğu",
+            "title": "Çiçek halinden *kapınıza*",
+            "subtitle": "Siparişinizdeki her çiçek aynı gün seçilir, dinlendirilir ve elde bağlanır.",
+            "image": "https://images.unsplash.com/photo-1468327768560-75b778cbb551?w=1000&q=80&auto=format&fit=crop",
+            "image_position": "left",
+            "steps": [
+              {
+                "label": "05:30 · Çiçek hali",
+                "title": "Günün en tazesi seçilir",
+                "text": "Her sabah çiçek haline ilk biz gideriz. Sapı sağlam, tomurcuğu yeni açılan çiçekleri tek tek elimizle seçeriz.",
+                "image": "https://images.unsplash.com/photo-1468327768560-75b778cbb551?w=1000&q=80&auto=format&fit=crop"
+              },
+              {
+                "label": "08:00 · Atölye",
+                "title": "Suya kavuşur, dinlenir",
+                "text": "Saplar eğik kesilir, çiçekler serin atölyede birkaç saat suda dinlenir. Böylece evinizde günlerce taze kalır.",
+                "image": "https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=1000&q=80&auto=format&fit=crop"
+              },
+              {
+                "label": "10:00 · Tasarım",
+                "title": "Size özel kurgulanır",
+                "text": "Notunuzu, renk tercihinizi ve özel gününüzü dinler; buketi mevsimin çiçekleriyle elde bağlarız.",
+                "image": "https://images.unsplash.com/photo-1563241527-3004b7be0ffd?w=1000&q=80&auto=format&fit=crop"
+              },
+              {
+                "label": "Aynı gün · Teslimat",
+                "title": "Özenle kapınıza",
+                "text": "Plastiksiz ambalaj, el yazısı not kartı ve serin araçla aynı gün İstanbul'un her yerine teslim ederiz.",
+                "image": "https://images.unsplash.com/photo-1582794543139-8ac9cb0f7b11?w=1000&q=80&auto=format&fit=crop"
+              }
+            ],
+            "button_text": "Sipariş ver",
+            "button_url": "/iletisim"
+          }
+        },
+        {
           "type": "about",
           "data": {
             "eyebrow": "Hikâyemiz",
@@ -193,6 +231,16 @@
             ],
             "button_text": "Bizi tanıyın",
             "button_url": "/hakkimizda"
+          }
+        },
+        {
+          "type": "scroll_text",
+          "data": {
+            "eyebrow": "Felsefemiz",
+            "text": "Bir buket, söylemeye cesaret edemediğiniz her şeyi *usulca* anlatır. Biz yalnızca doğru çiçekleri, doğru zamanda bir araya getiriyoruz.",
+            "caption": "— Flora atölyesi, Kadıköy",
+            "size": "normal",
+            "align": "center"
           }
         },
         {

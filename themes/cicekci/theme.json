@@ -90,6 +90,9 @@
     "text",
     "team",
     "hours",
-    "pricing"
+    "pricing",
+    "scroll_story",
+    "scroll_gallery",
+    "scroll_text"
   ]
 }

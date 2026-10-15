@@ -1,0 +1,20 @@
+{
+  "label": "Sabitlenen hikâye",
+  "description": "Görsel ekranda sabit kalır, yanındaki metin adımları kaydırdıkça değişir. Mobilde adımlar görselleriyle alt alta sıralanır.",
+  "icon": "image",
+  "fields": [
+    {"name": "eyebrow", "type": "text", "label": "Üst etiket"},
+    {"name": "title", "type": "text", "label": "Başlık", "help": "Bir kelimeyi vurgulamak için yıldız içine alın: *taze*"},
+    {"name": "subtitle", "type": "textarea", "label": "Alt başlık", "wide": true},
+    {"name": "image", "type": "image", "label": "Varsayılan görsel", "help": "Kendi görseli olmayan adımlarda bu görsel (veya bir önceki adımın görseli) gösterilir."},
+    {"name": "image_position", "type": "select", "label": "Görsel konumu", "options": {"left": "Solda", "right": "Sağda"}, "default": "left"},
+    {"name": "steps", "type": "repeater", "label": "Adımlar", "item_label": "Adım", "fields": [
+      {"name": "label", "type": "text", "label": "Küçük etiket", "placeholder": "06:00 · Çiçek hali"},
+      {"name": "title", "type": "text", "label": "Başlık"},
+      {"name": "text", "type": "textarea", "label": "Metin", "wide": true},
+      {"name": "image", "type": "image", "label": "Adım görseli (isteğe bağlı)"}
+    ]},
+    {"name": "button_text", "type": "text", "label": "Buton yazısı"},
+    {"name": "button_url", "type": "url", "label": "Buton adresi"}
+  ]
+}

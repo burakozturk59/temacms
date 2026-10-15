@@ -101,6 +101,9 @@
     "hours",
     "contact",
     "gallery",
-    "text"
+    "text",
+    "scroll_story",
+    "scroll_gallery",
+    "scroll_text"
   ]
 }

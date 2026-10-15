@@ -341,6 +341,14 @@ function mobile_app_enabled(): bool
     return setting('mobile_app', '1') !== '0';
 }
 
+/** Body classes for Ayarlar → Hareket: motion-off | motion-subtle | motion-rich, plus motion-inertia. */
+function motion_classes(): string
+{
+    $level = (string)setting('motion_level', 'subtle');
+    $level = in_array($level, ['off', 'subtle', 'rich'], true) ? $level : 'subtle';
+    return 'motion-' . $level . ($level !== 'off' && setting('motion_inertia', '0') === '1' ? ' motion-inertia' : '');
+}
+
 function is_current_url(string $href): bool
 {
     $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';

@@ -101,6 +101,44 @@
           }
         },
         {
+          "type": "scroll_story",
+          "data": {
+            "eyebrow": "Tarladan tabağa",
+            "title": "Bir akşam yemeğinin *hikâyesi*",
+            "subtitle": "Masanıza gelen her tabak, sabahın erken saatlerinde başlayan bir yolculuğun sonu.",
+            "image": "https://images.unsplash.com/photo-1577219491135-ce391730fb2c?w=1000&q=80&auto=format&fit=crop",
+            "image_position": "right",
+            "steps": [
+              {
+                "label": "Sabah",
+                "title": "Üreticiden ilk elden",
+                "text": "Sebzelerimizi Urla ve Seferihisar'daki küçük üreticilerden, balığı her sabah Karaburun'dan alıyoruz.",
+                "image": "https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=1000&q=80&auto=format&fit=crop"
+              },
+              {
+                "label": "Öğleden sonra",
+                "title": "Mutfakta sabırla",
+                "text": "Etlerimiz kendi dolabımızda dinlenir, ekmeğimiz odun fırınında pişer, soslar saatlerce kısık ateşte demlenir.",
+                "image": "https://images.unsplash.com/photo-1577219491135-ce391730fb2c?w=1000&q=80&auto=format&fit=crop"
+              },
+              {
+                "label": "Akşam",
+                "title": "Ateşin başında",
+                "text": "Şef Ali Karaca ve ekibi her tabağı servisten hemen önce, açık mutfakta sizin için hazırlar.",
+                "image": "https://images.unsplash.com/photo-1544025162-d76694265947?w=1000&q=80&auto=format&fit=crop"
+              },
+              {
+                "label": "Sofra",
+                "title": "Paylaşmak için",
+                "text": "Ortaya gelen tabaklar, Ege şarapları ve uzun sohbetler. Lezzet'te akşam yemeği acele etmeden yenir.",
+                "image": "https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?w=1000&q=80&auto=format&fit=crop"
+              }
+            ],
+            "button_text": "Masa ayırtın",
+            "button_url": "/rezervasyon"
+          }
+        },
+        {
           "type": "price_list",
           "data": {
             "eyebrow": "Menü",
@@ -135,6 +173,55 @@
                 "text": "Kordon'a bakan terasımızda gün batımı."
               }
             ]
+          }
+        },
+        {
+          "type": "scroll_gallery",
+          "data": {
+            "eyebrow": "Şefin seçkisi",
+            "title": "İmza *tabaklarımız*",
+            "subtitle": "Mevsime göre değişen menümüzün en çok sevilen tabakları.",
+            "card_size": "tall",
+            "items": [
+              {
+                "image": "https://images.unsplash.com/photo-1544025162-d76694265947?w=900&q=80&auto=format&fit=crop",
+                "tag": "₺680",
+                "title": "Ateşte kaburga",
+                "text": "12 saat dinlendirilmiş dana kaburga, közlenmiş biber ve kekik yağı."
+              },
+              {
+                "image": "https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=900&q=80&auto=format&fit=crop",
+                "tag": "₺520",
+                "title": "Karidesli linguine",
+                "text": "Ege karidesi, sarımsak, taze domates ve limon kabuğu."
+              },
+              {
+                "image": "https://images.unsplash.com/photo-1600891964092-4316c288032e?w=900&q=80&auto=format&fit=crop",
+                "tag": "₺890",
+                "title": "Dana antrikot",
+                "text": "Odun ateşinde, tereyağlı patates püresi ve demi-glace ile."
+              },
+              {
+                "image": "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=900&q=80&auto=format&fit=crop",
+                "tag": "₺420",
+                "title": "Odun fırını pizza",
+                "text": "48 saat mayalanmış hamur, manda mozzarellası ve fesleğen."
+              },
+              {
+                "image": "https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=900&q=80&auto=format&fit=crop",
+                "tag": "₺290",
+                "title": "Mevsim salatası",
+                "text": "Urla'dan gelen yeşillikler, keçi peyniri ve nar ekşisi."
+              },
+              {
+                "image": "https://images.unsplash.com/photo-1488477181946-6428a0291777?w=900&q=80&auto=format&fit=crop",
+                "tag": "₺240",
+                "title": "Çilekli panna cotta",
+                "text": "Vanilyalı krema, taze çilek ve bal kırıntısı."
+              }
+            ],
+            "button_text": "Tüm menüyü görün",
+            "button_url": "/menu"
           }
         },
         {

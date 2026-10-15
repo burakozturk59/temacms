@@ -2,7 +2,7 @@
   const root = document.documentElement;
   root.classList.add('js');
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('motion-off');
 
   // sticky header state
   const header = document.querySelector('[data-header]');

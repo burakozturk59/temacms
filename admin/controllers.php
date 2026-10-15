@@ -468,6 +468,10 @@ final class Admin
                 ['name' => 'app_name', 'type' => 'text', 'label' => 'Ana ekran adı', 'help' => 'Ana ekrana eklendiğinde simgenin altında görünen kısa ad (en fazla 12 karakter önerilir).'],
                 ['name' => 'app_icon', 'type' => 'image', 'label' => 'Uygulama simgesi', 'help' => 'Kare, en az 512×512 PNG. Boşsa site renginden otomatik simge oluşturulur.'],
             ],
+            'Hareket' => [
+                ['name' => 'motion_level', 'type' => 'select', 'label' => 'Hareket seviyesi', 'options' => ['off' => 'Kapalı', 'subtle' => 'Ölçülü', 'rich' => 'Zengin'], 'default' => 'subtle', 'help' => 'Ölçülü: kaydırınca küçülen hero, perde gibi açılan görseller, sabitlenen bölümler. Zengin: aynı efektler daha belirgin, daha çok görselde. Kapalı: giriş ve kaydırma animasyonları kapanır, içerik doğrudan görünür. Ziyaretçi cihazında "hareketi azalt" açıksa efektler her durumda kapalıdır.'],
+                ['name' => 'motion_inertia', 'type' => 'toggle', 'label' => 'Yumuşak kaydırma (inertia)', 'default' => '0', 'help' => 'Fare tekerleğiyle kaydırmayı süzülerek yavaşlatır. Yalnızca masaüstünde çalışır; dokunmatik ekranlar ve klavye etkilenmez.'],
+            ],
             'Bakım modu' => [
                 ['name' => 'maintenance_mode', 'type' => 'toggle', 'label' => 'Bakım / yapım aşamasında modu', 'default' => '0', 'help' => 'Açıkken ziyaretçiler yalnızca "Çok yakında" sayfasını görür. Giriş yapmış yöneticiler siteyi normal görmeye devam eder.'],
                 ['name' => 'maintenance_title', 'type' => 'text', 'label' => 'Başlık', 'placeholder' => 'Çok yakında'],
