@@ -190,6 +190,7 @@ function icon_list(): array
         'wrench'   => 'Anahtar', 'car' => 'Araç', 'shield' => 'Kalkan', 'check' => 'Onay', 'award' => 'Ödül',
         'users'    => 'Ekip', 'calendar' => 'Takvim', 'utensils' => 'Çatal-Bıçak', 'coffee' => 'Kahve', 'flame' => 'Ateş',
         'sparkles' => 'Parıltı', 'settings' => 'Ayar', 'zap' => 'Enerji', 'smile' => 'Gülümseme', 'tag' => 'Etiket',
+        'home' => 'Ev', 'grid' => 'Izgara', 'info' => 'Bilgi', 'image' => 'Görsel', 'user' => 'Kişi',
     ];
 }
 
@@ -222,6 +223,14 @@ function icon(string $name, int $size = 24): string
         'smile'    => '<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/>',
         'tag'      => '<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>',
         'menu'     => '<path d="M4 6h16M4 12h16M4 18h16"/>',
+        'home'     => '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>',
+        'grid'     => '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+        'info'     => '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+        'image'    => '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+        'user'     => '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+        'dots'     => '<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>',
+        'chevron'  => '<path d="m9 18 6-6-6-6"/>',
+        'navigate' => '<path d="m3 11 19-9-9 19-2-8-8-2z"/>',
         'x'        => '<path d="M18 6 6 18M6 6l12 12"/>',
         'arrow'    => '<path d="M5 12h14M12 5l7 7-7 7"/>',
         'whatsapp' => '<path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/>',

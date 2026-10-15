@@ -12,7 +12,8 @@
     "social_instagram": "https://instagram.com/",
     "social_facebook": "https://facebook.com/",
     "header_cta_text": "Rezervasyon",
-    "header_cta_url": "/rezervasyon"
+    "header_cta_url": "/rezervasyon",
+    "app_name": "Lezzet"
   },
   "menus": {
     "header": [

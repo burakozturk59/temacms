@@ -14,6 +14,12 @@ final class Site
             echo "User-agent: *\nDisallow: /" . ADMIN_PATH . "/\nSitemap: " . full_url('sitemap.xml') . "\n";
             exit;
         }
+        if ($path === 'manifest.webmanifest') {
+            self::manifest();
+        }
+        if (preg_match('#^app-icon-(180|192|512)\.png$#', $path, $m)) {
+            self::appIcon((int)$m[1]);
+        }
         if ($path === 'form/contact' && is_post()) {
             self::contact();
         }
@@ -93,6 +99,104 @@ final class Site
             @mail($to, '=?UTF-8?B?' . base64_encode('Yeni mesaj: ' . $name) . '?=', "Ad: $name\nE-posta: $email\nTelefon: $phone\n\n$msg", "Content-Type: text/plain; charset=UTF-8");
         }
         $go('ok');
+    }
+
+    /** Web app manifest so the site can be added to the home screen like an app. */
+    private static function manifest(): never
+    {
+        $c = Theme::options()['colors'] ?? [];
+        $name = (string)setting('site_title', 'Site');
+        $short = (string)setting('app_name', '') ?: (mb_strlen($name) <= 12 ? $name : explode(' ', $name)[0]);
+        header('Content-Type: application/manifest+json; charset=utf-8');
+        header('Cache-Control: public, max-age=3600');
+        echo json_encode([
+            'name' => $name,
+            'short_name' => $short,
+            'description' => (string)setting('meta_description', ''),
+            'lang' => 'tr',
+            'start_url' => url('') ?: '/',
+            'scope' => url('') ?: '/',
+            'display' => 'standalone',
+            'background_color' => $c['bg'] ?? '#ffffff',
+            'theme_color' => $c['bg'] ?? '#ffffff',
+            'icons' => [
+                ['src' => url('app-icon-192.png'), 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any'],
+                ['src' => url('app-icon-512.png'), 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any'],
+                ['src' => url('app-icon-512.png'), 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable'],
+            ],
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        exit;
+    }
+
+    /**
+     * Home-screen icon: the uploaded app icon (resized), else the logo on the theme background,
+     * else a monogram on the primary colour. Cached in storage/cache.
+     */
+    private static function appIcon(int $size): never
+    {
+        $c = Theme::options()['colors'] ?? [];
+        $src = (string)(setting('app_icon', '') ?: '');
+        $logo = (string)setting('logo', '');
+        $title = (string)setting('site_title', 'S');
+        $key = md5(implode('|', [$size, $src, $logo, $title, json_encode($c), APP_VERSION]));
+        $dir = STORAGE . '/cache';
+        $file = "$dir/icon-$size-$key.png";
+        if (!is_file($file) && function_exists('imagecreatetruecolor')) {
+            if (!is_dir($dir)) {
+                mkdir($dir, 0755, true);
+            }
+            $hex = fn(string $h, string $d) => sscanf(preg_match('/^#[0-9a-f]{6}$/i', $h) ? $h : $d, '#%02x%02x%02x');
+            $im = imagecreatetruecolor($size, $size);
+            $local = fn(string $p) => ($p !== '' && str_starts_with($p, 'uploads/') && !str_contains($p, '..') && is_file(ROOT . '/' . $p)) ? ROOT . '/' . $p : null;
+            $load = function (?string $f) {
+                if (!$f) {
+                    return null;
+                }
+                return match (strtolower(pathinfo($f, PATHINFO_EXTENSION))) {
+                    'png' => @imagecreatefrompng($f), 'jpg', 'jpeg' => @imagecreatefromjpeg($f), 'webp' => @imagecreatefromwebp($f), default => null,
+                } ?: null;
+            };
+            if ($img = $load($local($src))) {
+                imagecopyresampled($im, $img, 0, 0, 0, 0, $size, $size, imagesx($img), imagesy($img));
+            } elseif ($img = $load($local($logo))) {
+                [$r, $g, $b] = $hex($c['bg'] ?? '', '#ffffff');
+                imagefill($im, 0, 0, imagecolorallocate($im, $r, $g, $b));
+                $box = (int)($size * 0.62);
+                $ratio = min($box / imagesx($img), $box / imagesy($img));
+                $w = (int)(imagesx($img) * $ratio);
+                $h = (int)(imagesy($img) * $ratio);
+                imagecopyresampled($im, $img, (int)(($size - $w) / 2), (int)(($size - $h) / 2), 0, 0, $w, $h, imagesx($img), imagesy($img));
+            } else {
+                [$r, $g, $b] = $hex($c['primary'] ?? '', '#333333');
+                imagefill($im, 0, 0, imagecolorallocate($im, $r, $g, $b));
+                $white = imagecolorallocate($im, 255, 255, 255);
+                $letter = mb_strtoupper(mb_substr(trim($title) ?: 'S', 0, 1));
+                $font = null;
+                foreach ([THEMES . '/_base/assets/icon-font.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', '/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf', '/System/Library/Fonts/Supplemental/Arial Bold.ttf'] as $f) {
+                    if (is_file($f)) {
+                        $font = $f;
+                        break;
+                    }
+                }
+                if ($font && function_exists('imagettftext')) {
+                    $pt = $size * 0.42;
+                    $bb = imagettfbbox($pt, 0, $font, $letter);
+                    $tw = $bb[2] - $bb[0];
+                    $th = $bb[1] - $bb[7];
+                    imagettftext($im, $pt, 0, (int)(($size - $tw) / 2 - $bb[0]), (int)(($size + $th) / 2 - $bb[1]), $white, $font, $letter);
+                } else {
+                    imagefilledellipse($im, (int)($size / 2), (int)($size / 2), (int)($size * .34), (int)($size * .34), $white);
+                }
+            }
+            imagepng($im, $file);
+        }
+        if (!is_file($file)) {
+            abort(404);
+        }
+        header('Content-Type: image/png');
+        header('Cache-Control: public, max-age=86400');
+        readfile($file);
+        exit;
     }
 
     private static function sitemap(): never

@@ -28,11 +28,17 @@ $related = array_filter(items($coll['key'], 4), fn($r) => $r['id'] !== $item['id
     </div>
   </div>
 </section>
+<?php if ($wa || setting('phone', '')): ?>
+<div class="m-cta">
+  <?php if ($p = setting('phone', '')): ?><a class="m-cta-icon" href="<?= e(phone_href($p)) ?>" aria-label="Hemen ara"><?= icon('phone', 20) ?></a><?php endif; ?>
+  <?php if ($wa): ?><a class="btn btn-primary" target="_blank" rel="noopener" href="<?= e(whatsapp_href($wa, 'Merhaba, "' . $item['title'] . '" hakkında bilgi almak istiyorum.')) ?>"><?= icon('whatsapp', 20) ?> <?= e($coll['cta_text'] ?? 'WhatsApp ile sor') ?></a><?php endif; ?>
+</div>
+<?php endif; ?>
 <?php if ($related): ?>
 <section class="section bg-light">
   <div class="container">
     <div class="section-head"><h2>Diğer <?= e(mb_strtolower($coll['label'])) ?></h2></div>
-    <div class="card-grid cols-3">
+    <div class="card-grid cols-3 m-carousel">
       <?php foreach (array_slice($related, 0, 3) as $r): ?>
         <a class="card item-card" href="<?= e(item_url($coll['key'], $r)) ?>">
           <?php if (!empty($r['data']['image'])): ?><div class="card-img"><img src="<?= e(img($r['data']['image'])) ?>" alt="" loading="lazy"></div><?php endif; ?>

@@ -15,6 +15,10 @@ $cta = setting('header_cta_text', '');
       </ul>
       <?php if ($cta): ?><a class="btn btn-primary header-cta" href="<?= e(url(setting('header_cta_url', '#'))) ?>"><?= e($cta) ?></a><?php endif; ?>
     </nav>
+    <?php if (mobile_app_enabled()): ?>
+      <?php if ($p = setting('phone', '')): ?><a class="appbar-action" href="<?= e(phone_href($p)) ?>" aria-label="Hemen ara"><?= icon('phone', 20) ?></a><?php endif; ?>
+    <?php else: ?>
     <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Menüyü aç" data-nav-toggle><?= icon('menu', 24) ?></button>
+    <?php endif; ?>
   </div>
 </header>

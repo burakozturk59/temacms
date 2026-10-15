@@ -12,7 +12,8 @@
     "social_instagram": "https://instagram.com/",
     "social_facebook": "https://facebook.com/",
     "header_cta_text": "Sipariş ver",
-    "header_cta_url": "/iletisim"
+    "header_cta_url": "/iletisim",
+    "app_name": "Flora"
   },
   "menus": {
     "header": [
@@ -253,7 +254,8 @@
             "collection": "products",
             "limit": "0",
             "columns": "3",
-            "show_filter": "1"
+            "show_filter": "1",
+            "mobile_layout": "grid"
           }
         },
         {

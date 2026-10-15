@@ -23,7 +23,7 @@ final class Exporter
         foreach (Importer::SETTING_KEYS as $k) {
             $v = Settings::get($k);
             if ($v !== null && $v !== '') {
-                $settings[$k] = in_array($k, ['logo', 'favicon'], true) && $copyAssets ? $this->asset((string)$v) : $v;
+                $settings[$k] = in_array($k, ['logo', 'favicon', 'app_icon'], true) && $copyAssets ? $this->asset((string)$v) : $v;
             }
         }
         $pages = [];

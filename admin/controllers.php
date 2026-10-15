@@ -258,6 +258,7 @@ final class Admin
             'fields' => [
                 ['name' => 'label', 'type' => 'text', 'label' => 'Etiket'],
                 ['name' => 'url', 'type' => 'url', 'label' => 'Adres', 'placeholder' => '/hakkimizda veya #iletisim'],
+                ['name' => 'icon', 'type' => 'icon', 'label' => 'Mobil ikon', 'help' => 'Boş bırakılırsa otomatik seçilir.'],
                 ['name' => 'new_tab', 'type' => 'toggle', 'label' => 'Yeni sekmede aç'],
             ],
         ]];
@@ -459,6 +460,12 @@ final class Admin
                 ['name' => 'address', 'type' => 'textarea', 'label' => 'Adres'],
                 ['name' => 'map_embed', 'type' => 'url', 'label' => 'Google Haritalar yerleştirme adresi', 'help' => 'Google Haritalar → Paylaş → Harita yerleştir → iframe içindeki src adresi.', 'wide' => true],
                 ['name' => 'notify_email', 'type' => 'text', 'label' => 'Form bildirim e-postası', 'help' => 'İletişim formu mesajları bu adrese de gönderilir.'],
+            ],
+            'Mobil uygulama' => [
+                ['name' => 'mobile_app', 'type' => 'toggle', 'label' => 'Mobilde uygulama görünümü', 'default' => '1', 'help' => 'Alt sekme çubuğu, alttan açılan menü ve kaydırmalı kartlar.'],
+                ['name' => 'mobile_action', 'type' => 'select', 'label' => 'Ortadaki ana buton', 'options' => ['auto' => 'Otomatik (WhatsApp → Telefon → Üst buton)', 'whatsapp' => 'WhatsApp', 'phone' => 'Telefonla ara', 'cta' => 'Üst menü butonu', 'none' => 'Gösterme'], 'default' => 'auto'],
+                ['name' => 'app_name', 'type' => 'text', 'label' => 'Ana ekran adı', 'help' => 'Ana ekrana eklendiğinde simgenin altında görünen kısa ad (en fazla 12 karakter önerilir).'],
+                ['name' => 'app_icon', 'type' => 'image', 'label' => 'Uygulama simgesi', 'help' => 'Kare, en az 512×512 PNG. Boşsa site renginden otomatik simge oluşturulur.'],
             ],
             'Sosyal medya' => [
                 ['name' => 'social_instagram', 'type' => 'url', 'label' => 'Instagram'],

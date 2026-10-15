@@ -21,7 +21,7 @@ $schema = array_filter([
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title><?= e($title) ?></title>
 <?php if ($desc): ?><meta name="description" content="<?= e($desc) ?>"><?php endif; ?>
 <link rel="canonical" href="<?= e(full_url(current_path())) ?>">
@@ -30,18 +30,26 @@ $schema = array_filter([
 <?php if ($desc): ?><meta property="og:description" content="<?= e($desc) ?>"><?php endif; ?>
 <?php if ($image): ?><meta property="og:image" content="<?= e(preg_match('#^https?://#', $image) ? $image : full_url($image)) ?>"><?php endif; ?>
 <?php if ($fav): ?><link rel="icon" href="<?= e(img($fav)) ?>"><?php endif; ?>
-<meta name="theme-color" content="<?= e(Theme::options()['colors']['primary'] ?? '#000') ?>">
+<meta name="theme-color" content="<?= e(Theme::options()['colors']['bg'] ?? '#ffffff') ?>">
+<link rel="manifest" href="<?= e(url('manifest.webmanifest')) ?>">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="<?= e(setting('app_name', '') ?: setting('site_title')) ?>">
+<link rel="apple-touch-icon" href="<?= e(url('app-icon-180.png')) ?>">
 <?= Theme::headAssets() ?>
 <script type="application/ld+json"><?= json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>
 </head>
-<body class="theme-<?= e($slug) ?>">
+<body class="theme-<?= e($slug) ?><?= mobile_app_enabled() ? ' has-app' : '' ?>">
 <a class="skip" href="#main">İçeriğe geç</a>
 <?= Theme::partial('header') ?>
 <main id="main"><?= $content ?></main>
 <?= Theme::partial('footer') ?>
+<?php if (mobile_app_enabled()): ?><?= Theme::partial('mobile-bar') ?><?php endif; ?>
 <?php if ($wa = setting('whatsapp', '')): ?>
 <a class="wa-float" href="<?= e(whatsapp_href($wa, 'Merhaba, ' . setting('site_title') . ' web sitenizden ulaşıyorum.')) ?>" target="_blank" rel="noopener" aria-label="WhatsApp ile yazın"><?= icon('whatsapp', 28) ?></a>
 <?php endif; ?>
+<script src="<?= e(url('themes/_base/assets/app.js')) ?>?v=<?= APP_VERSION ?>" defer></script>
 <script src="<?= e(url('themes/_base/assets/base.js')) ?>?v=<?= APP_VERSION ?>" defer></script>
 </body>
 </html>

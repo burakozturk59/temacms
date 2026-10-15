@@ -15,7 +15,7 @@ $wa = setting('whatsapp', '');
         <?php foreach ($cats as $c): ?><button type="button" data-cat="<?= e($c) ?>"><?= e($c) ?></button><?php endforeach; ?>
       </div>
     <?php endif; ?>
-    <div class="card-grid cols-<?= (int)($s['columns'] ?? 3) ?>" data-filter-items>
+    <div class="card-grid cols-<?= (int)($s['columns'] ?? 3) ?> m-<?= e(in_array($s['mobile_layout'] ?? '', ['grid', 'list'], true) ? $s['mobile_layout'] : 'carousel') ?>" data-filter-items>
       <?php foreach ($rows as $r): $d = $r['data']; $href = !empty($coll['detail']) ? item_url($key, $r) : ''; ?>
         <article class="card item-card reveal" data-cat="<?= e($d['category'] ?? '') ?>">
           <?php if (!empty($d['image'])): ?>

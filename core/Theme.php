@@ -214,6 +214,7 @@ final class Theme
         }
         $ver = APP_VERSION . '-' . (self::meta()['version'] ?? '1');
         $out .= '<link rel="stylesheet" href="' . url('themes/_base/assets/base.css') . '?v=' . e($ver) . '">';
+        $out .= '<link rel="stylesheet" href="' . url('themes/_base/assets/mobile.css') . '?v=' . e($ver) . '" media="(max-width: 860px)">';
         if (is_file(THEMES . '/' . self::active() . '/assets/style.css')) {
             $out .= '<link rel="stylesheet" href="' . url('themes/' . self::active() . '/assets/style.css') . '?v=' . e($ver) . '">';
         }
@@ -260,6 +261,54 @@ function menu(string $location): array
 {
     $json = DB::value('SELECT items FROM {menus} WHERE location = ?', [$location]);
     return $json ? (json_decode($json, true) ?: []) : [];
+}
+
+/** Icon for a menu link: explicit icon, otherwise guessed from the address/label. */
+function menu_icon(array $m): string
+{
+    if (!empty($m['icon'])) {
+        return (string)$m['icon'];
+    }
+    $u = mb_strtolower(($m['url'] ?? '') . ' ' . ($m['label'] ?? ''));
+    $map = [
+        'home' => ['ana sayfa', 'anasayfa'], 'calendar' => ['rezervasyon', 'randevu'], 'mail' => ['iletisim', 'iletişim'],
+        'info' => ['hakkimizda', 'hakkımızda', 'hakkinda'], 'utensils' => ['menu', 'menü'], 'wrench' => ['hizmet'],
+        'flower' => ['urun', 'ürün', 'cicek', 'çiçek'], 'image' => ['galeri'], 'users' => ['ekip'], 'tag' => ['fiyat', 'paket'],
+    ];
+    if (trim($m['url'] ?? '') === '/') {
+        return 'home';
+    }
+    foreach ($map as $icon => $needles) {
+        foreach ($needles as $n) {
+            if (str_contains($u, $n)) {
+                return $icon;
+            }
+        }
+    }
+    return 'grid';
+}
+
+/** Primary action of the mobile tab bar: WhatsApp, phone or the header button. */
+function mobile_action(): ?array
+{
+    $pref = (string)setting('mobile_action', 'auto');
+    $wa = (string)setting('whatsapp', '');
+    $phone = (string)setting('phone', '');
+    if (($pref === 'auto' || $pref === 'whatsapp') && $wa !== '') {
+        return ['href' => whatsapp_href($wa, 'Merhaba, ' . setting('site_title') . ' web sitenizden ulaşıyorum.'), 'icon' => 'whatsapp', 'label' => 'Yaz', 'external' => true, 'class' => 'is-wa'];
+    }
+    if (($pref === 'auto' || $pref === 'phone' || $pref === 'whatsapp') && $phone !== '') {
+        return ['href' => phone_href($phone), 'icon' => 'phone', 'label' => 'Ara', 'external' => false, 'class' => ''];
+    }
+    if ($pref !== 'none' && ($cta = (string)setting('header_cta_text', '')) !== '') {
+        return ['href' => url((string)setting('header_cta_url', '#')), 'icon' => 'calendar', 'label' => mb_strimwidth($cta, 0, 12, '…'), 'external' => false, 'class' => ''];
+    }
+    return null;
+}
+
+function mobile_app_enabled(): bool
+{
+    return setting('mobile_app', '1') !== '0';
 }
 
 function is_current_url(string $href): bool

@@ -12,7 +12,7 @@ final class Importer
     public const SETTING_KEYS = [
         'site_title', 'tagline', 'logo', 'favicon', 'phone', 'email', 'address', 'whatsapp', 'working_hours',
         'map_embed', 'meta_description', 'footer_text', 'social_instagram', 'social_facebook', 'social_twitter', 'social_youtube',
-        'header_cta_text', 'header_cta_url', 'custom_css',
+        'header_cta_text', 'header_cta_url', 'custom_css', 'mobile_app', 'mobile_action', 'app_name', 'app_icon',
     ];
 
     private string $slug;
@@ -65,7 +65,7 @@ final class Importer
 
         foreach (array_merge($d['settings'] ?? [], $overrides) as $k => $v) {
             if (in_array($k, self::SETTING_KEYS, true)) {
-                Settings::set($k, in_array($k, ['logo', 'favicon'], true) ? $this->image((string)$v) : $v);
+                Settings::set($k, in_array($k, ['logo', 'favicon', 'app_icon'], true) ? $this->image((string)$v) : $v);
             }
         }
         if (!empty($d['options']) && is_array($d['options'])) {

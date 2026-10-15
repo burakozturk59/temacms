@@ -53,3 +53,12 @@ h3{font-size:1.45rem;letter-spacing:.01em}
 .wa-float{border-radius:8px}
 .footer-bottom{border-top-color:rgba(255,255,255,.08)}
 .site-footer{border-top:4px solid var(--c-primary)}
+
+/* mobile app shell: dark bars to match the header */
+@media (max-width:860px){
+  .theme-tamirci{--appbar-bg:var(--c-dark);--tabbar-bg:rgba(11,15,20,.94);--tabbar-fg:rgba(255,255,255,.62);--tabbar-active:var(--c-primary);--tabbar-ring:#0b0f14}
+  .theme-tamirci .tabbar{border-color:rgba(255,255,255,.08)}
+  .theme-tamirci .tab-main{color:#fff}
+  .theme-tamirci .appbar-action{background:var(--c-primary);color:#fff}
+  .theme-tamirci .site-footer{border-radius:0}
+}
