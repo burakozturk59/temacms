@@ -7,7 +7,7 @@ define('THEMES', ROOT . '/themes');
 define('UPLOADS', ROOT . '/uploads');
 define('STORAGE', ROOT . '/storage');
 define('CONFIG_FILE', ROOT . '/config.php');
-define('APP_VERSION', '1.2.0');
+define('APP_VERSION', '1.3.0');
 
 mb_internal_encoding('UTF-8');
 date_default_timezone_set('Europe/Istanbul');
@@ -25,6 +25,8 @@ require CORE . '/Exporter.php';
 require CORE . '/Schema.php';
 require CORE . '/DemoPreview.php';
 require CORE . '/Seo.php';
+require CORE . '/SeoAnalyzer.php';
+require CORE . '/SeoAudit.php';
 require CORE . '/Redirects.php';
 require CORE . '/Sitemap.php';
 

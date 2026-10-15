@@ -64,7 +64,8 @@ final class Admin
         ];
         $messages = DB::all('SELECT * FROM {messages} ORDER BY id DESC LIMIT 5');
         $pages = DB::all('SELECT id, title, slug, status, is_home, updated_at FROM {pages} ORDER BY updated_at DESC LIMIT 5');
-        self::view('dashboard', compact('stats', 'messages', 'pages'), 'Genel bakış');
+        $audit = Auth::isAdmin() ? SeoAudit::run() : null;
+        self::view('dashboard', compact('stats', 'messages', 'pages', 'audit'), 'Genel bakış');
     }
 
     /* ---------- pages ---------- */
@@ -85,36 +86,15 @@ final class Admin
         $errors = [];
 
         if (is_post()) {
-            $title = mb_substr(trim(strip_tags((string)($_POST['title'] ?? ''))), 0, 200);
-            $slug = slugify((string)($_POST['slug'] ?? '') ?: $title);
+            $row = self::pageRowFromPost($schemas, $id);
+            $title = $row['title'];
+            $slug = $row['slug'];
             if ($title === '') {
                 $errors[] = 'Sayfa başlığı zorunludur.';
             }
             if (DB::value('SELECT id FROM {pages} WHERE slug = ? AND id <> ?', [$slug, $id])) {
                 $errors[] = 'Bu adres (slug) başka bir sayfada kullanılıyor.';
             }
-            $sections = [];
-            foreach ((array)($_POST['sections'] ?? []) as $sec) {
-                $type = (string)($sec['type'] ?? '');
-                if (!isset($schemas[$type])) {
-                    continue;
-                }
-                $sections[] = [
-                    'type' => $type,
-                    'hidden' => !empty($sec['hidden']),
-                    'data' => Fields::sanitizeAll(self::sectionFields($schemas[$type]), $sec['data'] ?? []),
-                ];
-            }
-            $row = [
-                'title' => $title, 'slug' => $slug,
-                'status' => ($_POST['status'] ?? '') === 'draft' ? 'draft' : 'published',
-                'is_home' => !empty($_POST['is_home']) ? 1 : 0,
-                'sections' => json_encode($sections, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-                'meta_title' => mb_substr(trim(strip_tags((string)($_POST['meta_title'] ?? ''))), 0, 200) ?: null,
-                'meta_description' => mb_substr(trim(strip_tags((string)($_POST['meta_description'] ?? ''))), 0, 300) ?: null,
-                'seo' => json_encode(array_filter(Fields::sanitizeAll(self::seoFields(false), $_POST['seo'] ?? []), fn($v) => $v !== '' && $v !== '0'), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-                'updated_at' => date('Y-m-d H:i:s'),
-            ];
             if (!$errors) {
                 if ($row['is_home']) {
                     DB::query('UPDATE {pages} SET is_home = 0');
@@ -209,21 +189,15 @@ final class Admin
         }
         $errors = [];
         if (is_post()) {
-            $title = mb_substr(trim(strip_tags((string)($_POST['title'] ?? ''))), 0, 200);
-            $slug = slugify((string)($_POST['slug'] ?? '') ?: $title);
+            $row = self::itemRowFromPost($coll, $id);
+            $title = $row['title'];
+            $slug = $row['slug'];
             if ($title === '') {
                 $errors[] = 'Başlık zorunludur.';
             }
             if (DB::value('SELECT id FROM {items} WHERE collection = ? AND slug = ? AND id <> ?', [$key, $slug, $id])) {
                 $errors[] = 'Bu adres (slug) kullanılıyor.';
             }
-            $row = [
-                'title' => $title, 'slug' => $slug,
-                'status' => ($_POST['status'] ?? '') === 'draft' ? 'draft' : 'published',
-                'data' => json_encode(Fields::sanitizeAll($coll['fields'] ?? [], $_POST['data'] ?? []), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-                'seo' => json_encode(array_filter(Fields::sanitizeAll(self::seoFields(true), $_POST['seo'] ?? []), fn($v) => $v !== '' && $v !== '0'), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-                'updated_at' => date('Y-m-d H:i:s'),
-            ];
             if (!$errors) {
                 $base = ($coll['slug'] ?? $key) . '/';
                 if ($id) {
@@ -331,6 +305,13 @@ final class Admin
             redirect(admin_url('media'));
         }
         json_out(['files' => $out, 'errors' => $errors], $out ? 200 : 422);
+    }
+
+    public static function mediaAlt(int $id): never
+    {
+        $alt = mb_substr(trim(strip_tags((string)($_POST['alt'] ?? ''))), 0, 250);
+        DB::update('media', ['alt' => $alt !== '' ? $alt : null], ['id' => $id]);
+        json_out(['ok' => true, 'alt' => $alt]);
     }
 
     public static function mediaOptimize(): never
@@ -581,10 +562,96 @@ final class Admin
 
     /* ---------- SEO ---------- */
 
+    /** Page row built from the editor form (shared by save and live SEO analysis). Includes the SEO score. */
+    private static function pageRowFromPost(array $schemas, int $id): array
+    {
+        $title = mb_substr(trim(strip_tags((string)($_POST['title'] ?? ''))), 0, 200);
+        $sections = [];
+        foreach ((array)($_POST['sections'] ?? []) as $sec) {
+            $type = (string)($sec['type'] ?? '');
+            if (!isset($schemas[$type])) {
+                continue;
+            }
+            $sections[] = [
+                'type' => $type,
+                'hidden' => !empty($sec['hidden']),
+                'data' => Fields::sanitizeAll(self::sectionFields($schemas[$type]), $sec['data'] ?? []),
+            ];
+        }
+        $seo = array_filter(Fields::sanitizeAll(self::seoFields(false), $_POST['seo'] ?? []), fn($v) => $v !== '' && $v !== '0');
+        $row = [
+            'title' => $title, 'slug' => slugify((string)($_POST['slug'] ?? '') ?: $title),
+            'status' => ($_POST['status'] ?? '') === 'draft' ? 'draft' : 'published',
+            'is_home' => !empty($_POST['is_home']) ? 1 : 0,
+            'sections' => json_encode($sections, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            'meta_title' => mb_substr(trim(strip_tags((string)($_POST['meta_title'] ?? ''))), 0, 200) ?: null,
+            'meta_description' => mb_substr(trim(strip_tags((string)($_POST['meta_description'] ?? ''))), 0, 300) ?: null,
+            'updated_at' => date('Y-m-d H:i:s'),
+        ];
+        $row['seo'] = json_encode($seo, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $analysis = SeoAnalyzer::analyze(SeoAnalyzer::pageContext($row), (string)($seo['focus'] ?? ''), 'page:' . $id);
+        if (!empty($seo['focus'])) {
+            $seo['score'] = $analysis['score'];
+        }
+        $row['seo'] = json_encode($seo, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        self::$lastAnalysis = $analysis;
+        return $row;
+    }
+
+    private static function itemRowFromPost(array $coll, int $id): array
+    {
+        $title = mb_substr(trim(strip_tags((string)($_POST['title'] ?? ''))), 0, 200);
+        $data = Fields::sanitizeAll($coll['fields'] ?? [], $_POST['data'] ?? []);
+        $seo = array_filter(Fields::sanitizeAll(self::seoFields(true), $_POST['seo'] ?? []), fn($v) => $v !== '' && $v !== '0');
+        $row = [
+            'title' => $title, 'slug' => slugify((string)($_POST['slug'] ?? '') ?: $title),
+            'status' => ($_POST['status'] ?? '') === 'draft' ? 'draft' : 'published',
+            'data' => json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            'seo' => json_encode($seo, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            'updated_at' => date('Y-m-d H:i:s'),
+        ];
+        $analysis = SeoAnalyzer::analyze(SeoAnalyzer::itemContext($row, $coll), (string)($seo['focus'] ?? ''), 'item:' . $id);
+        if (!empty($seo['focus'])) {
+            $seo['score'] = $analysis['score'];
+        }
+        $row['seo'] = json_encode($seo, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        self::$lastAnalysis = $analysis;
+        return $row;
+    }
+
+    private static ?array $lastAnalysis = null;
+
+    /** Live analysis for the editor sidebar: same form fields as save, nothing is written. */
+    public static function seoAnalyze(): never
+    {
+        $type = (string)($_POST['_kind'] ?? 'page');
+        $id = (int)($_POST['_id'] ?? 0);
+        if ($type === 'item') {
+            $coll = self::coll((string)($_POST['_collection'] ?? ''));
+            $row = self::itemRowFromPost($coll, $id);
+            $ctx = SeoAnalyzer::itemContext($row, $coll);
+            $path = ($coll['slug'] ?? $coll['key']) . '/' . $row['slug'];
+        } else {
+            $row = self::pageRowFromPost(Theme::sectionSchemas(), $id);
+            $ctx = SeoAnalyzer::pageContext($row);
+            $path = $row['is_home'] ? '' : $row['slug'];
+        }
+        $a = self::$lastAnalysis;
+        $seo = Seo::pageSeo($ctx);
+        $img = Seo::image($ctx);
+        json_out([
+            'score' => $a['score'], 'focus' => $a['focus'], 'words' => $a['words'], 'hasFocus' => $a['focus'] !== '',
+            'groups' => SeoAnalyzer::GROUPS, 'checks' => $a['checks'],
+            'serp' => ['title' => Seo::title($ctx), 'url' => preg_replace('#^https?://#', '', full_url($path)), 'desc' => Seo::description($ctx)],
+            'og' => ['title' => $seo['og_title'] ?? Seo::title($ctx), 'desc' => $seo['og_description'] ?? Seo::description($ctx), 'image' => $img ? Seo::absolute($img) : '', 'host' => (string)($_SERVER['HTTP_HOST'] ?? '')],
+        ]);
+    }
+
+
     /** Per page/item SEO fields (stored in the seo JSON column). Pages keep title/description in their own columns. */
     public static function seoFields(bool $withMeta): array
     {
-        $f = [];
+        $f = [['name' => 'focus', 'type' => 'text', 'label' => 'Odak anahtar kelime', 'placeholder' => 'örn. kadıköy çiçekçi', 'help' => 'Bu sayfanın Google\'da çıkmasını istediğiniz arama.']];
         if ($withMeta) {
             $f[] = ['name' => 'title', 'type' => 'text', 'label' => 'SEO başlığı', 'help' => 'Boşsa başlık şablonu kullanılır. Değişkenler: %title% %site% %sep%'];
             $f[] = ['name' => 'description', 'type' => 'textarea', 'label' => 'Meta açıklama', 'rows' => 3, 'help' => '150–160 karakter idealdir. Boşsa kısa açıklamadan üretilir.'];
@@ -670,7 +737,7 @@ final class Admin
         }
         $redirects = DB::all('SELECT * FROM {redirects} ORDER BY id DESC LIMIT 500');
         $notFound = DB::all('SELECT * FROM {not_found} ORDER BY hits DESC, last_seen DESC LIMIT 300');
-        self::view('seo', ['groups' => $groups, 'values' => Settings::all(), 'redirects' => $redirects, 'notFound' => $notFound], 'SEO');
+        self::view('seo', ['groups' => $groups, 'values' => Settings::all(), 'redirects' => $redirects, 'notFound' => $notFound, 'audit' => SeoAudit::run()], 'SEO');
     }
 
     public static function seoRedirectSave(): never

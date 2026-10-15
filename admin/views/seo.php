@@ -1,5 +1,6 @@
-<?php /** @var array $groups @var array $values @var array $redirects @var array $notFound */
-$tabs = array_merge(array_keys($groups), ['Yönlendirmeler', '404 kayıtları']);
+<?php /** @var array $groups @var array $values @var array $redirects @var array $notFound @var array $audit */
+$tabs = array_merge(['Denetim'], array_keys($groups), ['Yönlendirmeler', '404 kayıtları']);
+$levels = ['critical' => ['Kritik', 'lvl-critical'], 'warning' => ['Uyarı', 'lvl-warning'], 'info' => ['Öneri', 'lvl-info']];
 $codes = Redirects::CODES;
 ?>
 <div class="seo-links">
@@ -19,11 +20,39 @@ $codes = Redirects::CODES;
     <?php endforeach; ?>
   </div>
 
+  <section class="card tab-panel" data-panel="denetim">
+    <div class="audit-head">
+      <?= SeoAudit::ring($audit['score'], 84) ?>
+      <div>
+        <h2>SEO sağlığı</h2>
+        <p class="muted small">İçerik puanlarının ortalaması ve site geneli sorunlara göre hesaplanır. Her kaydettiğinizde güncellenir.</p>
+      </div>
+    </div>
+    <?php if (!$audit['issues']): ?><div class="alert alert-success">Hiç sorun bulunamadı. Harika!</div><?php endif; ?>
+    <div class="audit-list">
+      <?php foreach ($audit['issues'] as $iss): [$lvlLabel, $lvlCls] = $levels[$iss['level']]; ?>
+        <details class="audit-item <?= $lvlCls ?>"<?= $iss['level'] === 'critical' ? ' open' : '' ?>>
+          <summary><span class="lvl"><?= $lvlLabel ?></span><strong><?= e($iss['title']) ?></strong><?php if ($iss['items']): ?><em><?= count($iss['items']) ?></em><?php endif; ?></summary>
+          <div class="audit-body">
+            <p><?= e($iss['detail']) ?></p>
+            <?php if ($iss['items']): ?>
+              <ul><?php foreach (array_slice($iss['items'], 0, 30) as $it): ?><li><a href="<?= e($it['link']) ?>"><?= e($it['label']) ?></a></li><?php endforeach; ?></ul>
+            <?php endif; ?>
+            <?php if ($iss['link']): ?><a class="btn btn-sm" href="<?= e($iss['link']) ?>" data-goto-tab>Düzelt →</a><?php endif; ?>
+          </div>
+        </details>
+      <?php endforeach; ?>
+    </div>
+    <?php if ($audit['ok']): ?>
+      <ul class="audit-ok"><?php foreach ($audit['ok'] as $o): ?><li>✓ <?= e($o) ?></li><?php endforeach; ?></ul>
+    <?php endif; ?>
+  </section>
+
   <form method="post" data-unsaved>
     <?= csrf_field() ?>
     <input type="hidden" name="_tab" value="genel" data-current-tab>
-    <?php $i = 0; foreach ($groups as $label => $fields): ?>
-      <section class="card tab-panel" data-panel="<?= e(slugify($label)) ?>" <?= $i++ === 0 ? '' : 'hidden' ?>>
+    <?php foreach ($groups as $label => $fields): ?>
+      <section class="card tab-panel" data-panel="<?= e(slugify($label)) ?>" hidden>
         <?php if ($label === 'Genel'): ?>
           <div class="serp-preview" aria-label="Google önizlemesi">
             <small>Ana sayfanın Google'daki görünümü</small>
@@ -109,6 +138,11 @@ $codes = Redirects::CODES;
   // open the tab named in the URL hash and remember the active one for the redirect after saving
   const show = name => { const b = document.querySelector('[data-tab="' + name + '"]'); if (b) b.click(); };
   if (location.hash) show(decodeURIComponent(location.hash.slice(1)));
+  // "Düzelt" links pointing at another tab of this page
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-goto-tab]');
+    if (a && a.pathname === location.pathname && a.hash) { e.preventDefault(); show(a.hash.slice(1)); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  });
   document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => {
     const f = document.querySelector('[data-current-tab]'); if (f) f.value = b.dataset.tab;
     history.replaceState(null, '', '#' + b.dataset.tab);
