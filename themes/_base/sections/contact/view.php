@@ -1,9 +1,12 @@
 <?php
 $status = $_GET['form'] ?? '';
-$msgs = ['ok' => ['success', 'Mesajınız alındı. En kısa sürede dönüş yapacağız.'], 'invalid' => ['error', 'Lütfen adınızı, mesajınızı ve e-posta ya da telefon bilginizi girin.'], 'expired' => ['error', 'Oturum süresi doldu, lütfen tekrar deneyin.'], 'limit' => ['error', 'Çok fazla mesaj gönderildi. Lütfen biraz sonra tekrar deneyin.']];
+$msgs = ['ok' => ['success', 'Mesajınız alındı. En kısa sürede dönüş yapacağız.'], 'invalid' => ['error', 'Lütfen işaretli alanları kontrol edin.'], 'expired' => ['error', 'Oturum süresi doldu, lütfen tekrar deneyin.'], 'limit' => ['error', 'Çok fazla mesaj gönderildi. Lütfen biraz sonra tekrar deneyin.']];
 $subjects = array_filter(array_map('trim', explode("\n", (string)($s['subject_options'] ?? ''))));
 $map = setting('map_embed', '');
 $back = '/' . current_path();
+$booking = in_array($s['booking'] ?? '', ['appointment', 'reservation'], true) ? $s['booking'] : 'none';
+$privacy = Privacy::privacyUrl();
+$fid = 'f-' . $section_id;
 ?>
 <section id="<?= e($section_id) ?>" class="section contact <?= e(section_bg($s)) ?>">
   <div class="container">
@@ -17,24 +20,38 @@ $back = '/' . current_path();
         <?php if ($h = setting('working_hours', '')): ?><div class="info-row"><span class="feature-icon"><?= icon('clock', 22) ?></span><span><small>Çalışma saatleri</small><strong><?= e($h) ?></strong></span></div><?php endif; ?>
       </div>
       <?php if (($s['show_form'] ?? '1') === '1'): ?>
-      <form class="contact-form card reveal" id="iletisim-formu" method="post" action="<?= e(url('form/contact')) ?>">
+      <form class="contact-form card reveal" id="iletisim-formu" method="post" action="<?= e(url('form/contact')) ?>" novalidate data-ajax-form>
         <h3><?= e($s['form_title'] ?? 'Bize yazın') ?></h3>
         <?php if (DemoPreview::active()): ?><div class="form-alert form-success">Bu bir demo önizlemesidir; form gönderimi kapalıdır.</div><?php endif; ?>
-        <?php if (isset($msgs[$status])): ?><div class="form-alert form-<?= $msgs[$status][0] ?>"><?= e($msgs[$status][1]) ?></div><?php endif; ?>
+        <div class="form-alert<?= isset($msgs[$status]) ? ' form-' . $msgs[$status][0] : '' ?>" role="status" aria-live="polite" data-form-status<?= isset($msgs[$status]) ? '' : ' hidden' ?>><?= isset($msgs[$status]) ? e($msgs[$status][1]) : '' ?></div>
         <?= csrf_field() ?>
         <input type="hidden" name="_back" value="<?= e($back) ?>">
         <input type="hidden" name="_ts" value="<?= time() ?>">
+        <input type="hidden" name="_booking" value="<?= e($booking) ?>">
         <div class="hp" aria-hidden="true"><label>Web sitesi<input name="website" tabindex="-1" autocomplete="off"></label></div>
         <div class="form-row">
-          <label>Adınız<input name="name" required maxlength="150" autocomplete="name"></label>
-          <label>Telefon<input name="phone" type="tel" maxlength="50" autocomplete="tel"></label>
+          <div class="ff"><label for="<?= $fid ?>-name">Adınız <span aria-hidden="true">*</span></label><input id="<?= $fid ?>-name" name="name" required maxlength="150" autocomplete="name" aria-describedby="<?= $fid ?>-name-err"><small class="ff-err" id="<?= $fid ?>-name-err"></small></div>
+          <div class="ff"><label for="<?= $fid ?>-phone">Telefon</label><input id="<?= $fid ?>-phone" name="phone" type="tel" maxlength="50" autocomplete="tel" inputmode="tel" aria-describedby="<?= $fid ?>-phone-err"><small class="ff-err" id="<?= $fid ?>-phone-err"></small></div>
         </div>
-        <label>E-posta<input name="email" type="email" maxlength="190" autocomplete="email"></label>
-        <?php if ($subjects): ?>
-          <label>Konu<select name="subject"><?php foreach ($subjects as $sub): ?><option><?= e($sub) ?></option><?php endforeach; ?></select></label>
+        <div class="ff"><label for="<?= $fid ?>-email">E-posta</label><input id="<?= $fid ?>-email" name="email" type="email" maxlength="190" autocomplete="email" aria-describedby="<?= $fid ?>-email-err"><small class="ff-err" id="<?= $fid ?>-email-err"></small></div>
+        <?php if ($booking !== 'none'): ?>
+          <div class="form-row form-row-<?= $booking === 'reservation' ? '3' : '2' ?>">
+            <div class="ff"><label for="<?= $fid ?>-date">Tarih <span aria-hidden="true">*</span></label><input id="<?= $fid ?>-date" name="date" type="date" required min="<?= date('Y-m-d') ?>" aria-describedby="<?= $fid ?>-date-err"><small class="ff-err" id="<?= $fid ?>-date-err"></small></div>
+            <div class="ff"><label for="<?= $fid ?>-time">Saat <span aria-hidden="true">*</span></label><input id="<?= $fid ?>-time" name="time" type="time" required step="900" aria-describedby="<?= $fid ?>-time-err"><small class="ff-err" id="<?= $fid ?>-time-err"></small></div>
+            <?php if ($booking === 'reservation'): ?>
+              <div class="ff"><label for="<?= $fid ?>-guests">Kişi sayısı <span aria-hidden="true">*</span></label><input id="<?= $fid ?>-guests" name="guests" type="number" required min="1" max="50" value="2" inputmode="numeric" aria-describedby="<?= $fid ?>-guests-err"><small class="ff-err" id="<?= $fid ?>-guests-err"></small></div>
+            <?php endif; ?>
+          </div>
         <?php endif; ?>
-        <label>Mesajınız<textarea name="message" rows="4" required maxlength="5000"></textarea></label>
-        <button class="btn btn-primary btn-block" type="submit"<?= DemoPreview::active() ? ' disabled' : '' ?>><?= e($s['button_text'] ?? 'Gönder') ?></button>
+        <?php if ($subjects): ?>
+          <div class="ff"><label for="<?= $fid ?>-subject">Konu</label><select id="<?= $fid ?>-subject" name="subject"><?php foreach ($subjects as $sub): ?><option><?= e($sub) ?></option><?php endforeach; ?></select></div>
+        <?php endif; ?>
+        <div class="ff"><label for="<?= $fid ?>-message"><?= $booking === 'none' ? 'Mesajınız' : 'Notunuz' ?><?= $booking === 'none' ? ' <span aria-hidden="true">*</span>' : '' ?></label><textarea id="<?= $fid ?>-message" name="message" rows="4"<?= $booking === 'none' ? ' required' : '' ?> maxlength="5000" aria-describedby="<?= $fid ?>-message-err"></textarea><small class="ff-err" id="<?= $fid ?>-message-err"></small></div>
+        <?php if (Privacy::formConsent()): ?>
+          <div class="ff ff-check"><label><input type="checkbox" name="consent" value="1" required aria-describedby="<?= $fid ?>-consent-err"> <span><?php if ($privacy): ?><a href="<?= e(url($privacy)) ?>" target="_blank">KVKK aydınlatma metnini</a><?php else: ?>KVKK aydınlatma metnini<?php endif; ?> okudum, bilgilerimin bu talep için işlenmesini kabul ediyorum.</span></label><small class="ff-err" id="<?= $fid ?>-consent-err"></small></div>
+        <?php endif; ?>
+        <p class="form-note muted small">Telefon veya e-postadan en az birini yazın; size buradan döneceğiz.</p>
+        <button class="btn btn-primary btn-block" type="submit"<?= DemoPreview::active() ? ' disabled' : '' ?>><span class="btn-label"><?= e($s['button_text'] ?? 'Gönder') ?></span><span class="btn-spinner" aria-hidden="true"></span></button>
       </form>
       <?php endif; ?>
     </div>

@@ -6,7 +6,11 @@
     <dt>Gönderen</dt><dd><?= e($m['name']) ?></dd>
     <?php if ($m['email']): ?><dt>E-posta</dt><dd><a href="mailto:<?= e($m['email']) ?>"><?= e($m['email']) ?></a></dd><?php endif; ?>
     <?php if ($m['phone']): ?><dt>Telefon</dt><dd><a href="<?= e(phone_href($m['phone'])) ?>"><?= e($m['phone']) ?></a></dd><?php endif; ?>
-    <dt>Tarih</dt><dd><?= e(date('d.m.Y H:i', strtotime($m['created_at']))) ?></dd>
+    <?php $meta = json_decode((string)($m['meta'] ?? ''), true) ?: []; if (!empty($meta['date'])): ?>
+      <dt><?= ($meta['booking'] ?? '') === 'reservation' ? 'Rezervasyon' : 'Randevu' ?></dt><dd><strong><?= e(date('d.m.Y', strtotime($meta['date']))) ?> · <?= e($meta['time'] ?? '') ?></strong><?= isset($meta['guests']) ? ' · ' . (int)$meta['guests'] . ' kişi' : '' ?></dd>
+    <?php endif; ?>
+    <dt>Gönderilme</dt><dd><?= e(date('d.m.Y H:i', strtotime($m['created_at']))) ?></dd>
+    <?php if (!empty($meta['consent_at'])): ?><dt>KVKK onayı</dt><dd><?= e(date('d.m.Y H:i', strtotime($meta['consent_at']))) ?></dd><?php endif; ?>
     <dt>Sayfa</dt><dd><?= e($m['page']) ?></dd>
   </dl>
   <div class="message-body"><?= nl2br(e($m['message'])) ?></div>

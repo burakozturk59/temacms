@@ -3,13 +3,62 @@
   "description": "İletişim bilgileri, form ve harita. Bilgiler Ayarlar > İletişim'den gelir.",
   "icon": "mail",
   "fields": [
-    {"name": "eyebrow", "type": "text", "label": "Üst etiket"},
-    {"name": "title", "type": "text", "label": "Başlık"},
-    {"name": "subtitle", "type": "textarea", "label": "Alt başlık", "wide": true},
-    {"name": "show_form", "type": "toggle", "label": "Formu göster", "default": "1"},
-    {"name": "show_map", "type": "toggle", "label": "Haritayı göster", "default": "1"},
-    {"name": "form_title", "type": "text", "label": "Form başlığı", "default": "Bize yazın"},
-    {"name": "subject_options", "type": "textarea", "label": "Konu seçenekleri (her satıra bir tane)", "help": "Boş bırakılırsa konu alanı gösterilmez."},
-    {"name": "button_text", "type": "text", "label": "Gönder butonu", "default": "Gönder"}
+    {
+      "name": "eyebrow",
+      "type": "text",
+      "label": "Üst etiket"
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "label": "Başlık"
+    },
+    {
+      "name": "subtitle",
+      "type": "textarea",
+      "label": "Alt başlık",
+      "wide": true
+    },
+    {
+      "name": "show_form",
+      "type": "toggle",
+      "label": "Formu göster",
+      "default": "1"
+    },
+    {
+      "name": "show_map",
+      "type": "toggle",
+      "label": "Haritayı göster",
+      "default": "1"
+    },
+    {
+      "name": "booking",
+      "type": "select",
+      "label": "Form türü",
+      "options": {
+        "none": "İletişim formu",
+        "appointment": "Randevu (tarih + saat)",
+        "reservation": "Rezervasyon (tarih + saat + kişi sayısı)"
+      },
+      "default": "none"
+    },
+    {
+      "name": "form_title",
+      "type": "text",
+      "label": "Form başlığı",
+      "default": "Bize yazın"
+    },
+    {
+      "name": "subject_options",
+      "type": "textarea",
+      "label": "Konu seçenekleri (her satıra bir tane)",
+      "help": "Boş bırakılırsa konu alanı gösterilmez."
+    },
+    {
+      "name": "button_text",
+      "type": "text",
+      "label": "Gönder butonu",
+      "default": "Gönder"
+    }
   ]
 }

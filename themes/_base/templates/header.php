@@ -15,6 +15,9 @@ $cta = setting('header_cta_text', '');
       </ul>
       <?php if ($cta): ?><a class="btn btn-primary header-cta" href="<?= e(url(setting('header_cta_url', '#'))) ?>"><?= e($cta) ?></a><?php endif; ?>
     </nav>
+    <?php if (Theme::colorScheme() === 'toggle'): ?>
+      <button type="button" class="scheme-toggle" data-scheme-toggle aria-label="Koyu / açık tema"><span class="i-moon"><?= icon('moon', 19) ?></span><span class="i-sun"><?= icon('sun', 19) ?></span></button>
+    <?php endif; ?>
     <?php if (mobile_app_enabled()): ?>
       <?php if ($p = setting('phone', '')): ?><a class="appbar-action" href="<?= e(phone_href($p)) ?>" aria-label="Hemen ara"><?= icon('phone', 20) ?></a><?php endif; ?>
     <?php else: ?>

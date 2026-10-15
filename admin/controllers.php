@@ -392,6 +392,7 @@ final class Admin
                 }
                 Settings::set('theme_options_' . $slug, $opts);
                 Settings::set('custom_css', mb_substr(str_ireplace(['</style', '<script'], '', (string)($_POST['custom_css'] ?? '')), 0, 20000));
+                Settings::set('color_scheme', in_array($_POST['color_scheme'] ?? '', ['auto', 'toggle'], true) ? $_POST['color_scheme'] : 'light');
                 flash('success', 'Görünüm ayarları kaydedildi.');
             }
             redirect(admin_url('appearance'));
@@ -500,6 +501,13 @@ final class Admin
                 ['name' => 'smtp_pass', 'type' => 'password', 'label' => 'Şifre', 'help' => 'Boş bırakırsanız kayıtlı şifre korunur.'],
                 ['name' => 'smtp_from', 'type' => 'text', 'label' => 'Gönderen adresi', 'placeholder' => 'info@alanadi.com', 'help' => 'Boşsa kullanıcı adı kullanılır. Çoğu sunucu yalnızca kendi adresinizden gönderime izin verir.'],
             ],
+            'KVKK & Çerezler' => [
+                ['name' => 'cookie_banner', 'type' => 'toggle', 'label' => 'Çerez onay penceresi', 'default' => '1', 'help' => 'Açıkken Google Analytics / Tag Manager yalnızca ziyaretçi "Kabul et" dedikten sonra çalışır.'],
+                ['name' => 'form_consent', 'type' => 'toggle', 'label' => 'Formlarda KVKK onay kutusu', 'default' => '1', 'help' => 'İletişim / randevu formlarında "Aydınlatma metnini okudum" onayı istenir.'],
+                ['name' => 'cookie_title', 'type' => 'text', 'label' => 'Pencere başlığı', 'placeholder' => 'Çerezleri kullanıyoruz'],
+                ['name' => 'privacy_url', 'type' => 'url', 'label' => 'Aydınlatma metni sayfası', 'placeholder' => '/kvkk-aydinlatma-metni'],
+                ['name' => 'cookie_text', 'type' => 'textarea', 'label' => 'Pencere metni', 'wide' => true, 'placeholder' => 'Sitemizin düzgün çalışması için zorunlu çerezler, ziyaretleri anlamamız için ise izniniz olursa analiz çerezleri kullanıyoruz.'],
+            ],
             'Demo vitrini' => [
                 ['name' => 'showcase_visibility', 'type' => 'select', 'label' => 'Demo vitrini (/demolar)', 'options' => ['admin' => 'Yalnızca giriş yapmış yöneticiler', 'public' => 'Herkese açık', 'off' => 'Kapalı'], 'default' => 'admin', 'help' => 'Tüm demoları canlı önizlemeyle listeleyen sayfa. Kendi demo sunucunuzda “Herkese açık” yapın; müşteri sitelerinde kapalı veya yalnızca yönetici kalsın.'],
             ],
@@ -514,6 +522,14 @@ final class Admin
 
     /** Groups only administrators may see and change. */
     private const ADMIN_SETTINGS = ['Bakım modu', 'E-posta (SMTP)'];
+
+    public static function settingsKvkkPage(): never
+    {
+        Auth::require(true);
+        $id = Privacy::createPage();
+        flash('success', 'KVKK aydınlatma metni taslağı oluşturuldu, alt menüye eklendi ve ayarlara bağlandı. Yayından önce metni işletmenize göre kontrol edin.');
+        redirect(admin_url('pages/edit/' . $id));
+    }
 
     public static function settings(): never
     {

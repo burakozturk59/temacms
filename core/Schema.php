@@ -85,7 +85,7 @@ final class Schema
     }
 
     /** Current database version. Bump it and add a step to migrations() for every schema change. */
-    public const VERSION = 2;
+    public const VERSION = 3;
 
     public static function install(PDO $pdo, string $prefix): void
     {
@@ -123,6 +123,9 @@ final class Schema
                     last_seen DATETIME NOT NULL,
                     KEY last_seen (last_seen)
                 ) $opt",
+            ],
+            3 => [
+                "ALTER TABLE `{$p}messages` ADD `meta` TEXT NULL",
             ],
         ];
     }
