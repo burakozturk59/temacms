@@ -194,42 +194,56 @@ final class Theme
 
     public static function headAssets(): string
     {
-        $o = self::options();
-        $colors = $o['colors'] ?? [];
-        $fonts = $o['fonts'] ?? [];
-        $css = ':root{';
-        foreach ($colors as $k => $v) {
-            if (preg_match('/^#[0-9a-fA-F]{3,8}$/', (string)$v)) {
-                $css .= '--c-' . preg_replace('/[^a-z0-9\-]/', '', $k) . ':' . $v . ';';
-            }
-        }
-        $families = [];
-        foreach ($fonts as $k => $v) {
-            $v = preg_replace('/[^A-Za-z0-9 ]/', '', (string)$v);
-            if ($v !== '') {
-                $css .= '--f-' . preg_replace('/[^a-z0-9\-]/', '', $k) . ":'$v',system-ui,sans-serif;";
-                $families[$v] = true;
-            }
-        }
-        $css .= '}';
-        $out = '';
-        if ($families) {
-            $q = implode('&', array_map(fn($f) => 'family=' . str_replace(' ', '+', $f) . ':wght@400;500;600;700', array_keys($families)));
-            $out .= '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>';
-            $out .= '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?' . e($q) . '&display=swap">';
-        }
         $ver = APP_VERSION . '-' . (self::meta()['version'] ?? '1');
+        $out = self::fontLinks();
         $out .= '<link rel="stylesheet" href="' . url('themes/_base/assets/base.css') . '?v=' . e($ver) . '">';
         $out .= '<link rel="stylesheet" href="' . url('themes/_base/assets/mobile.css') . '?v=' . e($ver) . '" media="(max-width: 860px)">';
         if (is_file(THEMES . '/' . self::active() . '/assets/style.css')) {
             $out .= '<link rel="stylesheet" href="' . url('themes/' . self::active() . '/assets/style.css') . '?v=' . e($ver) . '">';
         }
-        $out .= '<style>' . $css . '</style>';
+        $out .= self::cssVars();
         $custom = (string)Settings::get('custom_css', '');
         if ($custom !== '') {
             $out .= '<style>' . str_ireplace('</style', '', $custom) . '</style>';
         }
         return $out;
+    }
+
+    /** Google Fonts links for the theme's chosen fonts. */
+    public static function fontLinks(): string
+    {
+        $families = [];
+        foreach (self::options()['fonts'] ?? [] as $v) {
+            $v = preg_replace('/[^A-Za-z0-9 ]/', '', (string)$v);
+            if ($v !== '') {
+                $families[$v] = true;
+            }
+        }
+        if (!$families) {
+            return '';
+        }
+        $q = implode('&', array_map(fn($f) => 'family=' . str_replace(' ', '+', $f) . ':wght@400;500;600;700', array_keys($families)));
+        return '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
+            . '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?' . e($q) . '&display=swap">';
+    }
+
+    /** <style> with :root --c-* colour and --f-* font variables from the theme's design options. */
+    public static function cssVars(): string
+    {
+        $o = self::options();
+        $css = ':root{';
+        foreach ($o['colors'] ?? [] as $k => $v) {
+            if (preg_match('/^#[0-9a-fA-F]{3,8}$/', (string)$v)) {
+                $css .= '--c-' . preg_replace('/[^a-z0-9\-]/', '', $k) . ':' . $v . ';';
+            }
+        }
+        foreach ($o['fonts'] ?? [] as $k => $v) {
+            $v = preg_replace('/[^A-Za-z0-9 ]/', '', (string)$v);
+            if ($v !== '') {
+                $css .= '--f-' . preg_replace('/[^a-z0-9\-]/', '', $k) . ":'$v',system-ui,sans-serif;";
+            }
+        }
+        return '<style>' . $css . '}</style>';
     }
 }
 

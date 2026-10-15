@@ -6,3 +6,6 @@ uploads/*
 !uploads/.htaccess
 !uploads/.gitkeep
 .DS_Store
+
+# Release packages (php build.php)
+dist/

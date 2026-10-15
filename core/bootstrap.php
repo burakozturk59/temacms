@@ -19,6 +19,7 @@ require CORE . '/Auth.php';
 require CORE . '/Theme.php';
 require CORE . '/Fields.php';
 require CORE . '/Media.php';
+require CORE . '/Mailer.php';
 require CORE . '/Importer.php';
 require CORE . '/Exporter.php';
 require CORE . '/Schema.php';

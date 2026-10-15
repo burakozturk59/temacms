@@ -23,7 +23,7 @@
     freshIds(el);
     return el;
   }
-  function markDirty(el) { const f = el.closest('form[data-unsaved]'); if (f) f.dataset.dirty = '1'; }
+  function markDirty(el) { const f = el.form || el.closest?.('form'); if (f?.matches('[data-unsaved]')) f.dataset.dirty = '1'; }
   function initAll(root) { initRte(root); }
 
   /* ---------- confirm ---------- */
@@ -284,6 +284,9 @@
       $$('[data-tab]', t).forEach(x => x.classList.toggle('active', x === b));
       $$('[data-panel]', t).forEach(p => p.hidden = p.dataset.panel !== b.dataset.tab);
     }));
+    // Open the tab named in the URL hash (e.g. after a redirect to #e-posta-smtp)
+    const h = location.hash.slice(1);
+    if (h) $$('[data-tab]', t).find(b => b.dataset.tab === h)?.click();
   });
 
   /* ---------- copy ---------- */

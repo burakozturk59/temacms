@@ -56,6 +56,7 @@ match (true) {
     $route === 'themes' && $seg[1] === 'activate' && is_post() => Admin::themeActivate(),
     $route === 'themes' && $seg[1] === 'export' && is_post() => Admin::themeExport(),
 
+    $route === 'settings' && ($seg[1] ?? '') === 'test-mail' && is_post() => Admin::settingsTestMail(),
     $route === 'settings' => Admin::settings(),
 
     $route === 'users' && !isset($seg[1]) => Admin::users(),

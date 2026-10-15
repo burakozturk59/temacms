@@ -8,8 +8,20 @@
     <?php $i = 0; foreach ($groups as $label => $fields): ?>
       <section class="card tab-panel" data-panel="<?= e(slugify($label)) ?>" <?= $i++ === 0 ? '' : 'hidden' ?>>
         <div class="fields-grid"><?= Fields::renderAll($fields, $values, 's') ?></div>
+        <?php if ($label === 'E-posta (SMTP)'): ?>
+          <div class="test-mail">
+            <p class="help">Ayarları kaydettikten sonra bir test e-postası göndererek çalıştığını doğrulayın.</p>
+            <div class="test-mail-row">
+              <input type="email" name="to" form="test-mail-form" placeholder="<?= e(Auth::user()['email'] ?? '') ?>" aria-label="Test e-postasının gönderileceği adres">
+              <button type="submit" class="btn" form="test-mail-form">Test e-postası gönder</button>
+            </div>
+          </div>
+        <?php endif; ?>
       </section>
     <?php endforeach; ?>
   </div>
   <div class="sticky-save"><button class="btn btn-primary">Ayarları kaydet</button></div>
 </form>
+<?php if (isset($groups['E-posta (SMTP)'])): ?>
+<form method="post" id="test-mail-form" action="<?= e(admin_url('settings/test-mail')) ?>" hidden><?= csrf_field() ?></form>
+<?php endif; ?>

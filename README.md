@@ -12,6 +12,33 @@ Tarayıcıda `http://localhost:8090` adresini açın; kurulum sihirbazı başlar
 
 Kurulum adımları: **Gereksinimler → Veritabanı → Demo seçimi → Site & yönetici → Tamamlandı**
 
+## Müşteriye kurulum
+
+1. Proje kökünde paketleri üretin:
+   ```bash
+   ./build.sh
+   ```
+   (veya `php build.php`). Sürüm numarası `core/bootstrap.php` içindeki `APP_VERSION` değerinden alınır. `dist/` klasöründe iki dosya oluşur:
+   - `temacms-<sürüm>.zip`: ilk kurulum paketi
+   - `temacms-<sürüm>-guncelleme.zip`: güncelleme paketi
+
+   Paketlere `.git/`, `.claude/`, `config.php`, `router.php` ve `dist/` girmez. `uploads/` ve `storage/` yalnızca koruma dosyalarıyla (`.htaccess`, `.gitkeep`) boş olarak gelir.
+2. Hostingde (örn. Hostinger hPanel) bir MySQL veritabanı ve kullanıcısı oluşturun.
+3. `temacms-<sürüm>.zip` dosyasını `public_html` içine yükleyip orada açın (dosyalar doğrudan kök dizine çıkar).
+4. Alan adını açın, kurulum sihirbazı başlar: veritabanı bilgileri → demo seçimi → site adı ve yönetici hesabı.
+5. Kurulumdan sonra panelde **Ayarlar** sayfasında şunları yapın:
+   - **E-posta (SMTP):** Hostingin e-posta hesabını girin (Hostinger için `smtp.hostinger.com`, port 465 + SSL veya 587 + TLS), ardından **Test e-postası gönder** ile deneyin. SMTP boş bırakılırsa sunucunun `mail()` fonksiyonu kullanılır.
+   - **Bakım modu:** Site müşteriye teslim edilene kadar açık tutabilirsiniz. Ziyaretçiler temanın renk ve yazı tipleriyle hazırlanmış "Çok yakında" sayfasını görür (HTTP 503 + `Retry-After`, arama motorları siteyi kalıcı olarak düşürmez). Giriş yapmış yöneticiler siteyi normal görür ve üstte "Bakım modu açık" şeridi çıkar. Yönetim paneli, giriş sayfası ve demo vitrini çalışmaya devam eder.
+
+## Güncelleme
+
+1. `core/bootstrap.php` içindeki `APP_VERSION` değerini artırın ve `./build.sh` çalıştırın.
+2. Önce canlı sitenin yedeğini alın (dosyalar + veritabanı).
+3. `temacms-<sürüm>-guncelleme.zip` dosyasını sitenin kök dizinine yükleyip **üzerine yazarak** açın.
+   - Bu pakette `install/`, `config.php`, `uploads/` ve `storage/` **yoktur**. Veritabanı ayarları, yüklenen görseller ve kurulum kilidi olduğu gibi kalır.
+   - Kök `.htaccess` dosyası pakettekiyle değişir. Sunucuya özel bir ekleme yaptıysanız tekrar ekleyin.
+4. Siteyi ve paneli kontrol edin. Tarayıcı önbelleği CSS/JS dosyalarında `?v=<sürüm>` ile otomatik yenilenir.
+
 ## Klasör yapısı
 
 ```
@@ -42,7 +69,7 @@ Hazır bölümler: hero, marquee (kayan şerit), page_header, features, about, c
 
 **Başlık vurgusu:** Başlıklarda bir kelimeyi `*yıldız*` içine alırsanız, kelime temanın vurgu rengini ve kendini çizen bir alt çizgiyi alır. Örnek: `Sevdiklerinize en *taze* duygular`.
 
-**Alan tipleri:** text, textarea, richtext, image, url, color, number, select, toggle, icon, repeater, collection
+**Alan tipleri:** text, textarea, richtext, image, url, color, number, select, toggle, icon, repeater, collection, password (kayıtlı değer forma geri basılmaz; boş gönderilirse eski değer korunur)
 
 **Koleksiyonlar** (`theme.json > collections`): ürünler, hizmetler, menü gibi listeler. Alanları şemadan tanımlanır, panelde ayrı bir menü olarak çıkar. `detail: true` olan koleksiyonların öğelerine `/<slug>/<öğe>` adresinden ayrı bir sayfa açılır.
 
@@ -77,6 +104,7 @@ Hazır bölümler: hero, marquee (kayan şerit), page_header, features, about, c
 - Yüklemeler gerçek MIME türüne göre beyaz listeden geçer. Script içeren SVG'ler reddedilir. `uploads/` içinde PHP çalışmaz.
 - Rich text alanları temizlenir, diğer tüm çıktılar escape edilir.
 - İletişim formunda honeypot, minimum doldurma süresi ve IP başına hız sınırı vardır.
+- SMTP şifresi panelde forma geri basılmaz. SMTP ve bakım modu ayarlarını yalnızca yöneticiler görür. TLS bağlantılarında sunucu sertifikası doğrulanır.
 - Kurulum tamamlandıktan sonra kilitlenir. `core/`, `storage/`, `config.php` ve tema PHP dosyaları web erişimine kapalıdır.
 - Eklenti sistemi yoktur. Üçüncü taraf kod çalıştırılmaz, saldırı yüzeyi küçüktür.
 
