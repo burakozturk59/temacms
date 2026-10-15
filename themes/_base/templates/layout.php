@@ -43,6 +43,10 @@ $schema = array_filter([
 </head>
 <body class="theme-<?= e($slug) ?><?= mobile_app_enabled() ? ' has-app' : '' ?><?= !empty($meta['overlay']) ? ' header-overlay' : '' ?>">
 <a class="skip" href="#main">İçeriğe geç</a>
+<?php if (class_exists('Site', false) && Site::maintenance() && Auth::check()): ?>
+<div class="maintenance-bar" role="status">Bakım modu açık — ziyaretçiler “<?= e(trim((string)setting('maintenance_title', '')) ?: 'Çok yakında') ?>” sayfasını görüyor. <a href="<?= e(admin_url('settings') . '#bakim-modu') ?>">Ayarlar</a></div>
+<style>.maintenance-bar{position:relative;z-index:1000;background:#1f2937;color:#fff;font:500 13px/1.4 system-ui,sans-serif;text-align:center;padding:8px 14px}.maintenance-bar a{color:#fcd34d;margin-left:6px}</style>
+<?php endif; ?>
 <?= Theme::partial('header') ?>
 <main id="main"><?= $content ?></main>
 <?= Theme::partial('footer') ?>

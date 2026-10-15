@@ -6,7 +6,9 @@ declare(strict_types=1);
  * collection item forms and theme option forms.
  *
  * Field: {name, type, label, help?, default?, placeholder?, options?, fields? (repeater)}
- * Types: text, textarea, richtext, image, url, color, number, select, toggle, icon, repeater, collection
+ * Types: text, textarea, richtext, image, url, color, number, select, toggle, icon, repeater, collection, password
+ *
+ * password: the stored value is never printed back into the form; an empty submission means "keep".
  */
 final class Fields
 {
@@ -50,6 +52,8 @@ final class Fields
                 . '<input type="text" id="' . $id . '" name="' . e($name) . '" value="' . e($v) . '" pattern="#[0-9a-fA-F]{3,8}"></div>',
             'number' => '<input type="number" id="' . $id . '" name="' . e($name) . '" value="' . e($v) . '"' . $ph . (isset($f['min']) ? ' min="' . (int)$f['min'] . '"' : '') . (isset($f['max']) ? ' max="' . (int)$f['max'] . '"' : '') . '>',
             'url' => '<input type="text" id="' . $id . '" name="' . e($name) . '" value="' . e($v) . '"' . ($ph ?: ' placeholder="/iletisim veya https://..."') . '>',
+            'password' => '<input type="password" id="' . $id . '" name="' . e($name) . '" value="" autocomplete="new-password"'
+                . ' placeholder="' . e($v !== '' && !is_array($v) ? '•••••••• (kayıtlı, değiştirmek için yazın)' : ($f['placeholder'] ?? '')) . '">',
             'toggle' => '<label class="toggle"><input type="hidden" name="' . e($name) . '" value="0"><input type="checkbox" id="' . $id . '" name="' . e($name) . '" value="1"' . ($v === '1' || $v === 'true' ? ' checked' : '') . '><span></span></label>',
             'select' => self::select($id, $name, self::normalizeOptions($f['options'] ?? []), (string)$v),
             'icon' => self::select($id, $name, ['' => '— Yok —'] + icon_list(), (string)$v, 'data-icon-select'),
@@ -136,6 +140,10 @@ final class Fields
                 }
             }
             return $rows;
+        }
+        if ($type === 'password') {
+            // Kept verbatim (no trim/strip_tags): passwords may contain any character
+            return is_scalar($v) ? mb_substr(str_replace(["\r", "\n", "\0"], '', (string)$v), 0, 500) : '';
         }
         $v = is_scalar($v) ? trim((string)$v) : '';
         return match ($type) {

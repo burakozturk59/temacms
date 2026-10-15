@@ -468,6 +468,19 @@ final class Admin
                 ['name' => 'app_name', 'type' => 'text', 'label' => 'Ana ekran adı', 'help' => 'Ana ekrana eklendiğinde simgenin altında görünen kısa ad (en fazla 12 karakter önerilir).'],
                 ['name' => 'app_icon', 'type' => 'image', 'label' => 'Uygulama simgesi', 'help' => 'Kare, en az 512×512 PNG. Boşsa site renginden otomatik simge oluşturulur.'],
             ],
+            'Bakım modu' => [
+                ['name' => 'maintenance_mode', 'type' => 'toggle', 'label' => 'Bakım / yapım aşamasında modu', 'default' => '0', 'help' => 'Açıkken ziyaretçiler yalnızca "Çok yakında" sayfasını görür. Giriş yapmış yöneticiler siteyi normal görmeye devam eder.'],
+                ['name' => 'maintenance_title', 'type' => 'text', 'label' => 'Başlık', 'placeholder' => 'Çok yakında'],
+                ['name' => 'maintenance_message', 'type' => 'textarea', 'label' => 'Ziyaretçiye gösterilecek mesaj', 'placeholder' => 'Sitemiz yenileniyor. Kısa süre sonra yeniden buradayız.'],
+            ],
+            'E-posta (SMTP)' => [
+                ['name' => 'smtp_host', 'type' => 'text', 'label' => 'SMTP sunucusu', 'placeholder' => 'smtp.hostinger.com', 'help' => 'Boş bırakılırsa e-postalar sunucunun mail() fonksiyonuyla gönderilir.'],
+                ['name' => 'smtp_port', 'type' => 'number', 'label' => 'Port', 'placeholder' => '587', 'min' => 1, 'max' => 65535, 'help' => 'TLS için genelde 587, SSL için 465.'],
+                ['name' => 'smtp_secure', 'type' => 'select', 'label' => 'Şifreleme', 'options' => ['tls' => 'TLS (STARTTLS)', 'ssl' => 'SSL', 'none' => 'Yok'], 'default' => 'tls'],
+                ['name' => 'smtp_user', 'type' => 'text', 'label' => 'Kullanıcı adı', 'placeholder' => 'info@alanadi.com'],
+                ['name' => 'smtp_pass', 'type' => 'password', 'label' => 'Şifre', 'help' => 'Boş bırakırsanız kayıtlı şifre korunur.'],
+                ['name' => 'smtp_from', 'type' => 'text', 'label' => 'Gönderen adresi', 'placeholder' => 'info@alanadi.com', 'help' => 'Boşsa kullanıcı adı kullanılır. Çoğu sunucu yalnızca kendi adresinizden gönderime izin verir.'],
+            ],
             'Demo vitrini' => [
                 ['name' => 'showcase_visibility', 'type' => 'select', 'label' => 'Demo vitrini (/demolar)', 'options' => ['admin' => 'Yalnızca giriş yapmış yöneticiler', 'public' => 'Herkese açık', 'off' => 'Kapalı'], 'default' => 'admin', 'help' => 'Tüm demoları canlı önizlemeyle listeleyen sayfa. Kendi demo sunucunuzda “Herkese açık” yapın; müşteri sitelerinde kapalı veya yalnızca yönetici kalsın.'],
             ],
@@ -483,12 +496,26 @@ final class Admin
         ];
     }
 
+    /** Groups only administrators may see and change. */
+    private const ADMIN_SETTINGS = ['Bakım modu', 'E-posta (SMTP)'];
+
     public static function settings(): never
     {
         $groups = self::settingsFields();
+        if (!Auth::isAdmin()) {
+            $groups = array_diff_key($groups, array_flip(self::ADMIN_SETTINGS));
+        }
         if (is_post()) {
             foreach ($groups as $fields) {
+                $types = array_column($fields, 'type', 'name');
                 foreach (Fields::sanitizeAll($fields, $_POST['s'] ?? []) as $k => $v) {
+                    if ($types[$k] === 'password' && $v === '') {
+                        continue; // empty password field = keep the stored one
+                    }
+                    if ($k === 'smtp_from' && $v !== '' && !filter_var($v, FILTER_VALIDATE_EMAIL)) {
+                        flash('error', 'Gönderen adresi geçerli bir e-posta adresi olmalı.');
+                        continue;
+                    }
                     if ($k === 'map_embed' && $v !== '' && !preg_match('#^https://(www\.)?google\.[a-z.]+/maps/#', $v)) {
                         flash('error', 'Harita adresi yalnızca Google Haritalar yerleştirme adresi olabilir.');
                         continue;
@@ -500,6 +527,21 @@ final class Admin
             redirect(admin_url('settings'));
         }
         self::view('settings', ['groups' => $groups, 'values' => Settings::all()], 'Ayarlar');
+    }
+
+    public static function settingsTestMail(): never
+    {
+        Auth::require(true);
+        $to = trim((string)($_POST['to'] ?? '')) ?: (string)Auth::user()['email'];
+        $via = Mailer::smtpEnabled() ? 'SMTP (' . setting('smtp_host') . ')' : 'PHP mail()';
+        $ok = Mailer::send(
+            $to,
+            'Test e-postası — ' . setting('site_title'),
+            "Bu bir test e-postasıdır.\n\nE-posta ayarlarınız çalışıyor. Gönderim yöntemi: $via\nGönderen site: " . full_url('') . "\nTarih: " . date('d.m.Y H:i')
+        );
+        $ok ? flash('success', "Test e-postası $to adresine gönderildi ($via).")
+            : flash('error', 'Test e-postası gönderilemedi: ' . Mailer::$lastError);
+        redirect(admin_url('settings') . '#e-posta-smtp');
     }
 
     /* ---------- users ---------- */

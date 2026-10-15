@@ -6,6 +6,11 @@ final class Site
 {
     public static function dispatch(string $path): void
     {
+        // Maintenance mode: visitors get the "coming soon" page; logged-in users see the site
+        if (self::maintenance() && !Auth::check()
+            && !in_array($path, ['robots.txt', 'manifest.webmanifest'], true) && !preg_match('#^app-icon-\d+\.png$#', $path)) {
+            self::maintenancePage();
+        }
         if ($path === 'sitemap.xml') {
             self::sitemap();
         }
@@ -64,6 +69,21 @@ final class Site
         abort(404);
     }
 
+    public static function maintenance(): bool
+    {
+        return !DemoPreview::active() && (string)setting('maintenance_mode', '0') === '1';
+    }
+
+    private static function maintenancePage(): never
+    {
+        http_response_code(503);
+        header('Retry-After: 3600');
+        header('Cache-Control: no-store');
+        header('Content-Type: text/html; charset=utf-8');
+        echo render_file(CORE . '/maintenance.php');
+        exit;
+    }
+
     private static function contact(): never
     {
         $back = Fields::safeUrl((string)($_POST['_back'] ?? '/')) ?: '/';
@@ -96,7 +116,7 @@ final class Site
         ]);
         $to = (string)setting('notify_email', '');
         if ($to !== '' && filter_var($to, FILTER_VALIDATE_EMAIL)) {
-            @mail($to, '=?UTF-8?B?' . base64_encode('Yeni mesaj: ' . $name) . '?=', "Ad: $name\nE-posta: $email\nTelefon: $phone\n\n$msg", "Content-Type: text/plain; charset=UTF-8");
+            Mailer::send($to, 'Yeni mesaj: ' . $name, "Ad: $name\nE-posta: $email\nTelefon: $phone\n\n$msg", $email);
         }
         $go('ok');
     }
