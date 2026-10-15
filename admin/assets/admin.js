@@ -26,6 +26,28 @@
   function markDirty(el) { const f = el.form || el.closest?.('form'); if (f?.matches('[data-unsaved]')) f.dataset.dirty = '1'; }
   function initAll(root) { initRte(root); }
 
+  /* ---------- toasts ---------- */
+  const toastBox = $('[data-toasts]');
+  const dismiss = t => { t.classList.add('out'); setTimeout(() => t.remove(), 300); };
+  $$('.toast', toastBox).forEach(t => setTimeout(() => dismiss(t), t.classList.contains('toast-error') ? 9000 : 4500));
+  document.addEventListener('click', e => { const x = e.target.closest('.toast-x'); if (x) dismiss(x.closest('.toast')); });
+  window.toast = (msg, type = 'success') => {
+    if (!toastBox) return;
+    const t = document.createElement('div'); t.className = 'toast toast-' + type; t.setAttribute('role', 'status');
+    t.innerHTML = '<span class="toast-ic">' + (type === 'error' ? '!' : '✓') + '</span><span></span><button type="button" class="toast-x" aria-label="Kapat">✕</button>';
+    t.children[1].textContent = msg; toastBox.appendChild(t); setTimeout(() => dismiss(t), 4500);
+  };
+
+  /* ---------- Ctrl/⌘ + S saves the main form ---------- */
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+      const f = $('form[data-unsaved]') || $('.content form[method=post]');
+      if (!f) return;
+      e.preventDefault();
+      if (f.requestSubmit) f.requestSubmit(); else f.submit();
+    }
+  });
+
   /* ---------- confirm ---------- */
   document.addEventListener('submit', e => {
     const f = e.target;
@@ -137,6 +159,64 @@
       $('.repeater-title', item).textContent = e.target.value || 'Öğe';
     }
   });
+
+  /* ---------- section presets ---------- */
+  if (picker && picker.dataset.presetUrls) {
+    const urls = JSON.parse(picker.dataset.presetUrls);
+    const post = (url, fd) => { fd.append('_csrf', CSRF); return fetch(url, { method: 'POST', body: fd }).then(r => r.json()); };
+    picker.addEventListener('click', e => {
+      const tab = e.target.closest('[data-picker-tab]');
+      if (tab) {
+        $$('[data-picker-tab]', picker).forEach(b => b.classList.toggle('on', b === tab));
+        $$('[data-picker-pane]', picker).forEach(p => p.hidden = p.dataset.pickerPane !== tab.dataset.pickerTab);
+        return;
+      }
+      const add = e.target.closest('[data-add-preset]');
+      if (add) {
+        const fd = new FormData(); fd.append('preset', add.dataset.addPreset);
+        add.disabled = true;
+        post(urls.card, fd).then(d => {
+          add.disabled = false;
+          if (!d.html) return alert(d.error || 'Eklenemedi');
+          const wrap = document.createElement('div'); wrap.innerHTML = d.html.trim();
+          const el = wrap.firstElementChild; freshIds(el);
+          sections.appendChild(el); initAll(el); closeModal(picker); updateEmpty(); markDirty(sections);
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        return;
+      }
+      const del = e.target.closest('[data-delete-preset]');
+      if (del && confirm('Bu hazır bölüm silinsin mi?')) {
+        const fd = new FormData(); fd.append('preset', del.dataset.deletePreset);
+        post(urls.delete, fd).then(() => { del.closest('.preset-item').remove(); const g = $('[data-saved-presets]', picker); $('.preset-empty', g).hidden = !!$('.preset-item', g); });
+      }
+    });
+    document.addEventListener('click', e => {
+      const b = e.target.closest('[data-save-preset]');
+      if (!b) return;
+      const card = b.closest('[data-section]');
+      const def = ($('[data-summary]', card)?.textContent || $('.section-head strong', card).textContent).trim();
+      const name = prompt('Hazır bölüm adı:', def);
+      if (!name) return;
+      $$('[data-rte]', card).forEach(syncRte);
+      const fd = new FormData();
+      $$('input[name],select[name],textarea[name]', card).forEach(i => {
+        if (i.closest('template')) return;
+        if ((i.type === 'checkbox' || i.type === 'radio') && !i.checked) return;
+        fd.append(i.name, i.value);
+      });
+      fd.append('name', name);
+      post(urls.save, fd).then(d => {
+        if (!d.ok) return alert(d.error || 'Kaydedilemedi');
+        const g = $('[data-saved-presets]', picker);
+        const item = document.createElement('div'); item.className = 'picker-item preset-item';
+        item.innerHTML = `<button type="button" class="preset-add" data-add-preset="${d.id}"><span class="section-icon">${d.icon}</span><strong></strong></button><button type="button" class="icon-btn danger" data-delete-preset="${d.id}" title="Sil">✕</button>`;
+        $('strong', item).textContent = d.name;
+        g.insertBefore(item, $('.preset-empty', g)); $('.preset-empty', g).hidden = true;
+        b.textContent = '★'; setTimeout(() => b.textContent = '☆', 1500);
+      });
+    });
+  }
 
   /* ---------- repeater ---------- */
   document.addEventListener('click', e => {
@@ -289,6 +369,83 @@
     if (h) $$('[data-tab]', t).find(b => b.dataset.tab === h)?.click();
   });
 
+  /* ---------- autosave drafts (every 30 s while there are unsaved changes) ---------- */
+  $$('form[data-autosave]').forEach(form => {
+    const ind = document.createElement('div');
+    ind.className = 'autosave-ind';
+    ind.setAttribute('aria-live', 'polite');
+    (form.querySelector('.side-actions') || form.querySelector('.editor-side .card'))?.prepend(ind);
+    let busy = false;
+    setInterval(() => {
+      if (form.dataset.dirty !== '1' || busy) return;
+      busy = true;
+      $$('[data-rte]', form).forEach(syncRte);
+      fetch(form.dataset.autosave, { method: 'POST', body: new FormData(form), headers: { 'X-CSRF-Token': CSRF } })
+        .then(r => r.json()).then(d => { if (d.ok) ind.textContent = 'Taslak otomatik kaydedildi · ' + d.time; })
+        .catch(() => {}).finally(() => { busy = false; });
+    }, 30000);
+  });
+  document.addEventListener('click', e => { const d = e.target.closest('[data-dismiss]'); if (d) d.closest('[data-dismissable]')?.remove(); });
+
+  /* ---------- live preview (split view, unsaved content rendered by the real theme) ---------- */
+  $$('form[data-preview-url]').forEach(form => {
+    const btn = $('[data-live-preview]', form);
+    if (!btn) return;
+    let panel = null, iframe = null, timer = null, seq = 0;
+    const refresh = () => {
+      if (!panel) return;
+      $$('[data-rte]', form).forEach(syncRte);
+      const fd = new FormData(form); fd.append('_id', form.dataset.previewId);
+      const my = ++seq;
+      panel.classList.add('is-loading');
+      fetch(form.dataset.previewUrl, { method: 'POST', body: fd, headers: { 'X-CSRF-Token': CSRF } })
+        .then(r => r.text()).then(html => {
+          if (my !== seq || !iframe) return;
+          let y = 0; try { y = iframe.contentWindow.scrollY; } catch (e) {}
+          iframe.onload = () => { fit(); try { iframe.contentWindow.scrollTo(0, y); } catch (e) {} panel.classList.remove('is-loading'); };
+          iframe.srcdoc = html;
+        }).catch(() => panel.classList.remove('is-loading'));
+    };
+    const schedule = () => { clearTimeout(timer); timer = setTimeout(refresh, 900); };
+    // desktop: render at 1280px and scale down to the panel so the real desktop layout shows
+    const fit = () => {
+      if (!panel || !iframe) return;
+      const stage = $('.lp-stage', panel);
+      if (panel.dataset.device === 'desktop') {
+        const k = Math.min(1, stage.clientWidth / 1280);
+        Object.assign(iframe.style, { width: '1280px', height: (stage.clientHeight / k) + 'px', transform: 'scale(' + k + ')', transformOrigin: '0 0' });
+      } else {
+        Object.assign(iframe.style, { width: '', height: '', transform: '', transformOrigin: '' });
+      }
+    };
+    window.addEventListener('resize', fit);
+    const open = () => {
+      panel = document.createElement('div');
+      panel.className = 'live-preview';
+      panel.innerHTML = '<div class="lp-bar"><strong>Canlı önizleme</strong><span class="lp-note">Kaydedilmemiş hali</span>' +
+        '<span class="lp-devices"><button type="button" class="on" data-lp="desktop">Masaüstü</button><button type="button" data-lp="mobile">Mobil</button></span>' +
+        '<button type="button" class="icon-btn" data-lp-close title="Kapat">✕</button></div><div class="lp-stage"><iframe title="Canlı önizleme"></iframe></div>';
+      form.appendChild(panel);
+      iframe = $('iframe', panel);
+      panel.dataset.device = 'desktop';
+      form.classList.add('is-previewing');
+      btn.classList.add('is-on');
+      requestAnimationFrame(fit);
+      panel.addEventListener('click', e => {
+        const d = e.target.closest('[data-lp]');
+        if (d) { $$('[data-lp]', panel).forEach(x => x.classList.toggle('on', x === d)); panel.dataset.device = d.dataset.lp; fit(); }
+        if (e.target.closest('[data-lp-close]')) close();
+      });
+      refresh();
+    };
+    const close = () => { panel?.remove(); panel = iframe = null; form.classList.remove('is-previewing'); btn.classList.remove('is-on'); };
+    btn.addEventListener('click', () => panel ? close() : open());
+    form.addEventListener('input', () => panel && schedule());
+    form.addEventListener('change', () => panel && schedule());
+    const secs = $('#sections', form);
+    if (secs) new MutationObserver(() => panel && schedule()).observe(secs, { childList: true, subtree: false });
+  });
+
   /* ---------- live SEO panel (Rank Math style) ---------- */
   const seoPanel = $('[data-seo-panel]');
   if (seoPanel) {
@@ -376,6 +533,72 @@
     inp.addEventListener('input', () => { clearTimeout(t); t = setTimeout(save, 800); });
     inp.addEventListener('blur', save);
   });
+
+  /* ---------- media search ---------- */
+  $('[data-media-search]')?.addEventListener('input', e => {
+    const q = e.target.value.toLocaleLowerCase('tr').trim();
+    $$('.media-item').forEach(m => m.hidden = q !== '' && !(m.dataset.searchText || '').includes(q));
+  });
+
+  /* ---------- image crop ---------- */
+  const cropModal = $('#crop-modal');
+  if (cropModal) {
+    const img = $('[data-crop-img]', cropModal), box = $('[data-crop-box]', cropModal), info = $('[data-crop-info]', cropModal);
+    let cur = null, ratio = 0, out = null, rect = { x: 0, y: 0, w: 0, h: 0 }, drag = null;
+    const W = () => img.clientWidth, H = () => img.clientHeight;
+    const clamp = () => {
+      rect.w = Math.max(30, Math.min(rect.w, W())); rect.h = Math.max(30, Math.min(rect.h, H()));
+      if (ratio) { if (rect.w / ratio > H()) rect.w = H() * ratio; rect.h = rect.w / ratio; }
+      rect.x = Math.max(0, Math.min(rect.x, W() - rect.w)); rect.y = Math.max(0, Math.min(rect.y, H() - rect.h));
+    };
+    const draw = () => {
+      clamp();
+      Object.assign(box.style, { left: rect.x + 'px', top: rect.y + 'px', width: rect.w + 'px', height: rect.h + 'px' });
+      const k = +cur.dataset.w / W();
+      const cw = Math.round(rect.w * k), ch = Math.round(rect.h * k);
+      const ow = out ? +out.split('x')[0] : 0;
+      info.textContent = cw + ' × ' + ch + ' px' + (out ? (cw >= ow ? ' → ' + out.replace('x', ' × ') + ' px olarak kaydedilir' : ' (görsel ' + ow + ' px için küçük; büyütülmeden kaydedilir)') : '');
+    };
+    const reset = () => { rect.w = W() * .8; rect.h = ratio ? rect.w / ratio : H() * .8; rect.x = (W() - rect.w) / 2; rect.y = (H() - rect.h) / 2; draw(); };
+    document.addEventListener('click', e => {
+      const b = e.target.closest('[data-crop]');
+      if (!b) return;
+      cur = b; img.onload = () => { reset(); }; img.src = b.dataset.src; cropModal.hidden = false;
+    });
+    $$('[data-ratio]', cropModal).forEach(btn => btn.addEventListener('click', () => {
+      $$('[data-ratio]', cropModal).forEach(x => x.classList.toggle('on', x === btn));
+      ratio = +btn.dataset.ratio; out = btn.dataset.out || null; reset();
+    }));
+    box.addEventListener('pointerdown', e => {
+      e.preventDefault(); box.setPointerCapture(e.pointerId);
+      drag = { h: e.target.dataset.h || 'move', sx: e.clientX, sy: e.clientY, r: { ...rect } };
+    });
+    box.addEventListener('pointermove', e => {
+      if (!drag) return;
+      const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy, r = drag.r;
+      if (drag.h === 'move') { rect.x = r.x + dx; rect.y = r.y + dy; }
+      else {
+        let nw = r.w + (drag.h.includes('e') ? dx : -dx);
+        let nh = ratio ? nw / ratio : r.h + (drag.h.includes('s') ? dy : -dy);
+        rect.w = nw; rect.h = nh;
+        rect.x = drag.h.includes('w') ? r.x + (r.w - nw) : r.x;
+        rect.y = drag.h.includes('n') ? r.y + (r.h - nh) : r.y;
+      }
+      draw();
+    });
+    box.addEventListener('pointerup', () => { drag = null; });
+    $('[data-crop-save]', cropModal).addEventListener('click', e => {
+      const k = +cur.dataset.w / W(), fd = new FormData();
+      fd.append('x', Math.round(rect.x * k)); fd.append('y', Math.round(rect.y * k));
+      fd.append('w', Math.round(rect.w * k)); fd.append('h', Math.round(rect.h * k));
+      if (out) { const [ow, oh] = out.split('x'); fd.append('out_w', ow); fd.append('out_h', oh); }
+      fd.append('_csrf', CSRF);
+      e.target.disabled = true;
+      fetch(cur.dataset.crop, { method: 'POST', body: fd }).then(r => r.json()).then(d => {
+        if (d.ok) location.reload(); else { alert(d.error || 'Kırpılamadı'); e.target.disabled = false; }
+      });
+    });
+  }
 
   /* ---------- copy ---------- */
   document.addEventListener('click', e => {

@@ -52,6 +52,38 @@ final class Admin
         exit;
     }
 
+    /* ---------- launch readiness ---------- */
+
+    /** "Is the site ready to go live?" checklist shown on the dashboard. */
+    public static function launchChecks(): array
+    {
+        $demo = [];
+        try {
+            $demo = Importer::demoData(Theme::active())['settings'] ?? [];
+        } catch (Throwable) {
+        }
+        $priv = Privacy::privacyUrl();
+        $privOk = $priv !== '' && DB::value('SELECT id FROM {pages} WHERE slug = ? AND status = "published"', [trim($priv, '/')]);
+        $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+        $demoContact = ($demo['phone'] ?? null) && setting('phone', '') === $demo['phone'] || ($demo['email'] ?? null) && setting('email', '') === $demo['email'];
+        return [
+            ['Logo yüklendi', (bool)setting('logo', ''), 'Ayarlar → Genel bölümünden logonuzu yükleyin.', admin_url('settings')],
+            ['Site simgesi (favicon) var', (bool)(setting('favicon', '') || setting('app_icon', '')), 'Tarayıcı sekmesinde ve ana ekranda görünen simge.', admin_url('settings')],
+            ['İletişim bilgileri eksiksiz', setting('phone', '') && setting('email', '') && setting('address', ''), 'Telefon, e-posta ve adres girin.', admin_url('settings') . '#iletisim'],
+            ['Demo iletişim bilgileri değiştirildi', !$demoContact, 'Telefon veya e-posta hâlâ demodaki örnek değerde.', admin_url('settings') . '#iletisim'],
+            ['Arama motorlarına açık', setting('seo_noindex_site', '0') !== '1', 'SEO → Genel\'deki "Siteyi gizle" seçeneğini kapatın.', admin_url('seo') . '#genel'],
+            ['Bakım modu kapalı', setting('maintenance_mode', '0') !== '1', 'Ziyaretçiler şu an "Çok yakında" sayfasını görüyor.', admin_url('settings') . '#bakim-modu'],
+            ['KVKK aydınlatma metni yayında', (bool)$privOk, 'Ayarlar → KVKK & Çerezler\'den örnek sayfayı tek tıkla oluşturabilirsiniz.', admin_url('settings') . '#kvkk-cerezler'],
+            ['Çerez onay penceresi açık', setting('cookie_banner', '1') === '1', 'Analiz kodu kullanıyorsanız KVKK gereği açık olmalı.', admin_url('settings') . '#kvkk-cerezler'],
+            ['Form bildirimleri SMTP ile gidiyor', setting('notify_email', '') && setting('smtp_host', ''), 'Bildirim e-postası ve SMTP sunucusu girin, ardından test e-postası gönderin.', admin_url('settings') . '#e-posta-smtp'],
+            ['Google Search Console bağlı', (bool)setting('verify_google', ''), 'Doğrulama kodunu SEO → Doğrulama & Analiz\'e yapıştırın.', admin_url('seo') . '#dogrulama-analiz'],
+            ['Güvenli bağlantı (HTTPS)', $https, 'Hosting panelinden ücretsiz SSL\'i açın.', ''],
+            ['Yönetim adresi tahmin edilemez', ADMIN_PATH !== 'yonetim', 'Kurulumda varsayılan "/yonetim" kullanıldı; config.php\'deki admin_path ile değiştirebilirsiniz.', ''],
+            ['Hata ayıklama kapalı', empty($GLOBALS['config']['debug']), 'config.php içinde debug => false olmalı.', ''],
+            ['Görseller optimize edildi', Media::pendingCount() === 0, 'Medya sayfasından "Görselleri optimize et"e basın.', admin_url('media')],
+        ];
+    }
+
     /* ---------- dashboard ---------- */
 
     public static function dashboard(): never
@@ -65,7 +97,8 @@ final class Admin
         $messages = DB::all('SELECT * FROM {messages} ORDER BY id DESC LIMIT 5');
         $pages = DB::all('SELECT id, title, slug, status, is_home, updated_at FROM {pages} ORDER BY updated_at DESC LIMIT 5');
         $audit = Auth::isAdmin() ? SeoAudit::run() : null;
-        self::view('dashboard', compact('stats', 'messages', 'pages', 'audit'), 'Genel bakış');
+        $launch = Auth::isAdmin() ? self::launchChecks() : [];
+        self::view('dashboard', compact('stats', 'messages', 'pages', 'audit', 'launch'), 'Genel bakış');
     }
 
     /* ---------- pages ---------- */
@@ -110,6 +143,7 @@ final class Admin
                     $row['sort'] = (int)DB::value('SELECT COALESCE(MAX(sort),0)+1 FROM {pages}');
                     $id = DB::insert('pages', $row);
                 }
+                Revisions::snapshot('page', $id, $row);
                 if ($row['status'] === 'published' && Seo::isIndexable($row)) {
                     Sitemap::ping([$row['is_home'] ? '' : $slug]);
                 }
@@ -120,8 +154,9 @@ final class Admin
         }
 
         $page ??= ['id' => 0, 'title' => '', 'slug' => '', 'status' => 'published', 'is_home' => 0, 'sections' => '[]', 'meta_title' => '', 'meta_description' => ''];
+        [$page, $loaded, $pending, $revisions] = self::revisionState('page', $page);
         $sections = json_decode($page['sections'] ?: '[]', true) ?: [];
-        self::view('page_edit', compact('page', 'sections', 'schemas', 'errors'), $page['id'] ? 'Sayfayı düzenle' : 'Yeni sayfa');
+        self::view('page_edit', compact('page', 'sections', 'schemas', 'errors', 'loaded', 'pending', 'revisions'), $page['id'] ? 'Sayfayı düzenle' : 'Yeni sayfa');
     }
 
     public static function pageDelete(int $id): never
@@ -156,6 +191,169 @@ final class Admin
             redirect(admin_url('pages/edit/' . $new));
         }
         redirect(admin_url('pages'));
+    }
+
+    /** Editor state for version history: optionally load ?revision=ID into the form (not saved until "Kaydet"). */
+    private static function revisionState(string $kind, array $row): array
+    {
+        $loaded = null;
+        $pending = null;
+        $list = [];
+        if (!empty($row['id']) && !is_post()) {
+            if ($rid = (int)($_GET['revision'] ?? 0)) {
+                if ($rev = Revisions::get($kind, (int)$row['id'], $rid)) {
+                    $row = array_merge($row, $rev['data']);
+                    $loaded = $rev;
+                }
+            } else {
+                $pending = Revisions::pendingAutosave($kind, (int)$row['id'], (string)($row['updated_at'] ?? ''));
+            }
+            $list = Revisions::list($kind, (int)$row['id']);
+        }
+        return [$row, $loaded, $pending, $list];
+    }
+
+    public static function sectionCard(string $key, array $schema, array $sec, bool $open): string
+    {
+        return render_file(ROOT . '/admin/views/_section_card.php', compact('key', 'schema', 'sec', 'open'));
+    }
+
+    /* ---------- section presets ---------- */
+
+    /** Ready-made sections: every filled section from the active theme's demo + sections the user saved. */
+    public static function sectionPresets(): array
+    {
+        $schemas = Theme::sectionSchemas();
+        $out = ['demo' => [], 'saved' => []];
+        try {
+            $demo = Importer::demoData(Theme::active());
+        } catch (Throwable) {
+            $demo = [];
+        }
+        $slug = Theme::active();
+        foreach ($demo['pages'] ?? [] as $pi => $p) {
+            foreach ($p['sections'] ?? [] as $si => $sec) {
+                if (!isset($schemas[$sec['type'] ?? ''])) {
+                    continue;
+                }
+                $title = nohl((string)($sec['data']['title'] ?? ''));
+                $out['demo'][] = [
+                    'id' => "demo:$pi:$si", 'type' => $sec['type'], 'icon' => $schemas[$sec['type']]['icon'] ?? 'tag',
+                    'name' => $schemas[$sec['type']]['label'] . ($title !== '' ? ' — ' . $title : ''), 'page' => $p['title'],
+                ];
+            }
+        }
+        foreach ((array)Settings::get('section_presets', []) as $pr) {
+            if (isset($schemas[$pr['type'] ?? ''])) {
+                $out['saved'][] = ['id' => 'saved:' . $pr['id'], 'type' => $pr['type'], 'icon' => $schemas[$pr['type']]['icon'] ?? 'tag', 'name' => $pr['name'], 'page' => ''];
+            }
+        }
+        unset($slug);
+        return $out;
+    }
+
+    private static function presetData(string $id): ?array
+    {
+        if (preg_match('/^demo:(\d+):(\d+)$/', $id, $m)) {
+            $demo = Importer::demoData(Theme::active());
+            $sec = $demo['pages'][(int)$m[1]]['sections'][(int)$m[2]] ?? null;
+            if (!$sec) {
+                return null;
+            }
+            // demo-assets/x.jpg lives in the theme folder
+            array_walk_recursive($sec['data'], function (&$v) {
+                if (is_string($v) && str_starts_with($v, 'demo-assets/')) {
+                    $v = 'themes/' . Theme::active() . '/' . $v;
+                }
+            });
+            return $sec;
+        }
+        if (preg_match('/^saved:([a-f0-9]+)$/', $id, $m)) {
+            foreach ((array)Settings::get('section_presets', []) as $pr) {
+                if (($pr['id'] ?? '') === $m[1]) {
+                    return ['type' => $pr['type'], 'data' => $pr['data']];
+                }
+            }
+        }
+        return null;
+    }
+
+    /** HTML for a new section card filled from a preset. */
+    public static function presetCard(): never
+    {
+        $sec = self::presetData((string)($_POST['preset'] ?? ''));
+        $schemas = Theme::sectionSchemas();
+        if (!$sec || !isset($schemas[$sec['type']])) {
+            json_out(['error' => 'Hazır bölüm bulunamadı.'], 404);
+        }
+        $sec['data'] = Fields::sanitizeAll(self::sectionFields($schemas[$sec['type']]), $sec['data'] ?? []);
+        json_out(['html' => self::sectionCard('p' . bin2hex(random_bytes(4)), $schemas[$sec['type']], ['data' => $sec['data']], true)]);
+    }
+
+    public static function presetSave(): never
+    {
+        $schemas = Theme::sectionSchemas();
+        $sec = array_values((array)($_POST['sections'] ?? []))[0] ?? null;
+        $type = (string)($sec['type'] ?? '');
+        $name = mb_substr(trim(strip_tags((string)($_POST['name'] ?? ''))), 0, 80);
+        if (!$sec || !isset($schemas[$type]) || $name === '') {
+            json_out(['error' => 'Bölüm kaydedilemedi.'], 422);
+        }
+        $list = (array)Settings::get('section_presets', []);
+        $id = bin2hex(random_bytes(5));
+        $list[] = ['id' => $id, 'name' => $name, 'type' => $type, 'data' => Fields::sanitizeAll(self::sectionFields($schemas[$type]), $sec['data'] ?? []), 'created' => date('c')];
+        Settings::set('section_presets', array_slice($list, -60));
+        json_out(['ok' => true, 'id' => 'saved:' . $id, 'name' => $name, 'icon' => icon($schemas[$type]['icon'] ?? 'tag', 22)]);
+    }
+
+    public static function presetDelete(): never
+    {
+        $id = preg_replace('/^saved:/', '', (string)($_POST['preset'] ?? ''));
+        Settings::set('section_presets', array_values(array_filter((array)Settings::get('section_presets', []), fn($p) => ($p['id'] ?? '') !== $id)));
+        json_out(['ok' => true]);
+    }
+
+    /** Render the unsaved editor form as the real page (for the live preview iframe). */
+    public static function livePreview(string $kind, string $collection = ''): never
+    {
+        $id = (int)($_POST['_id'] ?? 0);
+        if ($kind === 'item') {
+            $coll = self::coll($collection);
+            $row = self::itemRowFromPost($coll, $id) + ['id' => $id, 'collection' => $collection];
+            $html = Theme::renderItem($coll, $row);
+        } else {
+            $row = self::pageRowFromPost(Theme::sectionSchemas(), $id) + ['id' => $id];
+            $html = Theme::renderPage($row);
+        }
+        $head = '<script>document.documentElement.classList.add("js-fallback","is-live-preview")</script>'
+            . '<style>#consent,.to-top{display:none!important}.js .reveal,.hero-title .w,.hero-intro>*{opacity:1!important;filter:none!important;transform:none!important}</style>';
+        $foot = '<script>document.addEventListener("click",function(e){var a=e.target.closest("a,form button");if(a){e.preventDefault();}},true);'
+            . 'document.addEventListener("submit",function(e){e.preventDefault()},true);</script>';
+        $html = preg_replace('/<head>/i', '<head>' . $head, $html, 1);
+        $html = preg_replace('#</body>#i', $foot . '</body>', (string)$html, 1);
+        header('Content-Type: text/html; charset=utf-8');
+        header('X-Robots-Tag: noindex');
+        echo $html;
+        exit;
+    }
+
+    /** Background autosave of the editor form (pages and items). */
+    public static function autosave(string $kind, int $id, string $collection = ''): never
+    {
+        if ($kind === 'item') {
+            $coll = self::coll($collection);
+            if (!DB::value('SELECT id FROM {items} WHERE id = ? AND collection = ?', [$id, $collection])) {
+                json_out(['ok' => false], 404);
+            }
+            $row = self::itemRowFromPost($coll, $id);
+        } else {
+            if (!DB::value('SELECT id FROM {pages} WHERE id = ?', [$id])) {
+                json_out(['ok' => false], 404);
+            }
+            $row = self::pageRowFromPost(Theme::sectionSchemas(), $id);
+        }
+        Revisions::snapshot($kind, $id, $row, true);
+        json_out(['ok' => true, 'time' => date('H:i')]);
     }
 
     /* ---------- collections ---------- */
@@ -210,6 +408,7 @@ final class Admin
                     $row += ['collection' => $key, 'created_at' => $row['updated_at'], 'sort' => (int)DB::value('SELECT COALESCE(MAX(sort),0)+1 FROM {items} WHERE collection = ?', [$key])];
                     $id = DB::insert('items', $row);
                 }
+                Revisions::snapshot('item', $id, $row);
                 if (!empty($coll['detail']) && $row['status'] === 'published' && Seo::isIndexable($row)) {
                     Sitemap::ping([$base . $slug]);
                 }
@@ -219,8 +418,9 @@ final class Admin
             $item = array_merge($item ?? [], $row, ['id' => $id]);
         }
         $item ??= ['id' => 0, 'title' => '', 'slug' => '', 'status' => 'published', 'data' => '{}'];
+        [$item, $loaded, $pending, $revisions] = self::revisionState('item', $item);
         $data = json_decode($item['data'] ?: '{}', true) ?: [];
-        self::view('item_edit', compact('coll', 'item', 'data', 'errors'), ($id ? 'Düzenle: ' : 'Yeni ') . ($coll['singular'] ?? 'öğe'));
+        self::view('item_edit', compact('coll', 'item', 'data', 'errors', 'loaded', 'pending', 'revisions'), ($id ? 'Düzenle: ' : 'Yeni ') . ($coll['singular'] ?? 'öğe'));
     }
 
     public static function itemDelete(string $key, int $id): never
@@ -305,6 +505,60 @@ final class Admin
             redirect(admin_url('media'));
         }
         json_out(['files' => $out, 'errors' => $errors], $out ? 200 : 422);
+    }
+
+    /** Crop a library image into a new copy (original stays untouched). Coordinates are in original pixels. */
+    public static function mediaCrop(int $id): never
+    {
+        $m = DB::one('SELECT * FROM {media} WHERE id = ?', [$id]);
+        if (!$m || !in_array($m['mime'], ['image/jpeg', 'image/png', 'image/webp'], true) || !is_file(ROOT . '/' . $m['path'])) {
+            json_out(['error' => 'Bu dosya kırpılamaz.'], 422);
+        }
+        $src = match ($m['mime']) {
+            'image/jpeg' => @imagecreatefromjpeg(ROOT . '/' . $m['path']),
+            'image/png' => @imagecreatefrompng(ROOT . '/' . $m['path']),
+            default => @imagecreatefromwebp(ROOT . '/' . $m['path']),
+        };
+        if (!$src) {
+            json_out(['error' => 'Görsel okunamadı.'], 422);
+        }
+        $W = imagesx($src);
+        $H = imagesy($src);
+        $x = max(0, min($W - 1, (int)($_POST['x'] ?? 0)));
+        $y = max(0, min($H - 1, (int)($_POST['y'] ?? 0)));
+        $w = max(1, min($W - $x, (int)($_POST['w'] ?? $W)));
+        $h = max(1, min($H - $y, (int)($_POST['h'] ?? $H)));
+        // optional exact output size (e.g. 1200x630 for social sharing), never upscaled
+        $ow = (int)($_POST['out_w'] ?? 0);
+        $oh = (int)($_POST['out_h'] ?? 0);
+        if ($ow < 1 || $oh < 1 || $ow > $w) {
+            $ow = $w;
+            $oh = $h;
+        }
+        $dst = imagecreatetruecolor($ow, $oh);
+        imagealphablending($dst, false);
+        imagesavealpha($dst, true);
+        imagecopyresampled($dst, $src, 0, 0, $x, $y, $ow, $oh, $w, $h);
+        $tmp = tempnam(sys_get_temp_dir(), 'tpcrop');
+        $ok = match ($m['mime']) {
+            'image/png' => imagepng($dst, $tmp),
+            'image/webp' => imagewebp($dst, $tmp, 88),
+            default => imagejpeg($dst, $tmp, 88),
+        };
+        if (!$ok) {
+            json_out(['error' => 'Kırpılan görsel kaydedilemedi.'], 500);
+        }
+        try {
+            $base = pathinfo($m['original_name'], PATHINFO_FILENAME);
+            $r = Media::store($tmp, $base . '-kirpilmis-' . $ow . 'x' . $oh . '.' . pathinfo($m['path'], PATHINFO_EXTENSION));
+        } finally {
+            @unlink($tmp);
+        }
+        if (!empty($m['alt'])) {
+            DB::update('media', ['alt' => $m['alt']], ['id' => $r['id']]);
+        }
+        flash('success', "Kırpılmış kopya oluşturuldu ({$ow}×{$oh}). Orijinal görsel olduğu gibi duruyor.");
+        json_out(['ok' => true, 'path' => $r['path']]);
     }
 
     public static function mediaAlt(int $id): never

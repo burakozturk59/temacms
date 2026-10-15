@@ -1,4 +1,25 @@
-<?php /** @var array $stats @var array $messages @var array $pages @var ?array $audit */ $t = Theme::meta(); ?>
+<?php /** @var array $stats @var array $messages @var array $pages @var ?array $audit @var array $launch */ $t = Theme::meta(); ?>
+<?php if ($launch): $done = count(array_filter($launch, fn($c) => $c[1])); $total = count($launch); $all = $done === $total; ?>
+<details class="card launch"<?= $all ? '' : ' open' ?>>
+  <summary>
+    <div class="launch-head">
+      <strong><?= $all ? 'Site yayına hazır ✓' : 'Yayına hazırlık' ?></strong>
+      <span class="muted small"><?= $done ?> / <?= $total ?> tamamlandı</span>
+    </div>
+    <div class="launch-bar" role="progressbar" aria-valuemin="0" aria-valuemax="<?= $total ?>" aria-valuenow="<?= $done ?>"><span style="width:<?= round($done / $total * 100) ?>%"></span></div>
+  </summary>
+  <ul class="launch-list">
+    <?php foreach ($launch as [$label, $ok, $hint, $link]): ?>
+      <li class="<?= $ok ? 'is-ok' : '' ?>">
+        <span class="launch-ic"><?= $ok ? '✓' : '' ?></span>
+        <span class="launch-txt"><strong><?= e($label) ?></strong><?php if (!$ok): ?><small><?= e($hint) ?></small><?php endif; ?></span>
+        <?php if (!$ok && $link): ?><a class="btn btn-sm btn-ghost" href="<?= e($link) ?>">Düzelt</a><?php endif; ?>
+      </li>
+    <?php endforeach; ?>
+  </ul>
+</details>
+<?php endif; ?>
+
 <div class="stats">
   <a class="stat" href="<?= e(admin_url('pages')) ?>"><span><?= $stats['pages'] ?></span>Sayfa</a>
   <a class="stat" href="<?= e(admin_url('items/' . array_key_first(Theme::collections() ?: ['x' => 1]))) ?>"><span><?= $stats['items'] ?></span>Koleksiyon öğesi</a>
