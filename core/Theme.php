@@ -149,6 +149,11 @@ final class Theme
     {
         self::$currentPage = $page;
         $sections = json_decode($page['sections'] ?: '[]', true) ?: [];
+        $visible = array_values(array_filter($sections, fn($x) => empty($x['hidden'])));
+        $first = $visible[0] ?? [];
+        // transparent header over a full-bleed first section
+        $overlay = (($first['type'] ?? '') === 'hero' && ($first['data']['layout'] ?? '') === 'cover' && !empty($first['data']['image']))
+            || (($first['type'] ?? '') === 'page_header' && !empty($first['data']['image']));
         $html = '';
         foreach ($sections as $i => $sec) {
             if (!empty($sec['hidden'])) {
@@ -159,6 +164,7 @@ final class Theme
         return self::layout($html, [
             'title' => $page['meta_title'] ?: ($page['is_home'] ? setting('site_title') . ' — ' . setting('tagline') : $page['title'] . ' — ' . setting('site_title')),
             'description' => $page['meta_description'] ?: setting('meta_description'),
+            'overlay' => $overlay,
         ]);
     }
 
@@ -323,13 +329,15 @@ function section_head(array $s): string
     if (empty($s['eyebrow']) && empty($s['title']) && empty($s['subtitle'])) {
         return '';
     }
-    $h = '<div class="section-head reveal">';
+    $layout = in_array($s['head_layout'] ?? '', ['left', 'split'], true) ? $s['head_layout'] : 'center';
+    $h = '<div class="section-head section-head-' . $layout . ' reveal"><div class="section-head-main">';
     if (!empty($s['eyebrow'])) {
         $h .= '<span class="eyebrow">' . e($s['eyebrow']) . '</span>';
     }
     if (!empty($s['title'])) {
-        $h .= '<h2>' . e($s['title']) . '</h2>';
+        $h .= '<h2>' . hl($s['title']) . '</h2>';
     }
+    $h .= '</div>';
     if (!empty($s['subtitle'])) {
         $h .= '<p class="lead">' . nl2br(e($s['subtitle'])) . '</p>';
     }

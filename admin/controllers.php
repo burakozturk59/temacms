@@ -23,6 +23,7 @@ final class Admin
     {
         return [
             ['name' => 'background', 'type' => 'select', 'label' => 'Arka plan', 'options' => ['default' => 'Varsayılan', 'light' => 'Açık', 'dark' => 'Koyu', 'primary' => 'Ana renk'], 'default' => 'default'],
+            ['name' => 'head_layout', 'type' => 'select', 'label' => 'Başlık düzeni', 'options' => ['center' => 'Ortalı', 'left' => 'Sola yaslı', 'split' => 'İki kolon (başlık | açıklama)'], 'default' => 'center'],
             ['name' => 'anchor', 'type' => 'text', 'label' => 'Bağlantı kimliği (#)', 'placeholder' => 'ornek: hakkimizda', 'help' => 'Menüden #kimlik ile bu bölüme kaydırmak için.'],
         ];
     }

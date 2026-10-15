@@ -63,7 +63,7 @@
           "type": "hero",
           "data": {
             "eyebrow": "Aynı gün teslimat",
-            "title": "Sevdiklerinize en taze duygular",
+            "title": "Sevdiklerinize en *taze* duygular",
             "text": "Uzman floristlerimizin elinden çıkan buket ve aranjmanlarla her anı unutulmaz kılın. Saat 16:00'ya kadar verilen siparişler aynı gün kapınızda.",
             "image": "https://images.unsplash.com/photo-1487530811176-3780de880c2d?w=1200&q=80&auto=format&fit=crop",
             "layout": "split",
@@ -85,7 +85,10 @@
                 "icon": "star",
                 "text": "4.9 müşteri puanı"
               }
-            ]
+            ],
+            "card_title": "4.9 ★ Google puanı",
+            "card_text": "2.000+ mutlu müşteri",
+            "card_icon": "star"
           }
         },
         {
@@ -162,14 +165,15 @@
             "columns": "3",
             "show_filter": "1",
             "button_text": "Tüm ürünleri gör",
-            "button_url": "/urunlerimiz"
+            "button_url": "/urunlerimiz",
+            "head_layout": "split"
           }
         },
         {
           "type": "about",
           "data": {
             "eyebrow": "Hikâyemiz",
-            "title": "Çiçeklere duyduğumuz sevgiyle",
+            "title": "Çiçeklere duyduğumuz *sevgiyle*",
             "text": "<p>Flora, 2012 yılında Kadıköy'de küçük bir dükkânda başladı. Bugün, aynı tutku ve özenle binlerce mutlu müşteriye ulaşıyoruz.</p><p>Her buketi, alacak kişinin hikâyesini düşünerek hazırlıyoruz. Çünkü bizim için çiçek, söylenemeyenleri söylemenin en güzel yolu.</p>",
             "image": "https://images.unsplash.com/photo-1563241527-3004b7be0ffd?w=1000&q=80&auto=format&fit=crop",
             "image2": "https://images.unsplash.com/photo-1582794543139-8ac9cb0f7b11?w=600&q=80&auto=format&fit=crop",
@@ -253,14 +257,29 @@
                 "text": "WhatsApp'tan 10 dakikada sipariş verdim, çiçekler bir hafta taze kaldı. Artık tek adresim.",
                 "rating": "5",
                 "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&q=80&auto=format&fit=crop"
+              },
+              {
+                "name": "Merve S.",
+                "role": "Üsküdar",
+                "text": "Kurumsal açılışımız için aranjmanları son dakika istedik, yetiştirdiler. Ekip çok ilgili.",
+                "rating": "5",
+                "avatar": ""
+              },
+              {
+                "name": "Ozan T.",
+                "role": "Maltepe",
+                "text": "Yıldönümü buketi tam tarif ettiğim gibiydi. Not kartını el yazısıyla yazmaları çok hoş bir detay.",
+                "rating": "5",
+                "avatar": ""
               }
-            ]
+            ],
+            "layout": "marquee"
           }
         },
         {
           "type": "cta",
           "data": {
-            "title": "Özel bir gün mü yaklaşıyor?",
+            "title": "Özel bir gün mü *yaklaşıyor?*",
             "text": "Size özel tasarım bir buket için hemen bize ulaşın, floristlerimiz yardımcı olsun.",
             "button_text": "Sipariş ver",
             "button_url": "/iletisim",

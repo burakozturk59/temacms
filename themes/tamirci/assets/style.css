@@ -66,3 +66,13 @@ h3{font-size:1.45rem;letter-spacing:.01em}
 /* industrial texture instead of dots on light headers */
 .theme-tamirci{--hero-pattern:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--c-text) 6%,transparent) 0 1px,transparent 1px 14px)}
 .theme-tamirci .marquee-item{text-transform:uppercase;letter-spacing:.04em}
+
+/* editorial layer */
+.theme-tamirci{--hl-mark:color-mix(in srgb,var(--c-accent) 75%,transparent)}
+.theme-tamirci .features-bento .feature{border-radius:var(--radius);border-top:4px solid var(--c-primary)}
+.theme-tamirci .features-bento .feature:has(.feature-img){border-top:0}
+.theme-tamirci .hero-float{border-radius:6px}
+@media (min-width:861px){
+  .theme-tamirci.header-overlay .site-header:not(.scrolled){background:linear-gradient(180deg,rgba(11,15,20,.75),transparent);border-bottom-color:transparent}
+}
+.theme-tamirci .hero-cover .hl,.theme-tamirci .page-header.has-bg .hl{color:var(--c-primary)}

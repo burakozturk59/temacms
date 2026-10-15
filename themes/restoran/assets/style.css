@@ -58,3 +58,7 @@ body{font-size:16.5px}
 
 .theme-restoran .marquee-item{font-style:italic;font-weight:400}
 .theme-restoran .marquee-sep{background:var(--c-accent);opacity:1;width:6px;height:6px;transform:rotate(45deg);border-radius:0}
+
+/* editorial layer */
+.theme-restoran{--hl-style:italic;--hl-color:var(--c-primary);--hl-mark:color-mix(in srgb,var(--c-accent) 45%,transparent)}
+.theme-restoran .tm-row .testimonial{background:var(--c-surface);border-radius:4px}

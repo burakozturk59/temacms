@@ -49,3 +49,8 @@ h1,h2,.site-logo{font-weight:600}
 .step-no{font-style:italic;color:var(--c-primary)}
 .site-footer{background:var(--c-dark)}
 .site-footer .site-logo{font-size:1.9rem}
+
+/* editorial layer */
+.theme-cicekci{--hl-mark:color-mix(in srgb,var(--c-accent) 38%,transparent)}
+.theme-cicekci .hero-float{border-radius:22px}
+.theme-cicekci .tm-row .testimonial{background:var(--c-surface)}

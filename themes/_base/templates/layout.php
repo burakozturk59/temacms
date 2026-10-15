@@ -41,7 +41,7 @@ $schema = array_filter([
 <?= Theme::headAssets() ?>
 <script type="application/ld+json"><?= json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>
 </head>
-<body class="theme-<?= e($slug) ?><?= mobile_app_enabled() ? ' has-app' : '' ?>">
+<body class="theme-<?= e($slug) ?><?= mobile_app_enabled() ? ' has-app' : '' ?><?= !empty($meta['overlay']) ? ' header-overlay' : '' ?>">
 <a class="skip" href="#main">İçeriğe geç</a>
 <?= Theme::partial('header') ?>
 <main id="main"><?= $content ?></main>

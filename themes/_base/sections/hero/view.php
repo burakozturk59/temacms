@@ -3,7 +3,7 @@
   <div class="container hero-inner">
     <div class="hero-content">
       <?php if (!empty($s['eyebrow'])): ?><span class="eyebrow"><?= e($s['eyebrow']) ?></span><?php endif; ?>
-      <?php if (!empty($s['title'])): ?><<?= $index === 0 ? 'h1' : 'h2' ?> class="hero-title"><?= e($s['title']) ?></<?= $index === 0 ? 'h1' : 'h2' ?>><?php endif; ?>
+      <?php if (!empty($s['title'])): ?><<?= $index === 0 ? 'h1' : 'h2' ?> class="hero-title"><?= hl($s['title']) ?></<?= $index === 0 ? 'h1' : 'h2' ?>><?php endif; ?>
       <?php if (!empty($s['text'])): ?><p class="lead"><?= nl2br(e($s['text'])) ?></p><?php endif; ?>
       <?php if (!empty($s['button_text']) || !empty($s['button2_text'])): ?>
       <div class="btn-row">
@@ -18,7 +18,14 @@
       <?php endif; ?>
     </div>
     <?php if ($layout === 'split' && $img): ?>
-    <div class="hero-media"><img src="<?= e($img) ?>" alt="<?= e($s['title'] ?? '') ?>" fetchpriority="high"></div>
+    <div class="hero-media"><img src="<?= e($img) ?>" alt="<?= e(nohl($s['title'] ?? '')) ?>" fetchpriority="high">
+      <?php if (!empty($s['card_title'])): ?>
+        <div class="hero-float">
+          <span class="hero-float-icon"><?= icon($s['card_icon'] ?: 'star', 20) ?></span>
+          <span><strong><?= e($s['card_title']) ?></strong><?php if (!empty($s['card_text'])): ?><small><?= e($s['card_text']) ?></small><?php endif; ?></span>
+        </div>
+      <?php endif; ?>
+    </div>
     <?php endif; ?>
   </div>
 </section>

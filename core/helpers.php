@@ -129,6 +129,18 @@ function excerpt(string $html, int $len = 140): string
     return mb_strlen($t) > $len ? mb_substr($t, 0, $len) . '…' : $t;
 }
 
+/** Escape text and turn *word* into a highlighted <em class="hl">word</em>. */
+function hl(?string $text): string
+{
+    return (string)preg_replace('/\*([^*\n]{1,60})\*/u', '<em class="hl">$1</em>', e($text));
+}
+
+/** Plain text without highlight markers (for alt/aria/meta). */
+function nohl(?string $text): string
+{
+    return str_replace('*', '', (string)$text);
+}
+
 /** Allow a safe subset of HTML for rich text fields. */
 function clean_html(string $html): string
 {

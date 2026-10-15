@@ -63,7 +63,7 @@
           "type": "hero",
           "data": {
             "eyebrow": "Tüm marka araçlara garantili servis",
-            "title": "Aracınız emin ellerde",
+            "title": "Aracınız *emin* ellerde",
             "text": "Periyodik bakımdan motor revizyonuna kadar tüm işlemleri şeffaf fiyat ve 12 ay işçilik garantisiyle yapıyoruz.",
             "image": "https://images.unsplash.com/photo-1615906655593-ad0386982a0f?w=1800&q=80&auto=format&fit=crop",
             "layout": "cover",
@@ -91,13 +91,14 @@
         {
           "type": "features",
           "data": {
-            "style": "cards",
+            "style": "bento",
             "columns": "4",
             "items": [
               {
                 "title": "Ücretsiz arıza tespiti",
                 "icon": "settings",
-                "text": "Bilgisayarlı arıza tespiti ile sorunu net olarak belirliyoruz."
+                "text": "Bilgisayarlı arıza tespiti ile sorunu net olarak belirliyor, raporunu size veriyoruz. Teşhis ücretsizdir.",
+                "image": "https://images.unsplash.com/photo-1530046339160-ce3e530c7d2f?w=1600&q=80&auto=format&fit=crop"
               },
               {
                 "title": "Şeffaf fiyat",
@@ -114,7 +115,11 @@
                 "icon": "shield",
                 "text": "Tüm işçiliğimiz 12 ay garantilidir."
               }
-            ]
+            ],
+            "eyebrow": "Neden biz?",
+            "title": "Servise gelmeden önce *bilmeniz* gerekenler",
+            "head_layout": "split",
+            "subtitle": "Sürpriz fatura yok, belirsiz bekleme yok. Her adımı önceden konuşur, onayınızla ilerleriz."
           }
         },
         {
@@ -168,14 +173,15 @@
             "columns": "3",
             "background": "light",
             "button_text": "Tüm hizmetler",
-            "button_url": "/hizmetlerimiz"
+            "button_url": "/hizmetlerimiz",
+            "head_layout": "split"
           }
         },
         {
           "type": "about",
           "data": {
             "eyebrow": "Neden Motor Usta?",
-            "title": "20 yıldır aynı güven, aynı özen",
+            "title": "20 yıldır aynı güven, aynı *özen*",
             "text": "<p>1998'den bu yana binlerce araç sahibine hizmet veriyoruz. Ustalarımız marka eğitimli, atölyemiz son teknoloji teşhis cihazlarıyla donatılmıştır.</p><p>Aracınızda yapılan her işlemi fotoğraflı olarak raporluyor, değişen parçaları size teslim ediyoruz.</p>",
             "image": "https://images.unsplash.com/photo-1504222490345-c075b6008014?w=1000&q=80&auto=format&fit=crop",
             "image2": "https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?w=600&q=80&auto=format&fit=crop",

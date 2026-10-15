@@ -63,7 +63,7 @@
           "type": "hero",
           "data": {
             "eyebrow": "Alsancak · İzmir",
-            "title": "Ateşin ve mevsimin mutfağı",
+            "title": "Ateşin ve *mevsimin* mutfağı",
             "text": "Odun ateşinde pişen etler, ege otları ve mevsim mezeleriyle her akşam yeniden kurulan bir sofra.",
             "image": "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1900&q=80&auto=format&fit=crop",
             "layout": "cover",
@@ -78,7 +78,7 @@
           "type": "about",
           "data": {
             "eyebrow": "Hikâyemiz",
-            "title": "Bir sofra etrafında buluşmak",
+            "title": "Bir sofra etrafında *buluşmak*",
             "text": "<p>Lezzet, Şef Ali Karaca'nın Ege'nin küçük köylerinde öğrendiği tarifleri modern bir yorumla buluşturduğu bir mutfak. Ürünlerimizi her sabah yerel üreticilerden alıyor, menümüzü mevsime göre yeniliyoruz.</p>",
             "image": "https://images.unsplash.com/photo-1600565193348-f74bd3c7ccdf?w=1000&q=80&auto=format&fit=crop",
             "image2": "https://images.unsplash.com/photo-1551218808-94e220e084d2?w=600&q=80&auto=format&fit=crop",
@@ -225,8 +225,21 @@
                 "role": "Google yorumu",
                 "text": "Mezeler çok taze ve yaratıcıydı. Fiyat/performans olarak da gayet başarılı.",
                 "rating": "5"
+              },
+              {
+                "name": "Aslı Y.",
+                "role": "Google yorumu",
+                "text": "Pazar brunch'ı harikaydı, ev yapımı reçeller ve sıcak ekmek için bile tekrar gideriz.",
+                "rating": "5"
+              },
+              {
+                "name": "Emre K.",
+                "role": "Tripadvisor",
+                "text": "İş yemeği için özel bölüm ayarladılar. Sessiz, şık ve servis kusursuzdu.",
+                "rating": "5"
               }
-            ]
+            ],
+            "layout": "marquee"
           }
         },
         {

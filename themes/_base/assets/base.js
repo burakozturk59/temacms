@@ -26,10 +26,21 @@
   if (firstHero && !reduce) {
     const title = firstHero.querySelector('.hero-title');
     const content = firstHero.querySelector('.hero-content');
-    if (title && !title.querySelector('*')) {
-      const words = title.textContent.trim().split(/\s+/);
-      title.setAttribute('aria-label', title.textContent.trim());
-      title.innerHTML = words.map((w, i) => `<span class="w" aria-hidden="true" style="--i:${i}">${w.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))}</span>`).join(' ');
+    if (title && !title.querySelector('.w')) {
+      // wrap every word (and highlighted <em> as one unit) so they can blur in one by one
+      title.setAttribute('aria-label', title.textContent.replace(/\s+/g, ' ').trim());
+      const frag = document.createDocumentFragment();
+      let i = 0;
+      const word = node => {
+        const sp = document.createElement('span');
+        sp.className = 'w'; sp.setAttribute('aria-hidden', 'true'); sp.style.setProperty('--i', i++);
+        sp.appendChild(node); frag.appendChild(sp); frag.appendChild(document.createTextNode(' '));
+      };
+      [...title.childNodes].forEach(n => {
+        if (n.nodeType === 3) n.textContent.split(/\s+/).filter(Boolean).forEach(w => word(document.createTextNode(w)));
+        else word(n.cloneNode(true));
+      });
+      title.replaceChildren(frag);
     }
     if (content) {
       content.classList.add('hero-intro');

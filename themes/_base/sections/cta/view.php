@@ -3,7 +3,7 @@
   <div class="container">
     <div class="cta-box reveal <?= $img ? 'has-bg' : '' ?>"<?php if ($img): ?> style="--hero-bg:url('<?= e($img) ?>')"<?php endif; ?>>
       <div>
-        <?php if (!empty($s['title'])): ?><h2><?= e($s['title']) ?></h2><?php endif; ?>
+        <?php if (!empty($s['title'])): ?><h2><?= hl($s['title']) ?></h2><?php endif; ?>
         <?php if (!empty($s['text'])): ?><p><?= nl2br(e($s['text'])) ?></p><?php endif; ?>
       </div>
       <div class="btn-row">

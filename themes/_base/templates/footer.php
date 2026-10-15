@@ -33,4 +33,5 @@
   <div class="container footer-bottom">
     <span>© <?= date('Y') ?> <?= e(setting('site_title')) ?>. Tüm hakları saklıdır.</span>
   </div>
+  <div class="footer-wordmark" aria-hidden="true"><span><?= e(setting('app_name', '') ?: setting('site_title')) ?></span></div>
 </footer>

@@ -38,7 +38,9 @@ themes/<slug>/
 
 **Bölümler** (`themes/_base/sections/<tip>/`): her bölümün bir `schema.json` (panelde hangi alanların görüneceği) ve bir `view.php` (sitede nasıl görüneceği) dosyası var. Panel formları şemadan otomatik üretilir; yeni bir bölüm eklemek için admin kodu yazmanız gerekmez.
 
-Hazır bölümler: hero, page_header, features, about, collection_grid, price_list, gallery, testimonials, stats, cta, contact, faq, text, team, steps, pricing, hours.
+Hazır bölümler: hero, marquee (kayan şerit), page_header, features, about, collection_grid, price_list, gallery, testimonials, stats, cta, contact, faq, text, team, steps, pricing, hours.
+
+**Başlık vurgusu:** Başlıklarda bir kelimeyi `*yıldız*` içine alırsanız, kelime temanın vurgu rengini ve kendini çizen bir alt çizgiyi alır. Örnek: `Sevdiklerinize en *taze* duygular`.
 
 **Alan tipleri:** text, textarea, richtext, image, url, color, number, select, toggle, icon, repeater, collection
 
