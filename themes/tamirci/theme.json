@@ -81,7 +81,8 @@
             }
           ]
         }
-      ]
+      ],
+      "schema": "Service"
     }
   },
   "sections": [

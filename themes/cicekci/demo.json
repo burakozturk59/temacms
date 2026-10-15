@@ -13,7 +13,19 @@
     "social_facebook": "https://facebook.com/",
     "header_cta_text": "Sipariş ver",
     "header_cta_url": "/iletisim",
-    "app_name": "Flora"
+    "app_name": "Flora",
+    "biz_city": "İstanbul",
+    "biz_district": "Kadıköy",
+    "biz_price_range": "₺₺",
+    "biz_lat": "40.9637",
+    "biz_lng": "29.0725",
+    "biz_hours": [
+      {
+        "days": "Mo-Su",
+        "opens": "08:00",
+        "closes": "21:00"
+      }
+    ]
   },
   "menus": {
     "header": [

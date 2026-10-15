@@ -13,7 +13,7 @@ $size = in_array($s['card_size'] ?? '', ['large', 'tall'], true) ? $s['card_size
             $tag = $href !== '' ? 'a' : 'div'; ?>
         <li class="hs-item reveal">
           <<?= $tag ?> class="hs-card"<?= $href !== '' ? ' href="' . e(url($href)) . '"' : '' ?>>
-            <?php if (!empty($it['image'])): ?><span class="hs-img"><img src="<?= e(img($it['image'])) ?>" alt="<?= e($it['title'] ?? '') ?>" loading="lazy"></span><?php endif; ?>
+            <?php if (!empty($it['image'])): ?><span class="hs-img"><?= img_tag($it['image'], (string)($it['title'] ?? ''), '(max-width: 860px) 80vw, 40vw') ?></span><?php endif; ?>
             <span class="hs-body">
               <span class="hs-meta"><span class="hs-no"><?= str_pad((string)($i + 1), 2, '0', STR_PAD_LEFT) ?></span><?php if (!empty($it['tag'])): ?><span class="hs-tag"><?= e($it['tag']) ?></span><?php endif; ?></span>
               <?php if (!empty($it['title'])): ?><h3><?= e($it['title']) ?></h3><?php endif; ?>

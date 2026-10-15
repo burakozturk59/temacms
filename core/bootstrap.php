@@ -24,6 +24,9 @@ require CORE . '/Importer.php';
 require CORE . '/Exporter.php';
 require CORE . '/Schema.php';
 require CORE . '/DemoPreview.php';
+require CORE . '/Seo.php';
+require CORE . '/Redirects.php';
+require CORE . '/Sitemap.php';
 
 $config = is_file(CONFIG_FILE) ? require CONFIG_FILE : null;
 define('INSTALLED', is_array($config) && is_file(STORAGE . '/installed.lock'));
@@ -58,6 +61,7 @@ session_start();
 
 if (INSTALLED) {
     DB::connect($config['db']);
+    Schema::upgrade($config['db']);
     define('ADMIN_PATH', trim($config['admin_path'] ?? 'yonetim', '/'));
 } else {
     define('ADMIN_PATH', 'yonetim');

@@ -84,10 +84,80 @@ final class Schema
         ];
     }
 
+    /** Current database version. Bump it and add a step to migrations() for every schema change. */
+    public const VERSION = 2;
+
     public static function install(PDO $pdo, string $prefix): void
     {
         foreach (self::statements($prefix) as $sql) {
             $pdo->exec($sql);
+        }
+        self::migrate($pdo, $prefix, 1);
+    }
+
+    /** Incremental changes applied on top of the base tables, keyed by the version they produce. */
+    private static function migrations(string $p): array
+    {
+        $opt = 'ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
+        return [
+            2 => [
+                "ALTER TABLE `{$p}pages` ADD `seo` TEXT NULL",
+                "ALTER TABLE `{$p}items` ADD `seo` TEXT NULL",
+                "ALTER TABLE `{$p}media` ADD `alt` VARCHAR(255) NULL",
+                "ALTER TABLE `{$p}media` ADD `variants` TEXT NULL",
+                "CREATE TABLE IF NOT EXISTS `{$p}redirects` (
+                    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                    source VARCHAR(255) NOT NULL UNIQUE,
+                    target VARCHAR(500) NOT NULL,
+                    code SMALLINT UNSIGNED NOT NULL DEFAULT 301,
+                    hits INT UNSIGNED NOT NULL DEFAULT 0,
+                    last_hit DATETIME NULL,
+                    created_at DATETIME NOT NULL
+                ) $opt",
+                "CREATE TABLE IF NOT EXISTS `{$p}not_found` (
+                    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                    path VARCHAR(255) NOT NULL UNIQUE,
+                    referrer VARCHAR(255) NULL,
+                    hits INT UNSIGNED NOT NULL DEFAULT 1,
+                    first_seen DATETIME NOT NULL,
+                    last_seen DATETIME NOT NULL,
+                    KEY last_seen (last_seen)
+                ) $opt",
+            ],
+        ];
+    }
+
+    /** Bring an existing database up to VERSION. Each statement is idempotent-safe (duplicate column errors are ignored). */
+    public static function migrate(PDO $pdo, string $prefix, int $from): int
+    {
+        foreach (self::migrations($prefix) as $version => $steps) {
+            if ($version <= $from) {
+                continue;
+            }
+            foreach ($steps as $sql) {
+                try {
+                    $pdo->exec($sql);
+                } catch (PDOException $ex) {
+                    // 1060 duplicate column, 1050 table exists, 1061 duplicate key: already applied
+                    if (!in_array((int)($ex->errorInfo[1] ?? 0), [1060, 1050, 1061], true)) {
+                        throw $ex;
+                    }
+                }
+            }
+            $from = $version;
+        }
+        $pdo->prepare("INSERT INTO `{$prefix}settings` (`key`,`value`) VALUES ('db_version', ?) ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)")
+            ->execute([json_encode($from)]);
+        return $from;
+    }
+
+    /** Called on every request of an installed site: cheap check, migrates once after an update. */
+    public static function upgrade(array $db): void
+    {
+        $current = (int)Settings::get('db_version', 1);
+        if ($current < self::VERSION) {
+            self::migrate(DB::pdo(), $db['prefix'] ?? 'tp_', $current);
+            Settings::flush();
         }
     }
 }

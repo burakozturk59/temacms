@@ -12,6 +12,19 @@ final class Theme
 {
     private static array $metaCache = [];
     public static ?array $currentPage = null;
+    /** Above-the-fold image to preload (set by the first hero section). */
+    public static ?array $preload = null;
+
+    public static function preloadTag(): string
+    {
+        $p = self::$preload;
+        if (!$p || empty($p['href'])) {
+            return '';
+        }
+        return '<link rel="preload" as="image" href="' . e($p['href']) . '"'
+            . (!empty($p['srcset']) ? ' imagesrcset="' . e($p['srcset']) . '" imagesizes="' . e($p['sizes'] ?? '100vw') . '"' : '')
+            . ' fetchpriority="high">' . "\n";
+    }
 
     public static function active(): string
     {
@@ -162,8 +175,7 @@ final class Theme
             $html .= self::renderSection($sec, $i);
         }
         return self::layout($html, [
-            'title' => $page['meta_title'] ?: ($page['is_home'] ? setting('site_title') . ' — ' . setting('tagline') : $page['title'] . ' — ' . setting('site_title')),
-            'description' => $page['meta_description'] ?: setting('meta_description'),
+            'seo' => ['type' => $page['is_home'] ? 'home' : 'page', 'page' => $page, 'sections' => $visible],
             'overlay' => $overlay,
         ]);
     }
@@ -172,16 +184,12 @@ final class Theme
     {
         $item['data'] = json_decode($item['data'] ?: '{}', true) ?: [];
         $html = self::partial('item', ['coll' => $coll, 'item' => $item]);
-        return self::layout($html, [
-            'title' => $item['title'] . ' — ' . setting('site_title'),
-            'description' => excerpt((string)($item['data']['description'] ?? $item['data']['summary'] ?? '')),
-            'image' => $item['data']['image'] ?? '',
-        ]);
+        return self::layout($html, ['seo' => ['type' => 'item', 'item' => $item, 'coll' => $coll]]);
     }
 
     public static function renderNotFound(): string
     {
-        return self::layout(self::partial('404'), ['title' => 'Sayfa bulunamadı — ' . setting('site_title')]);
+        return self::layout(self::partial('404'), ['seo' => ['type' => '404']]);
     }
 
     /* ---------- Design options ---------- */

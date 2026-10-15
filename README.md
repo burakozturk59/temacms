@@ -108,6 +108,30 @@ Sabitleme yalnızca 861 px ve üzeri ekranlarda çalışır. Telefon ve tablette
 4. **"Demo paketi olarak kaydet"** butonuna basın. Site, `themes/kuafor/demo.json` dosyasına yazılır ve görseller `demo-assets/` klasörüne kopyalanır. Önceki dosya `storage/backups` altına yedeklenir.
 5. Bundan sonra yapılan her yeni kurulumda bu demo seçilebilir.
 
+## SEO
+
+Panelde **SEO** sayfası (yalnızca yöneticiler):
+
+- **Genel**
+  - Başlık şablonları: `%title% %sep% %site%` gibi. Ana sayfa, sayfa ve ürün/hizmet için ayrı.
+  - Ayraç, varsayılan meta açıklama ve paylaşım görseli.
+  - "Siteyi arama motorlarından gizle" seçeneği.
+  - Google arama sonucu önizlemesi.
+- **İşletme & Schema:** İşletme türü, il/ilçe, koordinat, fiyat aralığı ve yapılandırılmış açılış saatleri. Bunlarla tek bir JSON-LD `@graph` üretilir:
+  - LocalBusiness alt türü (Florist, AutoRepair, Restaurant…), WebSite, WebPage ve BreadcrumbList,
+  - ürünlerde Product + Offer, hizmetlerde Service, menü sayfalarında Menu / MenuSection / MenuItem,
+  - SSS bölümünde FAQPage.
+- **Doğrulama & Analiz:** Google, Bing ve Yandex doğrulama kodları (meta etiketinin tamamı yapıştırılabilir), GA4 ve Google Tag Manager. Giriş yapmış yöneticiler ölçülmez.
+- **Sitemap & Robots:** `sitemap.xml` (index), `sitemap-sayfalar.xml`, koleksiyon sitemap'leri (görselli), robots.txt ek kuralları, `llms.txt` ve IndexNow (kaydedilen sayfa Bing/Yandex'e anında bildirilir).
+- **Yönlendirmeler:** 301 / 302 / 307 / 410. Yayındaki bir sayfanın veya ürünün adresi değişince 301 otomatik eklenir; zincir ve döngü oluşmaz.
+- **404 kayıtları:** Bulunamayan adresler, kaç kez istendikleri ve nereden gelindiği listelenir. Tek tıkla yönlendirme yapılabilir.
+
+Sayfa ve ürün düzenleyicide **SEO ayarları**: SEO başlığı, açıklama (karakter sayacıyla), noindex, nofollow, canonical, sosyal medya başlığı, açıklaması ve görseli. Boş bırakılan alanlar otomatik doldurulur: açıklama sayfanın ilk metninden, paylaşım görseli ilk görselden alınır.
+
+**Hız:** Yüklenen görsellerden otomatik WebP ve 480 / 960 / 1600 px kopyalar üretilir. Şablonlar `srcset`, `sizes` ve `width`/`height` ile basılır; sayfanın üst kısmındaki görsel ön yüklenir. Eski yüklemeler için Medya sayfasında **Görselleri optimize et** butonu vardır.
+
+**Veritabanı güncellemeleri:** `core/Schema.php` sürümlü göçler içerir. Güncelleme dosyaları yüklendikten sonraki ilk istekte eksik tablo ve sütunlar kendiliğinden eklenir.
+
 ## Demo vitrini
 
 `/demolar` adresi `themes/` klasöründeki tüm demoları otomatik listeler. Yeni bir demo klasörü eklendiği anda burada görünür; son 21 günde eklenen veya güncellenen demolar "Yeni" rozetiyle en üstte çıkar.

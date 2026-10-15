@@ -3,7 +3,7 @@ $items = $s['items'] ?? [];
 $card = function (array $t, bool $reveal = true): string {
     $rating = max(1, min(5, (int)($t['rating'] ?? 5)));
     $who = !empty($t['avatar'])
-        ? '<img src="' . e(img($t['avatar'])) . '" alt="" loading="lazy">'
+        ? img_tag($t['avatar'], (string)($t['name'] ?? ''), '48px')
         : '<span class="avatar-initial">' . e(mb_substr($t['name'] ?? '?', 0, 1)) . '</span>';
     return '<figure class="testimonial' . ($reveal ? ' reveal' : '') . '">'
         . '<div class="stars" aria-label="' . $rating . ' yıldız">' . str_repeat(icon('star', 16), $rating) . '</div>'

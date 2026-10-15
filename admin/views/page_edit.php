@@ -61,8 +61,9 @@ $sectionCard = function (string $key, array $schema, array $sec, bool $open) {
       <label class="check"><input type="checkbox" name="is_home" value="1" <?= $page['is_home'] ? 'checked' : '' ?>> Ana sayfa olarak ayarla</label>
       <details class="seo-box">
         <summary>SEO ayarları</summary>
-        <div class="field"><label>Meta başlık</label><input name="meta_title" value="<?= e($page['meta_title']) ?>" maxlength="200"></div>
-        <div class="field"><label>Meta açıklama</label><textarea name="meta_description" rows="3" maxlength="300"><?= e($page['meta_description']) ?></textarea></div>
+        <div class="field"><label>SEO başlığı</label><input name="meta_title" value="<?= e($page['meta_title']) ?>" maxlength="200" placeholder="Boş = başlık şablonu" data-count="60"><small class="help">Değişkenler: %title% %site% %sep%</small></div>
+        <div class="field"><label>Meta açıklama</label><textarea name="meta_description" rows="3" maxlength="300" placeholder="Boş = sayfa metninden otomatik" data-count="160"><?= e($page['meta_description']) ?></textarea></div>
+        <div class="seo-advanced"><?= Fields::renderAll(Admin::seoFields(false), json_decode((string)($page['seo'] ?? ''), true) ?: [], 'seo') ?></div>
       </details>
       <div class="side-actions">
         <button class="btn btn-primary btn-block">Kaydet</button>

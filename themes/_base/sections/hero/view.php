@@ -1,4 +1,12 @@
-<?php $layout = $s['layout'] ?? 'split'; $img = img($s['image'] ?? ''); ?>
+<?php
+$layout = $s['layout'] ?? 'split';
+$raw = (string)($s['image'] ?? '');
+$img = $layout === 'cover' ? img_best($raw, 1600) : img($raw);
+$heroSizes = '(max-width: 860px) 100vw, 46vw';
+if ($index === 0 && $img !== '') { // preload the above-the-fold image (LCP)
+    preload_image($raw, $heroSizes, $layout === 'cover');
+}
+?>
 <section id="<?= e($section_id) ?>" class="hero hero-<?= e($layout) ?> hero-h-<?= e($s['height'] ?? 'normal') ?> <?= e(section_bg($s)) ?>"<?php if ($layout === 'cover' && $img): ?> style="--hero-bg:url('<?= e($img) ?>')"<?php endif; ?>>
   <div class="container hero-inner">
     <div class="hero-content">
@@ -18,7 +26,7 @@
       <?php endif; ?>
     </div>
     <?php if ($layout === 'split' && $img): ?>
-    <div class="hero-media"><img src="<?= e($img) ?>" alt="<?= e(nohl($s['title'] ?? '')) ?>" fetchpriority="high">
+    <div class="hero-media"><?= img_tag($raw, nohl($s['title'] ?? ''), $heroSizes, $index === 0 ? ['loading' => 'eager', 'fetchpriority' => 'high'] : []) ?>
       <?php if (!empty($s['card_title'])): ?>
         <div class="hero-float">
           <span class="hero-float-icon"><?= icon($s['card_icon'] ?: 'star', 20) ?></span>

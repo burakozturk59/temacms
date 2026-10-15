@@ -17,7 +17,7 @@ $n = count($steps);
       <?php if ($frames): ?>
       <div class="story-media" aria-hidden="true">
         <div class="story-frame">
-          <?php foreach ($frames as $f => $src): ?><img class="story-img<?= $f === 0 ? ' is-active' : '' ?>" src="<?= e(img($src)) ?>" alt="" loading="lazy" data-frame="<?= $f ?>"><?php endforeach; ?>
+          <?php foreach ($frames as $f => $src): ?><?= img_tag($src, '', '(max-width: 860px) 100vw, 50vw', ['class' => 'story-img' . ($f === 0 ? ' is-active' : ''), 'data-frame' => (string)$f]) ?><?php endforeach; ?>
           <div class="story-count"><span data-story-now>01</span> / <?= str_pad((string)$n, 2, '0', STR_PAD_LEFT) ?></div>
           <div class="story-bar"><i></i></div>
         </div>
@@ -26,7 +26,7 @@ $n = count($steps);
       <ol class="story-steps">
         <?php foreach ($steps as $i => $st): ?>
         <li class="story-step<?= $i === 0 ? ' is-active' : '' ?>" data-frame="<?= $st['_img'] !== '' ? (int)array_search($st['_img'], $frames, true) : 0 ?>" style="--i:<?= $i ?>">
-          <?php if ($st['_img'] !== ''): ?><figure class="story-step-media"><img src="<?= e(img($st['_img'])) ?>" alt="<?= e($st['title'] ?? '') ?>" loading="lazy"></figure><?php endif; ?>
+          <?php if ($st['_img'] !== ''): ?><figure class="story-step-media"><?= img_tag($st['_img'], (string)($st['title'] ?? ''), '100vw') ?></figure><?php endif; ?>
           <div class="story-step-body">
             <span class="story-label"><span class="story-no"><?= str_pad((string)($i + 1), 2, '0', STR_PAD_LEFT) ?></span><?php if (!empty($st['label'])): ?> <?= e($st['label']) ?><?php endif; ?></span>
             <?php if (!empty($st['title'])): ?><h3><?= hl($st['title']) ?></h3><?php endif; ?>
