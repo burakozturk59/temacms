@@ -14,6 +14,10 @@ if (INSTALLED && !$justFinished) {
 $step = (int)($_GET['step'] ?? 1);
 $S = &$_SESSION['install'];
 $S ??= [];
+// coming from the demo showcase: preselect that demo
+if (isset($_GET['theme']) && Theme::exists((string)$_GET['theme'])) {
+    $S['theme'] = (string)$_GET['theme'];
+}
 $error = '';
 
 /* ---------- Step handlers ---------- */
@@ -175,7 +179,7 @@ if ($step === 5 && empty($S['log'])) {
 
   <?php elseif ($step === 3): ?>
     <h1>Bir demo seçin</h1>
-    <p class="muted">Seçtiğiniz demonun tasarımı, sayfaları ve örnek içerikleri kurulur. Hepsini daha sonra panelden düzenleyebilirsiniz.</p>
+    <p class="muted">Seçtiğiniz demonun tasarımı, sayfaları ve örnek içerikleri kurulur. Hepsini daha sonra panelden düzenleyebilirsiniz. <a href="<?= e(url('demolar')) ?>" target="_blank">Tüm demoları vitrinde gör ↗</a></p>
     <?php if (!$themes): ?><div class="alert alert-error">themes/ klasöründe hiç demo bulunamadı.</div><?php endif; ?>
     <form method="post">
       <?= csrf_field() ?>
@@ -190,6 +194,7 @@ if ($step === 5 && empty($S['log'])) {
               <strong><?= e($t['name']) ?></strong>
               <small><?= e($t['category']) ?> · v<?= e($t['version']) ?></small>
               <p><?= e($t['description']) ?></p>
+              <a class="demo-preview-link" href="<?= e(url('demolar/' . $t['slug'])) ?>" target="_blank" rel="noopener">Canlı önizle ↗</a>
             </div>
           </label>
         <?php endforeach; ?>

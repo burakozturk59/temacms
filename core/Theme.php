@@ -237,6 +237,13 @@ final class Theme
 
 function items(string $collection, int $limit = 0, string $category = ''): array
 {
+    if (DemoPreview::active()) {
+        $rows = DemoPreview::items($collection);
+        if ($category !== '') {
+            $rows = array_values(array_filter($rows, fn($r) => ($r['data']['category'] ?? '') === $category));
+        }
+        return $limit > 0 ? array_slice($rows, 0, $limit) : $rows;
+    }
     $sql = 'SELECT * FROM {items} WHERE collection = ? AND status = "published"';
     $params = [$collection];
     $sql .= ' ORDER BY sort ASC, id ASC';
@@ -265,6 +272,9 @@ function item_url(string $collection, array $item): string
 
 function menu(string $location): array
 {
+    if (DemoPreview::active()) {
+        return DemoPreview::menu($location);
+    }
     $json = DB::value('SELECT items FROM {menus} WHERE location = ?', [$location]);
     return $json ? (json_decode($json, true) ?: []) : [];
 }

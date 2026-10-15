@@ -31,12 +31,12 @@ $schema = array_filter([
 <?php if ($image): ?><meta property="og:image" content="<?= e(preg_match('#^https?://#', $image) ? $image : full_url($image)) ?>"><?php endif; ?>
 <?php if ($fav): ?><link rel="icon" href="<?= e(img($fav)) ?>"><?php endif; ?>
 <meta name="theme-color" content="<?= e(Theme::options()['colors']['bg'] ?? '#ffffff') ?>">
-<link rel="manifest" href="<?= e(url('manifest.webmanifest')) ?>">
+<?php if (DemoPreview::active()): ?><meta name="robots" content="noindex,nofollow"><?php else: ?><link rel="manifest" href="<?= e(url('manifest.webmanifest')) ?>"><?php endif; ?>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="<?= e(setting('app_name', '') ?: setting('site_title')) ?>">
-<link rel="apple-touch-icon" href="<?= e(url('app-icon-180.png')) ?>">
+<?php if (!DemoPreview::active()): ?><link rel="apple-touch-icon" href="<?= e(url('app-icon-180.png')) ?>"><?php endif; ?>
 <script>(function(d){var r=d.documentElement;r.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)r.classList.add('intro-pending');setTimeout(function(){if(!r.classList.contains('js-ready'))r.classList.add('js-fallback');r.classList.remove('intro-pending')},2500)})(document)</script>
 <?= Theme::headAssets() ?>
 <script type="application/ld+json"><?= json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>

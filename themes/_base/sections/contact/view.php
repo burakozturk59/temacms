@@ -19,6 +19,7 @@ $back = '/' . current_path();
       <?php if (($s['show_form'] ?? '1') === '1'): ?>
       <form class="contact-form card reveal" id="iletisim-formu" method="post" action="<?= e(url('form/contact')) ?>">
         <h3><?= e($s['form_title'] ?? 'Bize yazın') ?></h3>
+        <?php if (DemoPreview::active()): ?><div class="form-alert form-success">Bu bir demo önizlemesidir; form gönderimi kapalıdır.</div><?php endif; ?>
         <?php if (isset($msgs[$status])): ?><div class="form-alert form-<?= $msgs[$status][0] ?>"><?= e($msgs[$status][1]) ?></div><?php endif; ?>
         <?= csrf_field() ?>
         <input type="hidden" name="_back" value="<?= e($back) ?>">
@@ -33,7 +34,7 @@ $back = '/' . current_path();
           <label>Konu<select name="subject"><?php foreach ($subjects as $sub): ?><option><?= e($sub) ?></option><?php endforeach; ?></select></label>
         <?php endif; ?>
         <label>Mesajınız<textarea name="message" rows="4" required maxlength="5000"></textarea></label>
-        <button class="btn btn-primary btn-block" type="submit"><?= e($s['button_text'] ?? 'Gönder') ?></button>
+        <button class="btn btn-primary btn-block" type="submit"<?= DemoPreview::active() ? ' disabled' : '' ?>><?= e($s['button_text'] ?? 'Gönder') ?></button>
       </form>
       <?php endif; ?>
     </div>

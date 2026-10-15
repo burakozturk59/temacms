@@ -19,6 +19,9 @@ final class Settings
 
     public static function get(string $key, mixed $default = null): mixed
     {
+        if (DemoPreview::active()) {
+            return DemoPreview::setting($key, $default);
+        }
         self::load();
         return self::$cache[$key] ?? $default;
     }

@@ -229,6 +229,7 @@ input:focus,select:focus,textarea:focus,.rte-body:focus{outline:2px solid var(--
 .demo-info small{color:var(--muted)}
 .demo-info p{margin:6px 0 0;color:var(--muted);font-size:13px}
 .demo-info .actions{margin-top:12px}
+.demo-preview-link{margin-top:8px;font-weight:600;font-size:13px}
 
 /* installer + login */
 body.install,body.login{background:radial-gradient(1200px 600px at 10% -10%,#e0e7ff,transparent),radial-gradient(900px 500px at 110% 10%,#fce7f3,transparent),var(--bg);min-height:100vh}

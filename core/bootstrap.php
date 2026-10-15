@@ -22,6 +22,7 @@ require CORE . '/Media.php';
 require CORE . '/Importer.php';
 require CORE . '/Exporter.php';
 require CORE . '/Schema.php';
+require CORE . '/DemoPreview.php';
 
 $config = is_file(CONFIG_FILE) ? require CONFIG_FILE : null;
 define('INSTALLED', is_array($config) && is_file(STORAGE . '/installed.lock'));

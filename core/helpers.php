@@ -27,7 +27,12 @@ function url(string $path = ''): string
     if (preg_match('#^(https?:)?//#', $path) || str_starts_with($path, 'mailto:') || str_starts_with($path, 'tel:') || str_starts_with($path, '#')) {
         return $path;
     }
-    return base_path() . '/' . ltrim($path, '/');
+    $path = ltrim($path, '/');
+    // inside a live demo preview, keep page links within /demo/<slug>/
+    if (DemoPreview::active() && !preg_match('#^(themes|uploads|form|demo|demolar|install)(/|$)|^(manifest\.webmanifest|app-icon-\d+\.png)$#', $path)) {
+        $path = DemoPreview::base() . ($path !== '' ? '/' . $path : '/');
+    }
+    return base_path() . '/' . $path;
 }
 
 function full_url(string $path = ''): string
@@ -48,7 +53,7 @@ function img(?string $v, string $fallback = ''): string
     if ($v === '') {
         return $fallback;
     }
-    return url($v);
+    return url(DemoPreview::active() ? DemoPreview::asset($v) : $v);
 }
 
 function redirect(string $to): never

@@ -33,6 +33,7 @@ $theme = Theme::meta();
       <a href="<?= e(admin_url('appearance')) ?>"<?= $active('appearance') ?>><?= icon('flower', 18) ?> Görünüm</a>
       <?php if (Auth::isAdmin()): ?>
       <a href="<?= e(admin_url('themes')) ?>"<?= $active('themes') ?>><?= icon('award', 18) ?> Temalar & Demolar</a>
+      <a href="<?= e(url('demolar')) ?>" target="_blank"><?= icon('grid', 18) ?> Demo vitrini ↗</a>
       <?php endif; ?>
       <div class="nav-label">Sistem</div>
       <a href="<?= e(admin_url('settings')) ?>"<?= $active('settings') ?>><?= icon('settings', 18) ?> Ayarlar</a>

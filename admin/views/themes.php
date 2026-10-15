@@ -21,6 +21,7 @@
             <button class="btn btn-sm btn-ghost">Etkinleştir</button>
           </form>
           <?php endif; ?>
+          <a class="btn btn-sm btn-ghost" href="<?= e(url('demolar/' . $t['slug'])) ?>" target="_blank">Canlı önizle ↗</a>
           <button type="button" class="btn btn-sm btn-primary" data-open="#import-<?= e($t['slug']) ?>">Demoyu kur</button>
         </div>
       </div>
@@ -51,3 +52,7 @@
     <form method="post" action="<?= e(admin_url('themes/export')) ?>" class="inline"><?= csrf_field() ?><input type="hidden" name="target" value="download"><button class="btn btn-ghost">JSON olarak indir</button></form>
   </div>
 </section>
+
+<?php if (($imp = (string)($_GET['import'] ?? '')) !== '' && Theme::exists($imp)): ?>
+<script>document.addEventListener('DOMContentLoaded',()=>{const m=document.getElementById('import-<?= e($imp) ?>');if(m){m.hidden=false;m.closest('.demo-card')?.scrollIntoView({block:'center'});}});</script>
+<?php endif; ?>

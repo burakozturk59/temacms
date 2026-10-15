@@ -54,6 +54,18 @@ Hazır bölümler: hero, marquee (kayan şerit), page_header, features, about, c
 4. **"Demo paketi olarak kaydet"** butonuna basın. Site, `themes/kuafor/demo.json` dosyasına yazılır ve görseller `demo-assets/` klasörüne kopyalanır. Önceki dosya `storage/backups` altına yedeklenir.
 5. Bundan sonra yapılan her yeni kurulumda bu demo seçilebilir.
 
+## Demo vitrini
+
+`/demolar` adresi `themes/` klasöründeki tüm demoları otomatik listeler. Yeni bir demo klasörü eklendiği anda burada görünür; son 21 günde eklenen veya güncellenen demolar "Yeni" rozetiyle en üstte çıkar.
+
+- **Canlı önizleme** (`/demo/<tema>/`): Demo doğrudan `demo.json` dosyasından çizilir. Hiçbir şey kurulmaz, veritabanı ve aktif site etkilenmez. Önizlemede iletişim formu kapalıdır ve sayfalar arama motorlarına kapatılır (noindex).
+- **Cihaz görünümü** (`/demolar/<tema>`): Masaüstü, tablet ve mobil çerçeve arasında geçiş yapılabilir (klavyeden 1, 2, 3 tuşlarıyla da). Sayfa seçici, önceki/sonraki demo ve yeni sekmede açma butonları vardır.
+- **"Bu demoyla kur" butonu:**
+  - Kurulum yapılmamışsa demo önceden seçili olarak kurulum sihirbazını açar.
+  - Yönetici giriş yapmışsa paneldeki kurulum penceresini açar.
+  - Ziyaretçiye ise sitenin WhatsApp hattından "Bu tasarımı istiyorum" mesajı gönderme seçeneği sunar.
+- **Görünürlük** (Ayarlar → Demo vitrini): Yalnızca yöneticiler (varsayılan), herkese açık veya kapalı. Kurulum yapılmamış bir sunucuda vitrin her zaman açıktır. Kendi demo sunucunuzda "Herkese açık" seçin.
+
 ## Güvenlik
 
 - Tüm sorgularda PDO hazır ifadeler (prepared statements) kullanılır.

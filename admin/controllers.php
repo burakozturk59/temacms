@@ -468,6 +468,9 @@ final class Admin
                 ['name' => 'app_name', 'type' => 'text', 'label' => 'Ana ekran adı', 'help' => 'Ana ekrana eklendiğinde simgenin altında görünen kısa ad (en fazla 12 karakter önerilir).'],
                 ['name' => 'app_icon', 'type' => 'image', 'label' => 'Uygulama simgesi', 'help' => 'Kare, en az 512×512 PNG. Boşsa site renginden otomatik simge oluşturulur.'],
             ],
+            'Demo vitrini' => [
+                ['name' => 'showcase_visibility', 'type' => 'select', 'label' => 'Demo vitrini (/demolar)', 'options' => ['admin' => 'Yalnızca giriş yapmış yöneticiler', 'public' => 'Herkese açık', 'off' => 'Kapalı'], 'default' => 'admin', 'help' => 'Tüm demoları canlı önizlemeyle listeleyen sayfa. Kendi demo sunucunuzda “Herkese açık” yapın; müşteri sitelerinde kapalı veya yalnızca yönetici kalsın.'],
+            ],
             'Sosyal medya' => [
                 ['name' => 'social_instagram', 'type' => 'url', 'label' => 'Instagram'],
                 ['name' => 'social_facebook', 'type' => 'url', 'label' => 'Facebook'],
