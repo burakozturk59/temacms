@@ -134,6 +134,71 @@ function excerpt(string $html, int $len = 140): string
     return mb_strlen($t) > $len ? mb_substr($t, 0, $len) . '…' : $t;
 }
 
+/**
+ * <img> with srcset (WebP variants), intrinsic width/height (no layout shift) and lazy loading.
+ * $attrs: class, loading (lazy|eager), fetchpriority, sizes, …
+ */
+function img_tag(?string $v, string $alt = '', string $sizes = '100vw', array $attrs = []): string
+{
+    $v = trim((string)$v);
+    if ($v === '') {
+        return '';
+    }
+    $info = Media::info($v);
+    $a = ['src' => img($v)];
+    if ($info && $info['variants']) {
+        $a['srcset'] = implode(', ', array_map(fn($x) => url($x['path']) . ' ' . $x['w'] . 'w', $info['variants']));
+        $a['sizes'] = $attrs['sizes'] ?? $sizes;
+    }
+    if ($info && $info['width']) {
+        $a['width'] = (string)$info['width'];
+        $a['height'] = (string)$info['height'];
+    }
+    $a['alt'] = $alt !== '' ? $alt : (string)($info['alt'] ?? '');
+    $a['loading'] = $attrs['loading'] ?? 'lazy';
+    $a['decoding'] = 'async';
+    unset($attrs['sizes'], $attrs['loading']);
+    $a += $attrs;
+    $h = '<img';
+    foreach ($a as $k => $val) {
+        $h .= ' ' . $k . '="' . e($val) . '"';
+    }
+    return $h . '>';
+}
+
+/** Preload the LCP image with the same srcset/sizes the <img> uses (no double download). */
+function preload_image(?string $v, string $sizes = '100vw', bool $background = false): void
+{
+    $v = trim((string)$v);
+    if ($v === '') {
+        return;
+    }
+    $info = $background ? null : Media::info($v);
+    Theme::$preload = [
+        'href' => $background ? img_best($v, 1600) : img($v),
+        'srcset' => $info && $info['variants'] ? implode(', ', array_map(fn($x) => url($x['path']) . ' ' . $x['w'] . 'w', $info['variants'])) : '',
+        'sizes' => $sizes,
+    ];
+}
+
+/** URL of the smallest WebP variant at least $width wide (for CSS backgrounds), else the original. */
+function img_best(?string $v, int $width = 1600): string
+{
+    $v = trim((string)$v);
+    $info = $v !== '' ? Media::info($v) : null;
+    if ($info && $info['variants']) {
+        $pick = null;
+        foreach ($info['variants'] as $x) {
+            if ($x['w'] >= $width && (!$pick || $x['w'] < $pick['w'])) {
+                $pick = $x;
+            }
+        }
+        $pick ??= end($info['variants']);
+        return url($pick['path']);
+    }
+    return img($v);
+}
+
 /** Escape text and turn *word* into a highlighted <em class="hl">word</em>. */
 function hl(?string $text): string
 {

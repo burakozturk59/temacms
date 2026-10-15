@@ -34,6 +34,12 @@ final class Settings
         self::$cache[$key] = $value;
     }
 
+    /** Forget the per-request cache (after writes done outside this class). */
+    public static function flush(): void
+    {
+        self::$cache = null;
+    }
+
     public static function all(): array
     {
         self::load();

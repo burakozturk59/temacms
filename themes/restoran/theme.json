@@ -63,7 +63,8 @@
           "label": "İçerik / açıklama",
           "wide": true
         }
-      ]
+      ],
+      "schema": "MenuItem"
     }
   },
   "sections": [

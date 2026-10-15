@@ -20,7 +20,7 @@ $wa = setting('whatsapp', '');
         <article class="card item-card reveal" data-cat="<?= e($d['category'] ?? '') ?>">
           <?php if (!empty($d['image'])): ?>
             <<?= $href ? 'a href="' . e($href) . '"' : 'div' ?> class="card-img">
-              <img src="<?= e(img($d['image'])) ?>" alt="<?= e($r['title']) ?>" loading="lazy">
+              <?= img_tag($d['image'], $r['title'], '(max-width: 560px) 82vw, (max-width: 860px) 50vw, 33vw') ?>
               <?php if (!empty($d['badge'])): ?><span class="card-badge"><?= e($d['badge']) ?></span><?php endif; ?>
             </<?= $href ? 'a' : 'div' ?>>
           <?php elseif (!empty($d['icon'])): ?><span class="feature-icon"><?= icon($d['icon'], 26) ?></span><?php endif; ?>

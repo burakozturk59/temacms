@@ -23,7 +23,7 @@ final class Exporter
         foreach (Importer::SETTING_KEYS as $k) {
             $v = Settings::get($k);
             if ($v !== null && $v !== '') {
-                $settings[$k] = in_array($k, ['logo', 'favicon', 'app_icon'], true) && $copyAssets ? $this->asset((string)$v) : $v;
+                $settings[$k] = in_array($k, ['logo', 'favicon', 'app_icon', 'seo_default_image'], true) && $copyAssets ? $this->asset((string)$v) : $v;
             }
         }
         $pages = [];
@@ -32,6 +32,7 @@ final class Exporter
             $pages[] = array_filter([
                 'title' => $p['title'], 'slug' => $p['slug'], 'is_home' => (bool)$p['is_home'],
                 'status' => $p['status'], 'meta_title' => $p['meta_title'], 'meta_description' => $p['meta_description'],
+                'seo' => ($seo = json_decode((string)($p['seo'] ?? ''), true)) ? ($copyAssets ? $this->walk($seo) : $seo) : null,
                 'sections' => $copyAssets ? $this->walk($sections) : $sections,
             ], fn($x) => $x !== null && $x !== '');
         }
@@ -45,7 +46,7 @@ final class Exporter
             $items[$it['collection']][] = [
                 'title' => $it['title'], 'slug' => $it['slug'], 'status' => $it['status'],
                 'data' => $copyAssets ? $this->walk($data) : $data,
-            ];
+            ] + (($seo = json_decode((string)($it['seo'] ?? ''), true)) ? ['seo' => $copyAssets ? $this->walk($seo) : $seo] : []);
         }
         $options = Settings::get('theme_options_' . $this->slug, []);
 

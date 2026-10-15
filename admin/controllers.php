@@ -112,6 +112,7 @@ final class Admin
                 'sections' => json_encode($sections, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
                 'meta_title' => mb_substr(trim(strip_tags((string)($_POST['meta_title'] ?? ''))), 0, 200) ?: null,
                 'meta_description' => mb_substr(trim(strip_tags((string)($_POST['meta_description'] ?? ''))), 0, 300) ?: null,
+                'seo' => json_encode(array_filter(Fields::sanitizeAll(self::seoFields(false), $_POST['seo'] ?? []), fn($v) => $v !== '' && $v !== '0'), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
                 'updated_at' => date('Y-m-d H:i:s'),
             ];
             if (!$errors) {
@@ -120,10 +121,17 @@ final class Admin
                 }
                 if ($id) {
                     DB::update('pages', $row, ['id' => $id]);
+                    if ($page['status'] === 'published' && !$page['is_home'] && $page['slug'] !== $slug) {
+                        Redirects::slugChanged($page['slug'], $slug);
+                        flash('success', "Adres değişti: /{$page['slug']} → /$slug için 301 yönlendirmesi otomatik eklendi.");
+                    }
                 } else {
                     $row['created_at'] = $row['updated_at'];
                     $row['sort'] = (int)DB::value('SELECT COALESCE(MAX(sort),0)+1 FROM {pages}');
                     $id = DB::insert('pages', $row);
+                }
+                if ($row['status'] === 'published' && Seo::isIndexable($row)) {
+                    Sitemap::ping([$row['is_home'] ? '' : $slug]);
                 }
                 flash('success', 'Sayfa kaydedildi.');
                 redirect(admin_url('pages/edit/' . $id));
@@ -213,14 +221,23 @@ final class Admin
                 'title' => $title, 'slug' => $slug,
                 'status' => ($_POST['status'] ?? '') === 'draft' ? 'draft' : 'published',
                 'data' => json_encode(Fields::sanitizeAll($coll['fields'] ?? [], $_POST['data'] ?? []), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                'seo' => json_encode(array_filter(Fields::sanitizeAll(self::seoFields(true), $_POST['seo'] ?? []), fn($v) => $v !== '' && $v !== '0'), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
                 'updated_at' => date('Y-m-d H:i:s'),
             ];
             if (!$errors) {
+                $base = ($coll['slug'] ?? $key) . '/';
                 if ($id) {
                     DB::update('items', $row, ['id' => $id]);
+                    if (!empty($coll['detail']) && $item['status'] === 'published' && $item['slug'] !== $slug) {
+                        Redirects::slugChanged($base . $item['slug'], $base . $slug);
+                        flash('success', "Adres değişti: /$base{$item['slug']} → /$base$slug için 301 yönlendirmesi otomatik eklendi.");
+                    }
                 } else {
                     $row += ['collection' => $key, 'created_at' => $row['updated_at'], 'sort' => (int)DB::value('SELECT COALESCE(MAX(sort),0)+1 FROM {items} WHERE collection = ?', [$key])];
                     $id = DB::insert('items', $row);
+                }
+                if (!empty($coll['detail']) && $row['status'] === 'published' && Seo::isIndexable($row)) {
+                    Sitemap::ping([$base . $slug]);
                 }
                 flash('success', ($coll['singular'] ?? 'Öğe') . ' kaydedildi.');
                 redirect(admin_url("items/$key/edit/$id"));
@@ -285,10 +302,11 @@ final class Admin
     public static function media(): never
     {
         $rows = DB::all('SELECT * FROM {media} ORDER BY id DESC LIMIT 500');
+        $pending = Media::pendingCount();
         if (($_GET['format'] ?? '') === 'json') {
             json_out(array_map(fn($m) => ['id' => (int)$m['id'], 'path' => $m['path'], 'url' => url($m['path']), 'name' => $m['original_name'], 'mime' => $m['mime']], $rows));
         }
-        self::view('media', compact('rows'), 'Medya');
+        self::view('media', compact('rows', 'pending'), 'Medya');
     }
 
     public static function mediaUpload(): never
@@ -313,6 +331,22 @@ final class Admin
             redirect(admin_url('media'));
         }
         json_out(['files' => $out, 'errors' => $errors], $out ? 200 : 422);
+    }
+
+    public static function mediaOptimize(): never
+    {
+        $done = 0;
+        $start = time();
+        while (Media::pendingCount() > 0 && time() - $start < 25) {
+            $n = Media::optimizePending(20);
+            if ($n === 0) {
+                break;
+            }
+            $done += $n;
+        }
+        $left = Media::pendingCount();
+        flash('success', "$done görsel optimize edildi (WebP + farklı boyutlar)." . ($left ? " $left görsel kaldı, tekrar çalıştırın." : ''));
+        redirect(admin_url('media'));
     }
 
     public static function mediaDelete(int $id): never
@@ -490,9 +524,6 @@ final class Admin
                 ['name' => 'social_twitter', 'type' => 'url', 'label' => 'X (Twitter)'],
                 ['name' => 'social_youtube', 'type' => 'url', 'label' => 'YouTube'],
             ],
-            'SEO' => [
-                ['name' => 'meta_description', 'type' => 'textarea', 'label' => 'Varsayılan meta açıklama'],
-            ],
         ];
     }
 
@@ -542,6 +573,128 @@ final class Admin
         $ok ? flash('success', "Test e-postası $to adresine gönderildi ($via).")
             : flash('error', 'Test e-postası gönderilemedi: ' . Mailer::$lastError);
         redirect(admin_url('settings') . '#e-posta-smtp');
+    }
+
+    /* ---------- SEO ---------- */
+
+    /** Per page/item SEO fields (stored in the seo JSON column). Pages keep title/description in their own columns. */
+    public static function seoFields(bool $withMeta): array
+    {
+        $f = [];
+        if ($withMeta) {
+            $f[] = ['name' => 'title', 'type' => 'text', 'label' => 'SEO başlığı', 'help' => 'Boşsa başlık şablonu kullanılır. Değişkenler: %title% %site% %sep%'];
+            $f[] = ['name' => 'description', 'type' => 'textarea', 'label' => 'Meta açıklama', 'rows' => 3, 'help' => '150–160 karakter idealdir. Boşsa kısa açıklamadan üretilir.'];
+        }
+        return array_merge($f, [
+            ['name' => 'noindex', 'type' => 'toggle', 'label' => 'Arama motorlarında gösterme (noindex)'],
+            ['name' => 'nofollow', 'type' => 'toggle', 'label' => 'Bağlantıları takip ettirme (nofollow)'],
+            ['name' => 'canonical', 'type' => 'url', 'label' => 'Canonical adres', 'placeholder' => 'https://… (boş = bu sayfa)'],
+            ['name' => 'og_title', 'type' => 'text', 'label' => 'Sosyal medya başlığı', 'placeholder' => 'Boş = SEO başlığı'],
+            ['name' => 'og_description', 'type' => 'textarea', 'label' => 'Sosyal medya açıklaması', 'rows' => 2],
+            ['name' => 'og_image', 'type' => 'image', 'label' => 'Paylaşım görseli', 'help' => '1200×630 önerilir. Boşsa sayfadaki ilk görsel kullanılır.'],
+        ]);
+    }
+
+    public static function seoSettingsFields(): array
+    {
+        $sepOpts = Seo::SEPARATORS;
+        return [
+            'Genel' => [
+                ['name' => 'seo_noindex_site', 'type' => 'toggle', 'label' => 'Siteyi arama motorlarından gizle', 'help' => 'Yapım aşamasındaki siteler için. Açıkken tüm sayfalar noindex olur ve robots.txt her şeyi engeller.'],
+                ['name' => 'seo_sep', 'type' => 'select', 'label' => 'Başlık ayracı', 'options' => $sepOpts, 'default' => '—'],
+                ['name' => 'seo_title_home', 'type' => 'text', 'label' => 'Ana sayfa başlık şablonu', 'placeholder' => Seo::DEFAULT_TITLES['seo_title_home'], 'wide' => true],
+                ['name' => 'seo_title_page', 'type' => 'text', 'label' => 'Sayfa başlık şablonu', 'placeholder' => Seo::DEFAULT_TITLES['seo_title_page'], 'wide' => true],
+                ['name' => 'seo_title_item', 'type' => 'text', 'label' => 'Ürün / hizmet başlık şablonu', 'placeholder' => Seo::DEFAULT_TITLES['seo_title_item'], 'wide' => true, 'help' => 'Değişkenler: %title% %site% %tagline% %sep% %collection% %category%'],
+                ['name' => 'meta_description', 'type' => 'textarea', 'label' => 'Varsayılan meta açıklama', 'help' => 'Açıklaması olmayan sayfalarda kullanılır.'],
+                ['name' => 'seo_default_image', 'type' => 'image', 'label' => 'Varsayılan paylaşım görseli', 'help' => '1200×630 önerilir.'],
+            ],
+            'İşletme & Schema' => [
+                ['name' => 'biz_type', 'type' => 'select', 'label' => 'İşletme türü', 'options' => Seo::BUSINESS_TYPES, 'default' => '', 'help' => 'Google zengin sonuçları için. Telefon, adres ve sosyal hesaplar Ayarlar\'dan gelir.'],
+                ['name' => 'biz_price_range', 'type' => 'select', 'label' => 'Fiyat aralığı', 'options' => ['' => 'Belirtme', '₺' => '₺ (uygun)', '₺₺' => '₺₺', '₺₺₺' => '₺₺₺', '₺₺₺₺' => '₺₺₺₺ (lüks)']],
+                ['name' => 'biz_city', 'type' => 'text', 'label' => 'İl', 'placeholder' => 'İstanbul'],
+                ['name' => 'biz_district', 'type' => 'text', 'label' => 'İlçe', 'placeholder' => 'Kadıköy'],
+                ['name' => 'biz_postal', 'type' => 'text', 'label' => 'Posta kodu'],
+                ['name' => 'biz_lat', 'type' => 'text', 'label' => 'Enlem', 'placeholder' => '40.9819', 'help' => 'Google Haritalar\'da konuma sağ tıklayıp koordinatı kopyalayın.'],
+                ['name' => 'biz_lng', 'type' => 'text', 'label' => 'Boylam', 'placeholder' => '29.0576'],
+                ['name' => 'biz_hours', 'type' => 'repeater', 'label' => 'Açılış saatleri (yapılandırılmış)', 'item_label' => 'Saat aralığı', 'fields' => [
+                    ['name' => 'days', 'type' => 'select', 'label' => 'Günler', 'options' => Seo::dayOptions(), 'default' => 'Mo-Fr'],
+                    ['name' => 'opens', 'type' => 'text', 'label' => 'Açılış', 'placeholder' => '09:00'],
+                    ['name' => 'closes', 'type' => 'text', 'label' => 'Kapanış', 'placeholder' => '18:00'],
+                ]],
+            ],
+            'Doğrulama & Analiz' => [
+                ['name' => 'verify_google', 'type' => 'text', 'label' => 'Google Search Console doğrulama kodu', 'help' => 'Meta etiketinin tamamını ya da sadece content değerini yapıştırabilirsiniz.', 'wide' => true],
+                ['name' => 'verify_bing', 'type' => 'text', 'label' => 'Bing Webmaster doğrulama kodu', 'wide' => true],
+                ['name' => 'verify_yandex', 'type' => 'text', 'label' => 'Yandex Webmaster doğrulama kodu', 'wide' => true],
+                ['name' => 'ga4_id', 'type' => 'text', 'label' => 'Google Analytics 4 ölçüm kimliği', 'placeholder' => 'G-XXXXXXXXXX'],
+                ['name' => 'gtm_id', 'type' => 'text', 'label' => 'Google Tag Manager kimliği', 'placeholder' => 'GTM-XXXXXXX', 'help' => 'Giriş yapmış yöneticiler ölçülmez.'],
+            ],
+            'Sitemap & Robots' => [
+                ['name' => 'indexnow_enabled', 'type' => 'toggle', 'label' => 'IndexNow ile anında bildir', 'help' => 'Sayfa veya ürün kaydedildiğinde Bing, Yandex ve diğer IndexNow destekli arama motorlarına bildirim gönderilir.'],
+                ['name' => 'llms_enabled', 'type' => 'toggle', 'label' => 'llms.txt yayınla', 'default' => '1', 'help' => 'Yapay zekâ asistanlarına (ChatGPT, Perplexity…) sitenin düz metin özeti.'],
+                ['name' => 'robots_custom', 'type' => 'textarea', 'label' => 'robots.txt ek kuralları', 'rows' => 5, 'wide' => true, 'help' => 'Varsayılan kuralların altına eklenir. Örn: Disallow: /ozel-sayfa'],
+            ],
+        ];
+    }
+
+    public static function seo(): never
+    {
+        Auth::require(true);
+        $groups = self::seoSettingsFields();
+        if (is_post()) {
+            $in = $_POST['s'] ?? [];
+            // verification: accept the whole <meta ... content="..."> tag
+            foreach (['verify_google', 'verify_bing', 'verify_yandex'] as $k) {
+                $raw = (string)($in[$k] ?? '');
+                if (preg_match('/content\s*=\s*["\']([^"\']+)["\']/i', $raw, $m)) {
+                    $in[$k] = $m[1];
+                }
+            }
+            foreach (['ga4_id', 'gtm_id'] as $k) {
+                $in[$k] = strtoupper(trim((string)($in[$k] ?? '')));
+            }
+            foreach ($groups as $fields) {
+                foreach (Fields::sanitizeAll($fields, $in) as $k => $v) {
+                    Settings::set($k, $v);
+                }
+            }
+            if (Settings::get('indexnow_enabled') === '1' && !Settings::get('indexnow_key')) {
+                Settings::set('indexnow_key', bin2hex(random_bytes(16)));
+            }
+            flash('success', 'SEO ayarları kaydedildi.');
+            redirect(admin_url('seo') . '#' . slugify((string)($_POST['_tab'] ?? 'genel')));
+        }
+        $redirects = DB::all('SELECT * FROM {redirects} ORDER BY id DESC LIMIT 500');
+        $notFound = DB::all('SELECT * FROM {not_found} ORDER BY hits DESC, last_seen DESC LIMIT 300');
+        self::view('seo', ['groups' => $groups, 'values' => Settings::all(), 'redirects' => $redirects, 'notFound' => $notFound], 'SEO');
+    }
+
+    public static function seoRedirectSave(): never
+    {
+        Auth::require(true);
+        try {
+            Redirects::save((string)($_POST['source'] ?? ''), (string)($_POST['target'] ?? ''), (int)($_POST['code'] ?? 301), (int)($_POST['id'] ?? 0) ?: null);
+            flash('success', 'Yönlendirme kaydedildi.');
+        } catch (Throwable $ex) {
+            flash('error', $ex->getMessage());
+        }
+        redirect(admin_url('seo') . '#yonlendirmeler');
+    }
+
+    public static function seoRedirectDelete(int $id): never
+    {
+        Auth::require(true);
+        DB::delete('redirects', ['id' => $id]);
+        flash('success', 'Yönlendirme silindi.');
+        redirect(admin_url('seo') . '#yonlendirmeler');
+    }
+
+    public static function seoNotFoundClear(int $id = 0): never
+    {
+        Auth::require(true);
+        $id ? DB::delete('not_found', ['id' => $id]) : DB::query('DELETE FROM {not_found}');
+        flash('success', $id ? 'Kayıt silindi.' : '404 kayıtları temizlendi.');
+        redirect(admin_url('seo') . '#404-kayitlari');
     }
 
     /* ---------- users ---------- */

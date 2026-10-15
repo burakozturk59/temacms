@@ -70,7 +70,8 @@
           "type": "richtext",
           "label": "Detaylı açıklama"
         }
-      ]
+      ],
+      "schema": "Product"
     }
   },
   "sections": [

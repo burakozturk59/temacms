@@ -12,7 +12,8 @@ final class Importer
     public const SETTING_KEYS = [
         'site_title', 'tagline', 'logo', 'favicon', 'phone', 'email', 'address', 'whatsapp', 'working_hours',
         'map_embed', 'meta_description', 'footer_text', 'social_instagram', 'social_facebook', 'social_twitter', 'social_youtube',
-        'header_cta_text', 'header_cta_url', 'custom_css', 'mobile_app', 'mobile_action', 'app_name', 'app_icon',
+        'header_cta_text', 'header_cta_url', 'custom_css', 'seo_sep', 'seo_title_home', 'seo_title_page', 'seo_title_item', 'seo_default_image',
+        'biz_type', 'biz_price_range', 'biz_city', 'biz_district', 'biz_postal', 'biz_lat', 'biz_lng', 'biz_hours', 'mobile_app', 'mobile_action', 'app_name', 'app_icon',
     ];
 
     private string $slug;
@@ -65,7 +66,7 @@ final class Importer
 
         foreach (array_merge($d['settings'] ?? [], $overrides) as $k => $v) {
             if (in_array($k, self::SETTING_KEYS, true)) {
-                Settings::set($k, in_array($k, ['logo', 'favicon', 'app_icon'], true) ? $this->image((string)$v) : $v);
+                Settings::set($k, in_array($k, ['logo', 'favicon', 'app_icon', 'seo_default_image'], true) ? $this->image((string)$v) : $v);
             }
         }
         if (!empty($d['options']) && is_array($d['options'])) {
@@ -82,6 +83,7 @@ final class Importer
                 'is_home' => !empty($p['is_home']) ? 1 : 0,
                 'sections' => json_encode($this->walk($p['sections'] ?? []), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
                 'meta_title' => $p['meta_title'] ?? null, 'meta_description' => $p['meta_description'] ?? null,
+                'seo' => !empty($p['seo']) ? json_encode($this->walk($p['seo']), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null,
                 'sort' => $i, 'updated_at' => $now, 'created_at' => $now,
             ]);
         }
@@ -101,6 +103,7 @@ final class Importer
                 DB::insert('items', [
                     'collection' => $coll, 'title' => $row['title'], 'slug' => $slug,
                     'data' => json_encode($this->walk($row['data'] ?? []), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                    'seo' => !empty($row['seo']) ? json_encode($this->walk($row['seo']), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null,
                     'status' => $row['status'] ?? 'published', 'sort' => $i, 'updated_at' => $now, 'created_at' => $now,
                 ]);
                 $n++;

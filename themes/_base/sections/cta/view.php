@@ -1,4 +1,4 @@
-<?php $img = img($s['image'] ?? ''); $p = setting('phone', ''); ?>
+<?php $img = img_best($s['image'] ?? '', 1600); $p = setting('phone', ''); ?>
 <section id="<?= e($section_id) ?>" class="section cta-section <?= e(section_bg($s)) ?>">
   <div class="container">
     <div class="cta-box reveal <?= $img ? 'has-bg' : '' ?>"<?php if ($img): ?> style="--hero-bg:url('<?= e($img) ?>')"<?php endif; ?>>

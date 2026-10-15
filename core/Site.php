@@ -8,17 +8,10 @@ final class Site
     {
         // Maintenance mode: visitors get the "coming soon" page; logged-in users see the site
         if (self::maintenance() && !Auth::check()
-            && !in_array($path, ['robots.txt', 'manifest.webmanifest'], true) && !preg_match('#^app-icon-\d+\.png$#', $path)) {
+            && !in_array($path, ['robots.txt', 'manifest.webmanifest', 'sitemap.xml'], true) && !preg_match('#^app-icon-\d+\.png$#', $path)) {
             self::maintenancePage();
         }
-        if ($path === 'sitemap.xml') {
-            self::sitemap();
-        }
-        if ($path === 'robots.txt') {
-            header('Content-Type: text/plain; charset=utf-8');
-            echo "User-agent: *\nDisallow: /" . ADMIN_PATH . "/\nSitemap: " . full_url('sitemap.xml') . "\n";
-            exit;
-        }
+        Sitemap::route($path);
         if ($path === 'manifest.webmanifest') {
             self::manifest();
         }
@@ -28,6 +21,7 @@ final class Site
         if ($path === 'form/contact' && is_post()) {
             self::contact();
         }
+        Redirects::handle($path);
 
         // Single page
         if ($path === '') {
@@ -66,6 +60,7 @@ final class Site
             }
         }
 
+        Redirects::log404($path);
         abort(404);
     }
 
@@ -219,22 +214,4 @@ final class Site
         exit;
     }
 
-    private static function sitemap(): never
-    {
-        header('Content-Type: application/xml; charset=utf-8');
-        echo '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
-        foreach (DB::all('SELECT slug, is_home, updated_at FROM {pages} WHERE status = "published"') as $p) {
-            echo '<url><loc>' . e(full_url($p['is_home'] ? '' : $p['slug'])) . '</loc><lastmod>' . date('Y-m-d', strtotime($p['updated_at'])) . '</lastmod></url>';
-        }
-        foreach (Theme::collections() as $key => $c) {
-            if (empty($c['detail'])) {
-                continue;
-            }
-            foreach (DB::all('SELECT slug, updated_at FROM {items} WHERE collection = ? AND status = "published"', [$key]) as $it) {
-                echo '<url><loc>' . e(full_url(($c['slug'] ?? $key) . '/' . $it['slug'])) . '</loc><lastmod>' . date('Y-m-d', strtotime($it['updated_at'])) . '</lastmod></url>';
-            }
-        }
-        echo '</urlset>';
-        exit;
-    }
 }

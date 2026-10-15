@@ -22,7 +22,7 @@ $gi = 0;
           <ul class="price-items">
             <?php foreach ($rows as $r): $d = $r['data']; ?>
               <li class="price-item reveal">
-                <?php if ($showImg && !empty($d['image'])): ?><img src="<?= e(img($d['image'])) ?>" alt="" loading="lazy"><?php endif; ?>
+                <?php if ($showImg && !empty($d['image'])): ?><?= img_tag($d['image'], $r['title'], '80px') ?><?php endif; ?>
                 <div class="price-info">
                   <div class="price-line"><h4><?= e($r['title']) ?><?php if (!empty($d['badge'])): ?> <span class="tag"><?= e($d['badge']) ?></span><?php endif; ?></h4><span class="dots"></span><span class="price"><?= e($d['price'] ?? '') ?></span></div>
                   <?php $sum = $d['summary'] ?? $d['description'] ?? ''; if ($sum): ?><p><?= e(excerpt((string)$sum, 160)) ?></p><?php endif; ?>

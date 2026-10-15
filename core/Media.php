@@ -65,9 +65,11 @@ final class Media
         }
         @chmod($dest, 0644);
         [$w, $h] = str_starts_with($mime, 'image/') && $mime !== 'image/svg+xml' ? (@getimagesize($dest) ?: [null, null]) : [null, null];
+        $variants = self::makeVariants($rel, $mime, (int)$w);
         $id = DB::insert('media', [
             'path' => $rel, 'original_name' => mb_substr($originalName, 0, 250), 'mime' => $mime,
             'size' => filesize($dest), 'width' => $w, 'height' => $h, 'hash' => $hash, 'created_at' => date('Y-m-d H:i:s'),
+            'variants' => $variants ? json_encode($variants, JSON_UNESCAPED_SLASHES) : null,
         ]);
         return ['id' => $id, 'path' => $rel, 'url' => url($rel), 'mime' => $mime];
     }
@@ -140,15 +142,107 @@ final class Media
         }
     }
 
+    public const VARIANT_WIDTHS = [480, 960, 1600];
+
+    /**
+     * Responsive WebP copies next to the original: name-480.webp, name-960.webp, name-1600.webp
+     * (only widths smaller than the original) plus a full-size WebP when the original is JPEG/PNG.
+     * @return list<array{w:int,path:string}>
+     */
+    public static function makeVariants(string $rel, string $mime, int $width): array
+    {
+        if (!in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true) || $width < 1 || !function_exists('imagewebp')) {
+            return [];
+        }
+        $src = ROOT . '/' . $rel;
+        $im = match ($mime) {
+            'image/jpeg' => @imagecreatefromjpeg($src),
+            'image/png' => @imagecreatefrompng($src),
+            default => @imagecreatefromwebp($src),
+        };
+        if (!$im) {
+            return [];
+        }
+        $h0 = imagesy($im);
+        $widths = array_values(array_filter(self::VARIANT_WIDTHS, fn($w) => $w < $width));
+        if ($mime !== 'image/webp') {
+            $widths[] = min($width, 2400);
+        }
+        $out = [];
+        $base = preg_replace('/\.[a-z0-9]+$/i', '', $rel);
+        foreach (array_unique($widths) as $w) {
+            $h = (int)round($h0 * $w / $width);
+            $dst = imagecreatetruecolor($w, $h);
+            imagealphablending($dst, false);
+            imagesavealpha($dst, true);
+            imagecopyresampled($dst, $im, 0, 0, 0, 0, $w, $h, $width, $h0);
+            $path = $base . '-' . $w . '.webp';
+            if (@imagewebp($dst, ROOT . '/' . $path, 80)) {
+                @chmod(ROOT . '/' . $path, 0644);
+                $out[] = ['w' => $w, 'path' => $path];
+            }
+            imagedestroy($dst);
+        }
+        imagedestroy($im);
+        return $out;
+    }
+
+    /** Create variants for library images that don't have them yet (older uploads). Returns how many were processed. */
+    public static function optimizePending(int $limit = 40): int
+    {
+        @set_time_limit(120);
+        $rows = DB::all('SELECT id, path, mime, width FROM {media} WHERE variants IS NULL AND mime IN ("image/jpeg","image/png","image/webp") LIMIT ' . (int)$limit);
+        foreach ($rows as $m) {
+            $v = is_file(ROOT . '/' . $m['path']) ? self::makeVariants($m['path'], $m['mime'], (int)$m['width']) : [];
+            DB::update('media', ['variants' => json_encode($v, JSON_UNESCAPED_SLASHES)], ['id' => $m['id']]);
+        }
+        return count($rows);
+    }
+
+    public static function pendingCount(): int
+    {
+        return (int)DB::value('SELECT COUNT(*) FROM {media} WHERE variants IS NULL AND mime IN ("image/jpeg","image/png","image/webp")');
+    }
+
+    /** Library info for a stored path (dimensions, responsive variants, alt), cached per request. */
+    public static function info(string $path): ?array
+    {
+        static $map = null;
+        if (!INSTALLED || DemoPreview::active() || !str_starts_with($path, 'uploads/')) {
+            return null;
+        }
+        if ($map === null) {
+            $map = [];
+            foreach (DB::all('SELECT path, width, height, alt, variants FROM {media}') as $m) {
+                $m['variants'] = json_decode((string)$m['variants'], true) ?: [];
+                $map[$m['path']] = $m;
+            }
+        }
+        return $map[$path] ?? null;
+    }
+
+    /** [width, height] of a library image, or null. */
+    public static function dimensions(string $path): ?array
+    {
+        $i = self::info($path);
+        return $i && $i['width'] ? [(int)$i['width'], (int)$i['height']] : null;
+    }
+
     public static function delete(int $id): void
     {
         $m = DB::one('SELECT * FROM {media} WHERE id = ?', [$id]);
         if (!$m) {
             return;
         }
-        $file = realpath(ROOT . '/' . $m['path']);
-        if ($file && str_starts_with($file, realpath(UPLOADS)) && is_file($file)) {
-            unlink($file);
+        $paths = [$m['path']];
+        foreach (json_decode((string)($m['variants'] ?? ''), true) ?: [] as $v) {
+            $paths[] = $v['path'];
+        }
+        foreach ($paths as $p) {
+            $file = realpath(ROOT . '/' . $p);
+            if ($file && str_starts_with($file, realpath(UPLOADS)) && is_file($file)) {
+                unlink($file);
+            }
         }
         DB::delete('media', ['id' => $id]);
     }

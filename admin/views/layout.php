@@ -36,6 +36,7 @@ $theme = Theme::meta();
       <a href="<?= e(url('demolar')) ?>" target="_blank"><?= icon('grid', 18) ?> Demo vitrini ↗</a>
       <?php endif; ?>
       <div class="nav-label">Sistem</div>
+      <?php if (Auth::isAdmin()): ?><a href="<?= e(admin_url('seo')) ?>"<?= $active('seo') ?>><?= icon('zap', 18) ?> SEO</a><?php endif; ?>
       <a href="<?= e(admin_url('settings')) ?>"<?= $active('settings') ?>><?= icon('settings', 18) ?> Ayarlar</a>
       <?php if (Auth::isAdmin()): ?>
       <a href="<?= e(admin_url('users')) ?>"<?= $active('users') ?>><?= icon('users', 18) ?> Kullanıcılar</a>
