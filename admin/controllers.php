@@ -1,0 +1,566 @@
+<?php
+declare(strict_types=1);
+
+final class Admin
+{
+    /* ---------- helpers ---------- */
+
+    public static function view(string $view, array $vars = [], string $title = ''): never
+    {
+        $content = render_file(ROOT . "/admin/views/$view.php", $vars);
+        echo render_file(ROOT . '/admin/views/layout.php', ['content' => $content, 'title' => $title, 'view' => $view] + $vars);
+        exit;
+    }
+
+    public static function notFound(): never
+    {
+        http_response_code(404);
+        self::view('notfound', [], 'Bulunamadı');
+    }
+
+    /** Fields every section gets in addition to its own schema. */
+    public static function commonSectionFields(): array
+    {
+        return [
+            ['name' => 'background', 'type' => 'select', 'label' => 'Arka plan', 'options' => ['default' => 'Varsayılan', 'light' => 'Açık', 'dark' => 'Koyu', 'primary' => 'Ana renk'], 'default' => 'default'],
+            ['name' => 'anchor', 'type' => 'text', 'label' => 'Bağlantı kimliği (#)', 'placeholder' => 'ornek: hakkimizda', 'help' => 'Menüden #kimlik ile bu bölüme kaydırmak için.'],
+        ];
+    }
+
+    public static function sectionFields(array $schema): array
+    {
+        return array_merge($schema['fields'] ?? [], self::commonSectionFields());
+    }
+
+    /* ---------- auth ---------- */
+
+    public static function login(): never
+    {
+        if (Auth::check()) {
+            redirect(admin_url());
+        }
+        $error = '';
+        if (is_post()) {
+            $r = Auth::attempt((string)($_POST['email'] ?? ''), (string)($_POST['password'] ?? ''));
+            if ($r === true) {
+                redirect(admin_url());
+            }
+            $error = is_string($r) ? $r : 'E-posta veya şifre hatalı.';
+        }
+        echo render_file(ROOT . '/admin/views/login.php', ['error' => $error]);
+        exit;
+    }
+
+    /* ---------- dashboard ---------- */
+
+    public static function dashboard(): never
+    {
+        $stats = [
+            'pages' => (int)DB::value('SELECT COUNT(*) FROM {pages}'),
+            'items' => (int)DB::value('SELECT COUNT(*) FROM {items}'),
+            'media' => (int)DB::value('SELECT COUNT(*) FROM {media}'),
+            'unread' => (int)DB::value('SELECT COUNT(*) FROM {messages} WHERE is_read = 0'),
+        ];
+        $messages = DB::all('SELECT * FROM {messages} ORDER BY id DESC LIMIT 5');
+        $pages = DB::all('SELECT id, title, slug, status, is_home, updated_at FROM {pages} ORDER BY updated_at DESC LIMIT 5');
+        self::view('dashboard', compact('stats', 'messages', 'pages'), 'Genel bakış');
+    }
+
+    /* ---------- pages ---------- */
+
+    public static function pages(): never
+    {
+        $pages = DB::all('SELECT * FROM {pages} ORDER BY is_home DESC, sort, id');
+        self::view('pages', compact('pages'), 'Sayfalar');
+    }
+
+    public static function pageEdit(int $id): never
+    {
+        $page = $id ? DB::one('SELECT * FROM {pages} WHERE id = ?', [$id]) : null;
+        if ($id && !$page) {
+            self::notFound();
+        }
+        $schemas = Theme::sectionSchemas();
+        $errors = [];
+
+        if (is_post()) {
+            $title = mb_substr(trim(strip_tags((string)($_POST['title'] ?? ''))), 0, 200);
+            $slug = slugify((string)($_POST['slug'] ?? '') ?: $title);
+            if ($title === '') {
+                $errors[] = 'Sayfa başlığı zorunludur.';
+            }
+            if (DB::value('SELECT id FROM {pages} WHERE slug = ? AND id <> ?', [$slug, $id])) {
+                $errors[] = 'Bu adres (slug) başka bir sayfada kullanılıyor.';
+            }
+            $sections = [];
+            foreach ((array)($_POST['sections'] ?? []) as $sec) {
+                $type = (string)($sec['type'] ?? '');
+                if (!isset($schemas[$type])) {
+                    continue;
+                }
+                $sections[] = [
+                    'type' => $type,
+                    'hidden' => !empty($sec['hidden']),
+                    'data' => Fields::sanitizeAll(self::sectionFields($schemas[$type]), $sec['data'] ?? []),
+                ];
+            }
+            $row = [
+                'title' => $title, 'slug' => $slug,
+                'status' => ($_POST['status'] ?? '') === 'draft' ? 'draft' : 'published',
+                'is_home' => !empty($_POST['is_home']) ? 1 : 0,
+                'sections' => json_encode($sections, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                'meta_title' => mb_substr(trim(strip_tags((string)($_POST['meta_title'] ?? ''))), 0, 200) ?: null,
+                'meta_description' => mb_substr(trim(strip_tags((string)($_POST['meta_description'] ?? ''))), 0, 300) ?: null,
+                'updated_at' => date('Y-m-d H:i:s'),
+            ];
+            if (!$errors) {
+                if ($row['is_home']) {
+                    DB::query('UPDATE {pages} SET is_home = 0');
+                }
+                if ($id) {
+                    DB::update('pages', $row, ['id' => $id]);
+                } else {
+                    $row['created_at'] = $row['updated_at'];
+                    $row['sort'] = (int)DB::value('SELECT COALESCE(MAX(sort),0)+1 FROM {pages}');
+                    $id = DB::insert('pages', $row);
+                }
+                flash('success', 'Sayfa kaydedildi.');
+                redirect(admin_url('pages/edit/' . $id));
+            }
+            $page = array_merge($page ?? [], $row, ['id' => $id]);
+        }
+
+        $page ??= ['id' => 0, 'title' => '', 'slug' => '', 'status' => 'published', 'is_home' => 0, 'sections' => '[]', 'meta_title' => '', 'meta_description' => ''];
+        $sections = json_decode($page['sections'] ?: '[]', true) ?: [];
+        self::view('page_edit', compact('page', 'sections', 'schemas', 'errors'), $page['id'] ? 'Sayfayı düzenle' : 'Yeni sayfa');
+    }
+
+    public static function pageDelete(int $id): never
+    {
+        $p = DB::one('SELECT * FROM {pages} WHERE id = ?', [$id]);
+        if ($p && $p['is_home']) {
+            flash('error', 'Ana sayfa silinemez. Önce başka bir sayfayı ana sayfa yapın.');
+        } elseif ($p) {
+            DB::delete('pages', ['id' => $id]);
+            flash('success', 'Sayfa silindi.');
+        }
+        redirect(admin_url('pages'));
+    }
+
+    public static function pageDuplicate(int $id): never
+    {
+        $p = DB::one('SELECT * FROM {pages} WHERE id = ?', [$id]);
+        if ($p) {
+            unset($p['id']);
+            $p['title'] .= ' (kopya)';
+            $base = $p['slug'] . '-kopya';
+            $slug = $base;
+            for ($i = 2; DB::value('SELECT id FROM {pages} WHERE slug = ?', [$slug]); $i++) {
+                $slug = $base . '-' . $i;
+            }
+            $p['slug'] = $slug;
+            $p['is_home'] = 0;
+            $p['status'] = 'draft';
+            $p['created_at'] = $p['updated_at'] = date('Y-m-d H:i:s');
+            $new = DB::insert('pages', $p);
+            flash('success', 'Sayfa kopyalandı (taslak).');
+            redirect(admin_url('pages/edit/' . $new));
+        }
+        redirect(admin_url('pages'));
+    }
+
+    /* ---------- collections ---------- */
+
+    private static function coll(string $key): array
+    {
+        $c = Theme::collection($key);
+        if (!$c) {
+            self::notFound();
+        }
+        return $c;
+    }
+
+    public static function items(string $key): never
+    {
+        $coll = self::coll($key);
+        $rows = DB::all('SELECT * FROM {items} WHERE collection = ? ORDER BY sort, id', [$key]);
+        foreach ($rows as &$r) {
+            $r['data'] = json_decode($r['data'], true) ?: [];
+        }
+        unset($r);
+        self::view('items', compact('coll', 'rows'), $coll['label']);
+    }
+
+    public static function itemEdit(string $key, int $id): never
+    {
+        $coll = self::coll($key);
+        $item = $id ? DB::one('SELECT * FROM {items} WHERE id = ? AND collection = ?', [$id, $key]) : null;
+        if ($id && !$item) {
+            self::notFound();
+        }
+        $errors = [];
+        if (is_post()) {
+            $title = mb_substr(trim(strip_tags((string)($_POST['title'] ?? ''))), 0, 200);
+            $slug = slugify((string)($_POST['slug'] ?? '') ?: $title);
+            if ($title === '') {
+                $errors[] = 'Başlık zorunludur.';
+            }
+            if (DB::value('SELECT id FROM {items} WHERE collection = ? AND slug = ? AND id <> ?', [$key, $slug, $id])) {
+                $errors[] = 'Bu adres (slug) kullanılıyor.';
+            }
+            $row = [
+                'title' => $title, 'slug' => $slug,
+                'status' => ($_POST['status'] ?? '') === 'draft' ? 'draft' : 'published',
+                'data' => json_encode(Fields::sanitizeAll($coll['fields'] ?? [], $_POST['data'] ?? []), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                'updated_at' => date('Y-m-d H:i:s'),
+            ];
+            if (!$errors) {
+                if ($id) {
+                    DB::update('items', $row, ['id' => $id]);
+                } else {
+                    $row += ['collection' => $key, 'created_at' => $row['updated_at'], 'sort' => (int)DB::value('SELECT COALESCE(MAX(sort),0)+1 FROM {items} WHERE collection = ?', [$key])];
+                    $id = DB::insert('items', $row);
+                }
+                flash('success', ($coll['singular'] ?? 'Öğe') . ' kaydedildi.');
+                redirect(admin_url("items/$key/edit/$id"));
+            }
+            $item = array_merge($item ?? [], $row, ['id' => $id]);
+        }
+        $item ??= ['id' => 0, 'title' => '', 'slug' => '', 'status' => 'published', 'data' => '{}'];
+        $data = json_decode($item['data'] ?: '{}', true) ?: [];
+        self::view('item_edit', compact('coll', 'item', 'data', 'errors'), ($id ? 'Düzenle: ' : 'Yeni ') . ($coll['singular'] ?? 'öğe'));
+    }
+
+    public static function itemDelete(string $key, int $id): never
+    {
+        self::coll($key);
+        DB::delete('items', ['id' => $id, 'collection' => $key]);
+        flash('success', 'Silindi.');
+        redirect(admin_url("items/$key"));
+    }
+
+    public static function itemSort(string $key): never
+    {
+        self::coll($key);
+        $ids = json_decode((string)file_get_contents('php://input'), true)['ids'] ?? [];
+        foreach (array_values((array)$ids) as $i => $id) {
+            DB::update('items', ['sort' => $i], ['id' => (int)$id, 'collection' => $key]);
+        }
+        json_out(['ok' => true]);
+    }
+
+    /* ---------- menus ---------- */
+
+    public static function menuFields(): array
+    {
+        return [[
+            'name' => 'items', 'type' => 'repeater', 'label' => 'Menü bağlantıları', 'item_label' => 'Bağlantı',
+            'fields' => [
+                ['name' => 'label', 'type' => 'text', 'label' => 'Etiket'],
+                ['name' => 'url', 'type' => 'url', 'label' => 'Adres', 'placeholder' => '/hakkimizda veya #iletisim'],
+                ['name' => 'new_tab', 'type' => 'toggle', 'label' => 'Yeni sekmede aç'],
+            ],
+        ]];
+    }
+
+    public static function menus(): never
+    {
+        $locations = Theme::meta()['menus'] ?? ['header' => 'Üst menü', 'footer' => 'Alt menü'];
+        if (is_post()) {
+            foreach ($locations as $loc => $label) {
+                $clean = Fields::sanitizeAll(self::menuFields(), $_POST['menu'][$loc] ?? []);
+                DB::query('REPLACE INTO {menus} (location, items) VALUES (?, ?)', [$loc, json_encode($clean['items'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]);
+            }
+            flash('success', 'Menüler kaydedildi.');
+            redirect(admin_url('menus'));
+        }
+        $pages = DB::all('SELECT title, slug, is_home FROM {pages} WHERE status = "published" ORDER BY sort');
+        self::view('menus', compact('locations', 'pages'), 'Menüler');
+    }
+
+    /* ---------- media ---------- */
+
+    public static function media(): never
+    {
+        $rows = DB::all('SELECT * FROM {media} ORDER BY id DESC LIMIT 500');
+        if (($_GET['format'] ?? '') === 'json') {
+            json_out(array_map(fn($m) => ['id' => (int)$m['id'], 'path' => $m['path'], 'url' => url($m['path']), 'name' => $m['original_name'], 'mime' => $m['mime']], $rows));
+        }
+        self::view('media', compact('rows'), 'Medya');
+    }
+
+    public static function mediaUpload(): never
+    {
+        $out = [];
+        $files = $_FILES['files'] ?? $_FILES['file'] ?? null;
+        if (!$files) {
+            json_out(['error' => 'Dosya seçilmedi.'], 422);
+        }
+        $list = is_array($files['name']) ? array_map(null, $files['name'], $files['tmp_name'], $files['error'], $files['size']) : [[$files['name'], $files['tmp_name'], $files['error'], $files['size']]];
+        $errors = [];
+        foreach ($list as [$name, $tmp, $err, $size]) {
+            try {
+                $out[] = Media::upload(['name' => $name, 'tmp_name' => $tmp, 'error' => $err, 'size' => $size]);
+            } catch (Throwable $ex) {
+                $errors[] = $name . ': ' . $ex->getMessage();
+            }
+        }
+        if (isset($_POST['_redirect'])) {
+            $out && flash('success', count($out) . ' dosya yüklendi.');
+            $errors && flash('error', implode(' ', $errors));
+            redirect(admin_url('media'));
+        }
+        json_out(['files' => $out, 'errors' => $errors], $out ? 200 : 422);
+    }
+
+    public static function mediaDelete(int $id): never
+    {
+        Media::delete($id);
+        flash('success', 'Dosya silindi.');
+        redirect(admin_url('media'));
+    }
+
+    /* ---------- messages ---------- */
+
+    public static function messages(): never
+    {
+        $rows = DB::all('SELECT * FROM {messages} ORDER BY id DESC LIMIT 300');
+        self::view('messages', compact('rows'), 'Mesajlar');
+    }
+
+    public static function messageView(int $id): never
+    {
+        $m = DB::one('SELECT * FROM {messages} WHERE id = ?', [$id]) ?? self::notFound();
+        DB::update('messages', ['is_read' => 1], ['id' => $id]);
+        self::view('message_view', compact('m'), 'Mesaj');
+    }
+
+    public static function messageDelete(int $id): never
+    {
+        DB::delete('messages', ['id' => $id]);
+        flash('success', 'Mesaj silindi.');
+        redirect(admin_url('messages'));
+    }
+
+    /* ---------- appearance & themes ---------- */
+
+    public static function fontChoices(): array
+    {
+        return ['Inter', 'Poppins', 'Montserrat', 'Roboto', 'Open Sans', 'Lato', 'Nunito', 'Raleway', 'Work Sans', 'DM Sans', 'Manrope', 'Outfit',
+            'Playfair Display', 'Cormorant Garamond', 'Lora', 'Merriweather', 'DM Serif Display', 'Fraunces', 'Oswald', 'Bebas Neue', 'Barlow Condensed', 'Archivo', 'Space Grotesk'];
+    }
+
+    public static function appearance(): never
+    {
+        $slug = Theme::active();
+        $meta = Theme::meta();
+        $labels = ['primary' => 'Ana renk', 'secondary' => 'İkincil renk', 'accent' => 'Vurgu rengi', 'bg' => 'Arka plan', 'surface' => 'Kart / yüzey', 'text' => 'Metin', 'muted' => 'Soluk metin', 'dark' => 'Koyu alan', 'border' => 'Çizgi'];
+        $fields = [];
+        foreach (array_keys($meta['options']['colors'] ?? []) as $k) {
+            $fields['colors'][] = ['name' => $k, 'type' => 'color', 'label' => $labels[$k] ?? ucfirst($k)];
+        }
+        $fontOpts = array_combine(self::fontChoices(), self::fontChoices());
+        foreach (array_keys($meta['options']['fonts'] ?? []) as $k) {
+            $fontOpts += [$meta['options']['fonts'][$k] => $meta['options']['fonts'][$k]];
+            $fields['fonts'][] = ['name' => $k, 'type' => 'select', 'label' => $k === 'heading' ? 'Başlık yazı tipi' : 'Metin yazı tipi', 'options' => $fontOpts];
+        }
+        if (is_post()) {
+            if (isset($_POST['reset'])) {
+                Settings::set('theme_options_' . $slug, []);
+                flash('success', 'Tema varsayılanlarına dönüldü.');
+            } else {
+                $opts = [];
+                foreach ($fields as $group => $fs) {
+                    $opts[$group] = array_filter(Fields::sanitizeAll($fs, $_POST['opt'][$group] ?? []), fn($v) => $v !== '');
+                }
+                Settings::set('theme_options_' . $slug, $opts);
+                Settings::set('custom_css', mb_substr(str_ireplace(['</style', '<script'], '', (string)($_POST['custom_css'] ?? '')), 0, 20000));
+                flash('success', 'Görünüm ayarları kaydedildi.');
+            }
+            redirect(admin_url('appearance'));
+        }
+        $options = Theme::options();
+        self::view('appearance', compact('fields', 'options', 'meta'), 'Görünüm');
+    }
+
+    public static function themes(): never
+    {
+        $themes = Theme::all();
+        $active = Theme::active();
+        self::view('themes', compact('themes', 'active'), 'Temalar & Demolar');
+    }
+
+    public static function themeActivate(): never
+    {
+        Auth::require(true);
+        $slug = (string)($_POST['theme'] ?? '');
+        if (!Theme::exists($slug)) {
+            flash('error', 'Tema bulunamadı.');
+            redirect(admin_url('themes'));
+        }
+        $mode = (string)($_POST['mode'] ?? 'activate');
+        try {
+            if ($mode === 'replace' || $mode === 'merge') {
+                if ($mode === 'replace' && ($_POST['confirm'] ?? '') !== 'ONAY') {
+                    throw new RuntimeException('İçeriği değiştirmek için onay kutusuna ONAY yazın.');
+                }
+                $imp = new Importer($slug, !empty($_POST['download_images']));
+                $imp->run($mode === 'replace', !empty($_POST['use_demo_title']) ? [] : ['site_title' => Settings::get('site_title')]);
+                flash('success', 'Demo içe aktarıldı: ' . implode(', ', $imp->log));
+            } else {
+                Settings::set('theme', $slug);
+                flash('success', 'Tema etkinleştirildi. Mevcut içerik korundu.');
+            }
+        } catch (Throwable $ex) {
+            flash('error', $ex->getMessage());
+        }
+        redirect(admin_url('themes'));
+    }
+
+    public static function themeExport(): never
+    {
+        Auth::require(true);
+        try {
+            $exp = new Exporter();
+            if (($_POST['target'] ?? '') === 'download') {
+                $json = json_encode($exp->build(false), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                header('Content-Type: application/json; charset=utf-8');
+                header('Content-Disposition: attachment; filename="' . Theme::active() . '-demo-' . date('Ymd') . '.json"');
+                echo $json;
+                exit;
+            }
+            $file = $exp->writeToTheme();
+            flash('success', 'Demo paketi kaydedildi: ' . str_replace(ROOT . '/', '', $file) . ' (görseller demo-assets/ klasörüne kopyalandı)');
+        } catch (Throwable $ex) {
+            flash('error', $ex->getMessage());
+        }
+        redirect(admin_url('themes'));
+    }
+
+    /* ---------- settings ---------- */
+
+    public static function settingsFields(): array
+    {
+        return [
+            'Genel' => [
+                ['name' => 'site_title', 'type' => 'text', 'label' => 'Site adı'],
+                ['name' => 'tagline', 'type' => 'text', 'label' => 'Slogan'],
+                ['name' => 'logo', 'type' => 'image', 'label' => 'Logo', 'help' => 'Boş bırakılırsa site adı yazı olarak gösterilir.'],
+                ['name' => 'favicon', 'type' => 'image', 'label' => 'Site simgesi (favicon)'],
+                ['name' => 'header_cta_text', 'type' => 'text', 'label' => 'Üst menü buton yazısı'],
+                ['name' => 'header_cta_url', 'type' => 'url', 'label' => 'Üst menü buton adresi'],
+                ['name' => 'footer_text', 'type' => 'textarea', 'label' => 'Alt bilgi metni'],
+            ],
+            'İletişim' => [
+                ['name' => 'phone', 'type' => 'text', 'label' => 'Telefon'],
+                ['name' => 'whatsapp', 'type' => 'text', 'label' => 'WhatsApp numarası', 'help' => 'Doluysa sitede WhatsApp butonu görünür.'],
+                ['name' => 'email', 'type' => 'text', 'label' => 'E-posta'],
+                ['name' => 'working_hours', 'type' => 'text', 'label' => 'Çalışma saatleri'],
+                ['name' => 'address', 'type' => 'textarea', 'label' => 'Adres'],
+                ['name' => 'map_embed', 'type' => 'url', 'label' => 'Google Haritalar yerleştirme adresi', 'help' => 'Google Haritalar → Paylaş → Harita yerleştir → iframe içindeki src adresi.', 'wide' => true],
+                ['name' => 'notify_email', 'type' => 'text', 'label' => 'Form bildirim e-postası', 'help' => 'İletişim formu mesajları bu adrese de gönderilir.'],
+            ],
+            'Sosyal medya' => [
+                ['name' => 'social_instagram', 'type' => 'url', 'label' => 'Instagram'],
+                ['name' => 'social_facebook', 'type' => 'url', 'label' => 'Facebook'],
+                ['name' => 'social_twitter', 'type' => 'url', 'label' => 'X (Twitter)'],
+                ['name' => 'social_youtube', 'type' => 'url', 'label' => 'YouTube'],
+            ],
+            'SEO' => [
+                ['name' => 'meta_description', 'type' => 'textarea', 'label' => 'Varsayılan meta açıklama'],
+            ],
+        ];
+    }
+
+    public static function settings(): never
+    {
+        $groups = self::settingsFields();
+        if (is_post()) {
+            foreach ($groups as $fields) {
+                foreach (Fields::sanitizeAll($fields, $_POST['s'] ?? []) as $k => $v) {
+                    if ($k === 'map_embed' && $v !== '' && !preg_match('#^https://(www\.)?google\.[a-z.]+/maps/#', $v)) {
+                        flash('error', 'Harita adresi yalnızca Google Haritalar yerleştirme adresi olabilir.');
+                        continue;
+                    }
+                    Settings::set($k, $v);
+                }
+            }
+            flash('success', 'Ayarlar kaydedildi.');
+            redirect(admin_url('settings'));
+        }
+        self::view('settings', ['groups' => $groups, 'values' => Settings::all()], 'Ayarlar');
+    }
+
+    /* ---------- users ---------- */
+
+    public static function users(): never
+    {
+        Auth::require(true);
+        $rows = DB::all('SELECT id, name, email, role, last_login, created_at FROM {users} ORDER BY id');
+        self::view('users', compact('rows'), 'Kullanıcılar');
+    }
+
+    public static function userEdit(int $id, bool $self = false): never
+    {
+        if (!$self) {
+            Auth::require(true);
+        }
+        $u = $id ? DB::one('SELECT id, name, email, role FROM {users} WHERE id = ?', [$id]) : null;
+        if ($id && !$u) {
+            self::notFound();
+        }
+        $errors = [];
+        if (is_post()) {
+            $name = mb_substr(trim(strip_tags((string)($_POST['name'] ?? ''))), 0, 120);
+            $email = mb_strtolower(trim((string)($_POST['email'] ?? '')));
+            $pass = (string)($_POST['password'] ?? '');
+            $role = $self ? ($u['role'] ?? 'editor') : (($_POST['role'] ?? '') === 'admin' ? 'admin' : 'editor');
+            if ($name === '') {
+                $errors[] = 'Ad zorunludur.';
+            }
+            if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $errors[] = 'Geçerli bir e-posta girin.';
+            } elseif (DB::value('SELECT id FROM {users} WHERE email = ? AND id <> ?', [$email, $id])) {
+                $errors[] = 'Bu e-posta kullanılıyor.';
+            }
+            if ((!$id || $pass !== '') && (strlen($pass) < 10 || !preg_match('/[A-Za-z]/', $pass) || !preg_match('/[0-9]/', $pass))) {
+                $errors[] = 'Şifre en az 10 karakter olmalı, harf ve rakam içermelidir.';
+            }
+            if ($self && $pass !== '' && !password_verify((string)($_POST['current_password'] ?? ''), (string)DB::value('SELECT password FROM {users} WHERE id = ?', [$id]))) {
+                $errors[] = 'Mevcut şifre hatalı.';
+            }
+            if ($id && $role !== 'admin' && ($u['role'] ?? '') === 'admin' && (int)DB::value('SELECT COUNT(*) FROM {users} WHERE role = "admin"') <= 1) {
+                $errors[] = 'Son yönetici hesabının rolü değiştirilemez.';
+            }
+            if (!$errors) {
+                $row = ['name' => $name, 'email' => $email, 'role' => $role];
+                if ($pass !== '') {
+                    $row['password'] = password_hash($pass, PASSWORD_DEFAULT);
+                }
+                if ($id) {
+                    DB::update('users', $row, ['id' => $id]);
+                } else {
+                    $row['created_at'] = date('Y-m-d H:i:s');
+                    $id = DB::insert('users', $row);
+                }
+                flash('success', 'Kullanıcı kaydedildi.');
+                redirect($self ? admin_url('profile') : admin_url('users'));
+            }
+            $u = ['id' => $id, 'name' => $name, 'email' => $email, 'role' => $role];
+        }
+        $u ??= ['id' => 0, 'name' => '', 'email' => '', 'role' => 'editor'];
+        self::view('user_edit', compact('u', 'errors', 'self'), $self ? 'Profilim' : ($id ? 'Kullanıcıyı düzenle' : 'Yeni kullanıcı'));
+    }
+
+    public static function userDelete(int $id): never
+    {
+        Auth::require(true);
+        if ($id === (int)Auth::user()['id']) {
+            flash('error', 'Kendi hesabınızı silemezsiniz.');
+        } else {
+            DB::delete('users', ['id' => $id]);
+            flash('success', 'Kullanıcı silindi.');
+        }
+        redirect(admin_url('users'));
+    }
+}

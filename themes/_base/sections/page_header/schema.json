@@ -1,0 +1,10 @@
+{
+  "label": "Sayfa başlığı",
+  "description": "İç sayfalar için başlık bandı.",
+  "icon": "tag",
+  "fields": [
+    {"name": "title", "type": "text", "label": "Başlık"},
+    {"name": "text", "type": "text", "label": "Alt metin"},
+    {"name": "image", "type": "image", "label": "Arka plan görseli"}
+  ]
+}

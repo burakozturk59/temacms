@@ -1,0 +1,19 @@
+{
+  "label": "Özellikler / Hizmet kutuları",
+  "description": "İkonlu kutular halinde avantajlar veya hizmetler.",
+  "icon": "award",
+  "fields": [
+    {"name": "eyebrow", "type": "text", "label": "Üst etiket"},
+    {"name": "title", "type": "text", "label": "Başlık"},
+    {"name": "subtitle", "type": "textarea", "label": "Alt başlık", "wide": true},
+    {"name": "columns", "type": "select", "label": "Sütun", "options": {"2": "2", "3": "3", "4": "4"}, "default": "3"},
+    {"name": "style", "type": "select", "label": "Stil", "options": {"cards": "Kart", "plain": "Sade", "inline": "Yan yana ikon"}, "default": "cards"},
+    {"name": "items", "type": "repeater", "label": "Kutular", "item_label": "Kutu", "fields": [
+      {"name": "title", "type": "text", "label": "Başlık"},
+      {"name": "icon", "type": "icon", "label": "İkon"},
+      {"name": "text", "type": "textarea", "label": "Metin", "wide": true},
+      {"name": "image", "type": "image", "label": "Görsel (ikon yerine)"},
+      {"name": "url", "type": "url", "label": "Bağlantı"}
+    ]}
+  ]
+}

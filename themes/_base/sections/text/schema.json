@@ -1,0 +1,11 @@
+{
+  "label": "Metin içeriği",
+  "description": "Serbest biçimli zengin metin (KVKK, hakkımızda yazısı vb.).",
+  "icon": "tag",
+  "fields": [
+    {"name": "title", "type": "text", "label": "Başlık"},
+    {"name": "content", "type": "richtext", "label": "İçerik"},
+    {"name": "width", "type": "select", "label": "Genişlik", "options": {"narrow": "Dar", "wide": "Geniş"}, "default": "narrow"},
+    {"name": "align", "type": "select", "label": "Hizalama", "options": {"left": "Sola", "center": "Ortaya"}, "default": "left"}
+  ]
+}

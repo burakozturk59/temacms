@@ -1,0 +1,14 @@
+{
+  "label": "Adımlar / Süreç",
+  "description": "Numaralı çalışma süreci.",
+  "icon": "calendar",
+  "fields": [
+    {"name": "eyebrow", "type": "text", "label": "Üst etiket"},
+    {"name": "title", "type": "text", "label": "Başlık"},
+    {"name": "subtitle", "type": "textarea", "label": "Alt başlık", "wide": true},
+    {"name": "items", "type": "repeater", "label": "Adımlar", "item_label": "Adım", "fields": [
+      {"name": "title", "type": "text", "label": "Başlık"},
+      {"name": "text", "type": "textarea", "label": "Metin", "wide": true}
+    ]}
+  ]
+}

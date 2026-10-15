@@ -1,0 +1,26 @@
+{
+  "name": "Lezzet — Restoran",
+  "category": "Restoran / Kafe",
+  "version": "1.0.0",
+  "description": "Sıcak, şık ve iştah açıcı restoran teması. Kategorili menü, rezervasyon formu, galeri ve çalışma saatleri içerir.",
+  "schema_type": "Restaurant",
+  "options": {
+    "colors": {"primary": "#b5452b", "secondary": "#1d1a16", "accent": "#c8a165", "bg": "#fbf7f0", "surface": "#f3ebdf", "text": "#231f1a", "muted": "#776d62", "dark": "#15120f", "border": "#e6dccd"},
+    "fonts": {"heading": "Playfair Display", "body": "Manrope"}
+  },
+  "menus": {"header": "Üst menü", "footer": "Alt menü"},
+  "collections": {
+    "menu": {
+      "label": "Menü", "singular": "Yemek", "slug": "menu-ogesi", "icon": "utensils", "detail": false,
+      "description": "Menüdeki yemekler. Kategori alanına göre gruplanır (Başlangıçlar, Ana yemekler...).",
+      "fields": [
+        {"name": "category", "type": "text", "label": "Kategori", "placeholder": "Başlangıçlar"},
+        {"name": "price", "type": "text", "label": "Fiyat", "placeholder": "₺320"},
+        {"name": "image", "type": "image", "label": "Görsel"},
+        {"name": "badge", "type": "text", "label": "Rozet", "placeholder": "Şefin önerisi, Vegan..."},
+        {"name": "summary", "type": "textarea", "label": "İçerik / açıklama", "wide": true}
+      ]
+    }
+  },
+  "sections": ["hero", "page_header", "about", "price_list", "collection_grid", "features", "gallery", "testimonials", "hours", "stats", "team", "cta", "faq", "contact", "text", "steps"]
+}

@@ -1,0 +1,593 @@
+{
+  "settings": {
+    "site_title": "Motor Usta Oto Servis",
+    "tagline": "Aracınız emin ellerde",
+    "phone": "0216 444 55 66",
+    "whatsapp": "0533 444 55 66",
+    "email": "servis@motorusta.com",
+    "address": "Sanayi Sitesi 4. Blok No: 12\nÜmraniye / İstanbul",
+    "working_hours": "Pzt – Cmt 08:30 – 19:00",
+    "meta_description": "Motor Usta Oto Servis: Periyodik bakım, motor, kaporta, lastik ve elektrik arızalarında garantili, şeffaf fiyatlı oto tamir hizmeti.",
+    "footer_text": "20 yılı aşkın tecrübemizle tüm marka binek ve hafif ticari araçlara garantili servis hizmeti.",
+    "social_instagram": "https://instagram.com/",
+    "social_youtube": "https://youtube.com/",
+    "header_cta_text": "Randevu al",
+    "header_cta_url": "/iletisim"
+  },
+  "menus": {
+    "header": [
+      {
+        "label": "Ana Sayfa",
+        "url": "/"
+      },
+      {
+        "label": "Hizmetler",
+        "url": "/hizmetlerimiz"
+      },
+      {
+        "label": "Hakkımızda",
+        "url": "/hakkimizda"
+      },
+      {
+        "label": "İletişim",
+        "url": "/iletisim"
+      }
+    ],
+    "footer": [
+      {
+        "label": "Periyodik bakım",
+        "url": "/hizmetler/periyodik-bakim"
+      },
+      {
+        "label": "Motor tamiri",
+        "url": "/hizmetler/motor-tamiri"
+      },
+      {
+        "label": "Kaporta & boya",
+        "url": "/hizmetler/kaporta-boya"
+      },
+      {
+        "label": "Randevu",
+        "url": "/iletisim"
+      }
+    ]
+  },
+  "pages": [
+    {
+      "title": "Ana Sayfa",
+      "slug": "ana-sayfa",
+      "is_home": true,
+      "sections": [
+        {
+          "type": "hero",
+          "data": {
+            "eyebrow": "Tüm marka araçlara garantili servis",
+            "title": "Aracınız emin ellerde",
+            "text": "Periyodik bakımdan motor revizyonuna kadar tüm işlemleri şeffaf fiyat ve 12 ay işçilik garantisiyle yapıyoruz.",
+            "image": "https://images.unsplash.com/photo-1615906655593-ad0386982a0f?w=1800&q=80&auto=format&fit=crop",
+            "layout": "cover",
+            "height": "tall",
+            "button_text": "Hemen randevu al",
+            "button_url": "/iletisim",
+            "button2_text": "Hizmetlerimiz",
+            "button2_url": "/hizmetlerimiz",
+            "badges": [
+              {
+                "icon": "shield",
+                "text": "12 ay garanti"
+              },
+              {
+                "icon": "clock",
+                "text": "Aynı gün teslim"
+              },
+              {
+                "icon": "award",
+                "text": "20+ yıl tecrübe"
+              }
+            ]
+          }
+        },
+        {
+          "type": "features",
+          "data": {
+            "style": "cards",
+            "columns": "4",
+            "items": [
+              {
+                "title": "Ücretsiz arıza tespiti",
+                "icon": "settings",
+                "text": "Bilgisayarlı arıza tespiti ile sorunu net olarak belirliyoruz."
+              },
+              {
+                "title": "Şeffaf fiyat",
+                "icon": "tag",
+                "text": "İşleme başlamadan önce yazılı fiyat teklifi veriyoruz."
+              },
+              {
+                "title": "Orijinal parça",
+                "icon": "check",
+                "text": "Orijinal ve OEM kalitesinde yedek parça kullanıyoruz."
+              },
+              {
+                "title": "Garantili işçilik",
+                "icon": "shield",
+                "text": "Tüm işçiliğimiz 12 ay garantilidir."
+              }
+            ]
+          }
+        },
+        {
+          "type": "collection_grid",
+          "data": {
+            "eyebrow": "Hizmetler",
+            "title": "Neler yapıyoruz?",
+            "subtitle": "Uzman kadromuz ve modern ekipmanlarımızla aracınızın tüm ihtiyaçları tek adreste.",
+            "collection": "services",
+            "limit": "6",
+            "columns": "3",
+            "background": "light",
+            "button_text": "Tüm hizmetler",
+            "button_url": "/hizmetlerimiz"
+          }
+        },
+        {
+          "type": "about",
+          "data": {
+            "eyebrow": "Neden Motor Usta?",
+            "title": "20 yıldır aynı güven, aynı özen",
+            "text": "<p>1998'den bu yana binlerce araç sahibine hizmet veriyoruz. Ustalarımız marka eğitimli, atölyemiz son teknoloji teşhis cihazlarıyla donatılmıştır.</p><p>Aracınızda yapılan her işlemi fotoğraflı olarak raporluyor, değişen parçaları size teslim ediyoruz.</p>",
+            "image": "https://images.unsplash.com/photo-1504222490345-c075b6008014?w=1000&q=80&auto=format&fit=crop",
+            "image2": "https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?w=600&q=80&auto=format&fit=crop",
+            "image_position": "left",
+            "badge_value": "20+",
+            "badge_label": "Yıllık tecrübe",
+            "bullets": [
+              {
+                "text": "Marka eğitimli usta kadrosu"
+              },
+              {
+                "text": "Fotoğraflı işlem raporu"
+              },
+              {
+                "text": "Ücretsiz ikame araç seçeneği"
+              }
+            ],
+            "button_text": "Hakkımızda",
+            "button_url": "/hakkimizda"
+          }
+        },
+        {
+          "type": "stats",
+          "data": {
+            "background": "dark",
+            "items": [
+              {
+                "value": "15.000+",
+                "label": "Onarılan araç"
+              },
+              {
+                "value": "20+",
+                "label": "Yıllık tecrübe"
+              },
+              {
+                "value": "12",
+                "label": "Uzman usta"
+              },
+              {
+                "value": "%98",
+                "label": "Müşteri memnuniyeti"
+              }
+            ]
+          }
+        },
+        {
+          "type": "steps",
+          "data": {
+            "eyebrow": "Süreç",
+            "title": "Nasıl çalışıyoruz?",
+            "items": [
+              {
+                "title": "Randevu",
+                "text": "Telefon, WhatsApp veya form ile size uygun saati seçin."
+              },
+              {
+                "title": "Arıza tespiti",
+                "text": "Aracınızı ücretsiz kontrol edip yazılı teklif sunalım."
+              },
+              {
+                "title": "Onarım",
+                "text": "Onayınızla işlemleri orijinal parçalarla yapalım."
+              },
+              {
+                "title": "Teslim",
+                "text": "Test sürüşü sonrası raporla birlikte teslim edelim."
+              }
+            ]
+          }
+        },
+        {
+          "type": "testimonials",
+          "data": {
+            "eyebrow": "Yorumlar",
+            "title": "Müşterilerimiz ne diyor?",
+            "background": "light",
+            "items": [
+              {
+                "name": "Mehmet T.",
+                "role": "Passat sahibi",
+                "text": "Başka serviste anlaşılamayan elektrik arızasını yarım günde buldular. Fiyat da baştan söylendiği gibiydi.",
+                "rating": "5",
+                "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&q=80&auto=format&fit=crop"
+              },
+              {
+                "name": "Ayşe B.",
+                "role": "Clio sahibi",
+                "text": "Periyodik bakım için gittim, yapılan her şeyi fotoğraflarla gösterdiler. Çok güven verici.",
+                "rating": "5",
+                "avatar": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&q=80&auto=format&fit=crop"
+              },
+              {
+                "name": "Can Ö.",
+                "role": "Filo yöneticisi",
+                "text": "Şirket araçlarımızın tüm bakımları 3 yıldır burada. Zamanında, temiz ve dürüst çalışıyorlar.",
+                "rating": "5",
+                "avatar": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&q=80&auto=format&fit=crop"
+              }
+            ]
+          }
+        },
+        {
+          "type": "cta",
+          "data": {
+            "title": "Aracınızda bir sorun mu var?",
+            "text": "Hemen arayın, ücretsiz arıza tespiti için randevunuzu oluşturalım.",
+            "image": "https://images.unsplash.com/photo-1530046339160-ce3e530c7d2f?w=1600&q=80&auto=format&fit=crop",
+            "button_text": "Randevu al",
+            "button_url": "/iletisim",
+            "show_phone": "1"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Hizmetlerimiz",
+      "slug": "hizmetlerimiz",
+      "sections": [
+        {
+          "type": "page_header",
+          "data": {
+            "title": "Hizmetlerimiz",
+            "text": "Tüm marka araçlar için kapsamlı servis çözümleri",
+            "image": "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=1600&q=80&auto=format&fit=crop"
+          }
+        },
+        {
+          "type": "collection_grid",
+          "data": {
+            "collection": "services",
+            "limit": "0",
+            "columns": "3"
+          }
+        },
+        {
+          "type": "pricing",
+          "data": {
+            "eyebrow": "Bakım paketleri",
+            "title": "Periyodik bakım paketleri",
+            "background": "light",
+            "plans": [
+              {
+                "name": "Temel bakım",
+                "price": "₺2.400",
+                "period": "'den başlayan",
+                "features": "Motor yağı değişimi\nYağ filtresi\n25 nokta kontrol\nAkü testi",
+                "button_text": "Randevu al",
+                "button_url": "/iletisim"
+              },
+              {
+                "name": "Standart bakım",
+                "price": "₺3.900",
+                "period": "'den başlayan",
+                "featured": "1",
+                "features": "Temel bakım dahil\nHava ve polen filtresi\nFren kontrolü\nSıvı seviyeleri\nBilgisayarlı arıza taraması",
+                "button_text": "Randevu al",
+                "button_url": "/iletisim"
+              },
+              {
+                "name": "Kapsamlı bakım",
+                "price": "₺6.500",
+                "period": "'den başlayan",
+                "features": "Standart bakım dahil\nYakıt filtresi\nBuji değişimi\nFren hidroliği\nRot balans kontrolü",
+                "button_text": "Randevu al",
+                "button_url": "/iletisim"
+              }
+            ]
+          }
+        },
+        {
+          "type": "cta",
+          "data": {
+            "title": "Hangi hizmete ihtiyacınız olduğundan emin değil misiniz?",
+            "text": "Bizi arayın, aracınızı ücretsiz kontrol edelim.",
+            "button_text": "Bize ulaşın",
+            "button_url": "/iletisim",
+            "show_phone": "1"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Hakkımızda",
+      "slug": "hakkimizda",
+      "sections": [
+        {
+          "type": "page_header",
+          "data": {
+            "title": "Hakkımızda",
+            "text": "1998'den beri güvenilir oto servis",
+            "image": "https://images.unsplash.com/photo-1625047509248-ec889cbff17f?w=1600&q=80&auto=format&fit=crop"
+          }
+        },
+        {
+          "type": "about",
+          "data": {
+            "eyebrow": "Hikâyemiz",
+            "title": "Küçük bir atölyeden modern servise",
+            "text": "<p>Motor Usta, 1998 yılında Usta Hasan Yıldız tarafından küçük bir atölyede kuruldu. Bugün 1.200 m² kapalı alanda, 12 uzman usta ve modern teşhis ekipmanlarıyla hizmet veriyoruz.</p><p>Değişmeyen tek şey ilkemiz: dürüst işçilik, şeffaf fiyat.</p>",
+            "image": "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1000&q=80&auto=format&fit=crop",
+            "image_position": "right",
+            "bullets": [
+              {
+                "text": "1.200 m² kapalı servis alanı"
+              },
+              {
+                "text": "Bosch ve Launch teşhis cihazları"
+              },
+              {
+                "text": "Sigorta ve kasko anlaşmalı"
+              }
+            ]
+          }
+        },
+        {
+          "type": "team",
+          "data": {
+            "eyebrow": "Ekibimiz",
+            "title": "Ustalarımız",
+            "background": "light",
+            "items": [
+              {
+                "name": "Hasan Yıldız",
+                "role": "Kurucu, motor uzmanı",
+                "photo": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=600&q=80&auto=format&fit=crop"
+              },
+              {
+                "name": "Emre Kaya",
+                "role": "Elektrik & elektronik",
+                "photo": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&q=80&auto=format&fit=crop"
+              },
+              {
+                "name": "Murat Demir",
+                "role": "Kaporta & boya",
+                "photo": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=600&q=80&auto=format&fit=crop"
+              },
+              {
+                "name": "Selin Aydın",
+                "role": "Müşteri ilişkileri",
+                "photo": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=600&q=80&auto=format&fit=crop"
+              }
+            ]
+          }
+        },
+        {
+          "type": "faq",
+          "data": {
+            "eyebrow": "SSS",
+            "title": "Sıkça sorulan sorular",
+            "items": [
+              {
+                "question": "Randevusuz gelebilir miyim?",
+                "answer": "Evet, ancak randevulu müşterilerimize öncelik veriyoruz. Bekleme süresini kısaltmak için randevu almanızı öneririz."
+              },
+              {
+                "question": "Garanti süreniz ne kadar?",
+                "answer": "Tüm işçiliğimiz 12 ay, kullandığımız yedek parçalar üretici garantisi kapsamındadır."
+              },
+              {
+                "question": "Yetkili servis dışında bakım garantiyi bozar mı?",
+                "answer": "Hayır. Üretici standartlarına uygun ve faturalı yapılan bakımlar garantinizi etkilemez."
+              },
+              {
+                "question": "Ödeme seçenekleri nelerdir?",
+                "answer": "Nakit, kredi kartı ve tüm kartlara 6 aya varan taksit imkânı sunuyoruz."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "İletişim",
+      "slug": "iletisim",
+      "sections": [
+        {
+          "type": "page_header",
+          "data": {
+            "title": "Randevu & İletişim",
+            "text": "Size en uygun saati birlikte belirleyelim"
+          }
+        },
+        {
+          "type": "contact",
+          "data": {
+            "form_title": "Randevu talebi",
+            "subject_options": "Periyodik bakım\nArıza / tamir\nKaporta & boya\nLastik\nDiğer",
+            "button_text": "Randevu talebi gönder",
+            "show_form": "1",
+            "show_map": "1"
+          }
+        },
+        {
+          "type": "hours",
+          "data": {
+            "eyebrow": "Çalışma saatleri",
+            "title": "Ne zaman açığız?",
+            "text": "Acil durumlar için WhatsApp hattımız 7/24 açıktır.",
+            "image": "https://images.unsplash.com/photo-1613214149922-f1809c99b414?w=1000&q=80&auto=format&fit=crop",
+            "background": "light",
+            "rows": [
+              {
+                "day": "Pazartesi – Cuma",
+                "hours": "08:30 – 19:00"
+              },
+              {
+                "day": "Cumartesi",
+                "hours": "09:00 – 17:00"
+              },
+              {
+                "day": "Pazar",
+                "hours": "Kapalı"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "items": {
+    "services": [
+      {
+        "title": "Periyodik Bakım",
+        "data": {
+          "icon": "settings",
+          "price": "₺2.400'den başlayan",
+          "duration": "1-2 saat",
+          "image": "https://images.unsplash.com/photo-1487754180451-c456f719a1fc?w=1000&q=80&auto=format&fit=crop",
+          "summary": "Üretici takvimine uygun yağ, filtre ve genel kontrolleri içeren periyodik bakım.",
+          "description": "<p>Üretici takvimine uygun yağ, filtre ve genel kontrolleri içeren periyodik bakım.</p><p>Tüm işlemlerimiz orijinal veya OEM kalitesinde yedek parçalarla, üretici standartlarına uygun şekilde yapılır. İşlem öncesi ücretsiz arıza tespiti ve net fiyat bilgisi verilir.</p>",
+          "features": [
+            {
+              "text": "Motor yağı ve filtre değişimi"
+            },
+            {
+              "text": "25 nokta güvenlik kontrolü"
+            },
+            {
+              "text": "Bakım sıfırlama"
+            }
+          ]
+        }
+      },
+      {
+        "title": "Motor Tamiri",
+        "data": {
+          "icon": "car",
+          "price": "Ücretsiz arıza tespiti",
+          "duration": "1-3 gün",
+          "image": "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=1000&q=80&auto=format&fit=crop",
+          "summary": "Motor arızaları, revizyon, triger ve conta değişimleri uzman ustalarımızca yapılır.",
+          "description": "<p>Motor arızaları, revizyon, triger ve conta değişimleri uzman ustalarımızca yapılır.</p><p>Tüm işlemlerimiz orijinal veya OEM kalitesinde yedek parçalarla, üretici standartlarına uygun şekilde yapılır. İşlem öncesi ücretsiz arıza tespiti ve net fiyat bilgisi verilir.</p>",
+          "features": [
+            {
+              "text": "Bilgisayarlı arıza tespiti"
+            },
+            {
+              "text": "Triger seti değişimi"
+            },
+            {
+              "text": "Motor revizyonu"
+            }
+          ]
+        }
+      },
+      {
+        "title": "Kaporta & Boya",
+        "data": {
+          "icon": "sparkles",
+          "price": "Ekspertiz sonrası fiyat",
+          "duration": "2-5 gün",
+          "image": "https://images.unsplash.com/photo-1632823469850-2f77dd9c7f93?w=1000&q=80&auto=format&fit=crop",
+          "summary": "Fırın boya kabinimizde göçük düzeltme, lokal ve komple boya işlemleri.",
+          "description": "<p>Fırın boya kabinimizde göçük düzeltme, lokal ve komple boya işlemleri.</p><p>Tüm işlemlerimiz orijinal veya OEM kalitesinde yedek parçalarla, üretici standartlarına uygun şekilde yapılır. İşlem öncesi ücretsiz arıza tespiti ve net fiyat bilgisi verilir.</p>",
+          "features": [
+            {
+              "text": "Boyasız göçük düzeltme"
+            },
+            {
+              "text": "Fırın boya"
+            },
+            {
+              "text": "Sigorta / kasko işlemleri"
+            }
+          ]
+        }
+      },
+      {
+        "title": "Lastik & Rot Balans",
+        "data": {
+          "icon": "zap",
+          "price": "₺600'den başlayan",
+          "duration": "30-60 dk",
+          "image": "https://images.unsplash.com/photo-1613214149922-f1809c99b414?w=1000&q=80&auto=format&fit=crop",
+          "summary": "Lastik değişimi, rot ayarı, balans ve mevsimlik lastik saklama hizmeti.",
+          "description": "<p>Lastik değişimi, rot ayarı, balans ve mevsimlik lastik saklama hizmeti.</p><p>Tüm işlemlerimiz orijinal veya OEM kalitesinde yedek parçalarla, üretici standartlarına uygun şekilde yapılır. İşlem öncesi ücretsiz arıza tespiti ve net fiyat bilgisi verilir.</p>",
+          "features": [
+            {
+              "text": "3D rot ayarı"
+            },
+            {
+              "text": "Balans"
+            },
+            {
+              "text": "Lastik oteli"
+            }
+          ]
+        }
+      },
+      {
+        "title": "Oto Elektrik",
+        "data": {
+          "icon": "flame",
+          "price": "₺750'den başlayan",
+          "duration": "1-4 saat",
+          "image": "https://images.unsplash.com/photo-1599256872237-5dcc0fbe9668?w=1000&q=80&auto=format&fit=crop",
+          "summary": "Akü, marş, şarj dinamosu, aydınlatma ve elektronik arızaların tespiti ve onarımı.",
+          "description": "<p>Akü, marş, şarj dinamosu, aydınlatma ve elektronik arızaların tespiti ve onarımı.</p><p>Tüm işlemlerimiz orijinal veya OEM kalitesinde yedek parçalarla, üretici standartlarına uygun şekilde yapılır. İşlem öncesi ücretsiz arıza tespiti ve net fiyat bilgisi verilir.</p>",
+          "features": [
+            {
+              "text": "Akü testi ve değişimi"
+            },
+            {
+              "text": "Kablo tesisatı onarımı"
+            },
+            {
+              "text": "Beyin (ECU) arıza okuma"
+            }
+          ]
+        }
+      },
+      {
+        "title": "Fren Sistemi",
+        "data": {
+          "icon": "shield",
+          "price": "₺1.200'den başlayan",
+          "duration": "1-2 saat",
+          "image": "https://images.unsplash.com/photo-1625047509248-ec889cbff17f?w=1000&q=80&auto=format&fit=crop",
+          "summary": "Balata, disk, hidrolik ve ABS sistemlerinin kontrolü ve onarımı.",
+          "description": "<p>Balata, disk, hidrolik ve ABS sistemlerinin kontrolü ve onarımı.</p><p>Tüm işlemlerimiz orijinal veya OEM kalitesinde yedek parçalarla, üretici standartlarına uygun şekilde yapılır. İşlem öncesi ücretsiz arıza tespiti ve net fiyat bilgisi verilir.</p>",
+          "features": [
+            {
+              "text": "Balata ve disk değişimi"
+            },
+            {
+              "text": "Fren hidroliği yenileme"
+            },
+            {
+              "text": "ABS arıza tespiti"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

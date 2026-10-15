@@ -1,0 +1,21 @@
+{
+  "label": "Hero (Karşılama)",
+  "description": "Büyük başlık, görsel ve butonlar içeren giriş alanı.",
+  "icon": "sparkles",
+  "fields": [
+    {"name": "eyebrow", "type": "text", "label": "Üst etiket"},
+    {"name": "title", "type": "text", "label": "Başlık"},
+    {"name": "text", "type": "textarea", "label": "Açıklama", "wide": true},
+    {"name": "image", "type": "image", "label": "Görsel"},
+    {"name": "layout", "type": "select", "label": "Yerleşim", "options": {"split": "Görsel yanda", "cover": "Tam ekran arka plan", "center": "Ortalanmış"}, "default": "split"},
+    {"name": "height", "type": "select", "label": "Yükseklik", "options": {"normal": "Normal", "tall": "Yüksek", "full": "Tam ekran"}, "default": "normal"},
+    {"name": "button_text", "type": "text", "label": "Buton 1 yazısı"},
+    {"name": "button_url", "type": "url", "label": "Buton 1 adresi"},
+    {"name": "button2_text", "type": "text", "label": "Buton 2 yazısı"},
+    {"name": "button2_url", "type": "url", "label": "Buton 2 adresi"},
+    {"name": "badges", "type": "repeater", "label": "Rozetler", "item_label": "Rozet", "fields": [
+      {"name": "icon", "type": "icon", "label": "İkon"},
+      {"name": "text", "type": "text", "label": "Metin"}
+    ]}
+  ]
+}

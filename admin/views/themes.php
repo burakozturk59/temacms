@@ -1,0 +1,53 @@
+<?php /** @var array $themes @var string $active */ ?>
+<div class="alert alert-info">
+  <strong>Etkinleştir</strong>: tasarımı değiştirir, mevcut sayfa ve içerikleriniz korunur.
+  <strong>Demoyu kur</strong>: demonun tüm sayfalarını, menülerini ve örnek içeriklerini yükler (mevcut içerik silinir).
+</div>
+<div class="demo-grid admin-demos">
+  <?php foreach ($themes as $t): $prev = Theme::previewUrl($t['slug']); $c = $t['options']['colors'] ?? []; $isActive = $t['slug'] === $active; ?>
+    <div class="demo-card<?= $isActive ? ' is-active' : '' ?>">
+      <div class="demo-thumb" style="--p:<?= e($c['primary'] ?? '#333') ?>;--s:<?= e($c['secondary'] ?? '#999') ?>;--b:<?= e($c['bg'] ?? '#fff') ?>">
+        <?php if ($prev): ?><img src="<?= e($prev) ?>" alt="" loading="lazy"><?php else: ?><span><?= e($t['name']) ?></span><?php endif; ?>
+        <?php if ($isActive): ?><em class="badge badge-ok">Etkin</em><?php endif; ?>
+      </div>
+      <div class="demo-info">
+        <strong><?= e($t['name']) ?></strong>
+        <small><?= e($t['category']) ?> · v<?= e($t['version']) ?> · <?= count($t['collections']) ?> koleksiyon</small>
+        <p><?= e($t['description']) ?></p>
+        <div class="actions">
+          <?php if (!$isActive): ?>
+          <form method="post" action="<?= e(admin_url('themes/activate')) ?>" class="inline"><?= csrf_field() ?>
+            <input type="hidden" name="theme" value="<?= e($t['slug']) ?>"><input type="hidden" name="mode" value="activate">
+            <button class="btn btn-sm btn-ghost">Etkinleştir</button>
+          </form>
+          <?php endif; ?>
+          <button type="button" class="btn btn-sm btn-primary" data-open="#import-<?= e($t['slug']) ?>">Demoyu kur</button>
+        </div>
+      </div>
+      <div class="modal" id="import-<?= e($t['slug']) ?>" hidden>
+        <form class="modal-box modal-sm" method="post" action="<?= e(admin_url('themes/activate')) ?>"><?= csrf_field() ?>
+          <div class="modal-head"><strong>“<?= e($t['name']) ?>” demosunu kur</strong><button type="button" class="icon-btn" data-close-modal><?= icon('x', 18) ?></button></div>
+          <div class="modal-body">
+            <input type="hidden" name="theme" value="<?= e($t['slug']) ?>">
+            <label class="radio-card"><input type="radio" name="mode" value="merge" checked><span><strong>İçeriğe ekle</strong><small>Demo sayfaları ve öğeleri mevcut içeriğe eklenir. Menüler ve ayarlar demonunkiyle değişir.</small></span></label>
+            <label class="radio-card"><input type="radio" name="mode" value="replace"><span><strong>Tümünü değiştir</strong><small>Tüm sayfalar, menüler ve koleksiyon öğeleri silinip demo içeriği kurulur. Medya ve mesajlar korunur.</small></span></label>
+            <div class="field"><label>Tümünü değiştir seçtiyseniz onaylamak için <code>ONAY</code> yazın</label><input name="confirm" autocomplete="off"></div>
+            <label class="check"><input type="checkbox" name="download_images" value="1" checked> Demo görsellerini medya kütüphanesine indir</label>
+            <label class="check"><input type="checkbox" name="use_demo_title" value="1"> Demonun site adını kullan (mevcut site adı: <?= e(setting('site_title')) ?>)</label>
+          </div>
+          <div class="modal-foot"><button type="button" class="btn btn-ghost" data-close-modal>Vazgeç</button><button class="btn btn-primary" data-loading="Kuruluyor…">Kur</button></div>
+        </form>
+      </div>
+    </div>
+  <?php endforeach; ?>
+</div>
+
+<section class="card">
+  <h2>Demo geliştirme</h2>
+  <p class="muted">Siteyi panelden istediğiniz gibi düzenleyin, sonra mevcut hali etkin temanın (<strong><?= e(Theme::meta()['name']) ?></strong>) demo paketi olarak kaydedin.
+    Kaydedilen paket <code>themes/<?= e($active) ?>/demo.json</code> dosyasına yazılır, görseller <code>demo-assets/</code> klasörüne kopyalanır ve yeni kurulumlarda kullanılır. Önceki demo dosyası <code>storage/backups</code> altına yedeklenir.</p>
+  <div class="actions">
+    <form method="post" action="<?= e(admin_url('themes/export')) ?>" class="inline" data-confirm="Mevcut site, etkin temanın demo paketi olarak kaydedilsin mi?"><?= csrf_field() ?><input type="hidden" name="target" value="theme"><button class="btn btn-primary">Demo paketi olarak kaydet</button></form>
+    <form method="post" action="<?= e(admin_url('themes/export')) ?>" class="inline"><?= csrf_field() ?><input type="hidden" name="target" value="download"><button class="btn btn-ghost">JSON olarak indir</button></form>
+  </div>
+</section>

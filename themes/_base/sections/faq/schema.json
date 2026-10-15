@@ -1,0 +1,14 @@
+{
+  "label": "Sıkça sorulan sorular",
+  "description": "Açılır kapanır soru-cevap listesi.",
+  "icon": "check",
+  "fields": [
+    {"name": "eyebrow", "type": "text", "label": "Üst etiket"},
+    {"name": "title", "type": "text", "label": "Başlık"},
+    {"name": "subtitle", "type": "textarea", "label": "Alt başlık", "wide": true},
+    {"name": "items", "type": "repeater", "label": "Sorular", "item_label": "Soru", "fields": [
+      {"name": "question", "type": "text", "label": "Soru", "wide": true},
+      {"name": "answer", "type": "textarea", "label": "Cevap", "wide": true}
+    ]}
+  ]
+}

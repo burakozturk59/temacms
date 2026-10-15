@@ -1,0 +1,505 @@
+{
+  "settings": {
+    "site_title": "Flora Çiçekçilik",
+    "tagline": "Her çiçekte bir hikâye",
+    "phone": "0212 555 12 34",
+    "whatsapp": "0532 555 12 34",
+    "email": "merhaba@floracicek.com",
+    "address": "Bağdat Caddesi No: 128\nKadıköy / İstanbul",
+    "working_hours": "Her gün 08:00 – 21:00",
+    "meta_description": "Flora Çiçekçilik: İstanbul'da aynı gün teslimatlı taze çiçek buketleri, aranjmanlar ve özel gün çiçekleri.",
+    "footer_text": "2012'den beri İstanbul'un dört bir yanına taze çiçek ve mutluluk taşıyoruz.",
+    "social_instagram": "https://instagram.com/",
+    "social_facebook": "https://facebook.com/",
+    "header_cta_text": "Sipariş ver",
+    "header_cta_url": "/iletisim"
+  },
+  "menus": {
+    "header": [
+      {
+        "label": "Ana Sayfa",
+        "url": "/"
+      },
+      {
+        "label": "Ürünler",
+        "url": "/urunlerimiz"
+      },
+      {
+        "label": "Hakkımızda",
+        "url": "/hakkimizda"
+      },
+      {
+        "label": "İletişim",
+        "url": "/iletisim"
+      }
+    ],
+    "footer": [
+      {
+        "label": "Buketler",
+        "url": "/urunlerimiz"
+      },
+      {
+        "label": "Hakkımızda",
+        "url": "/hakkimizda"
+      },
+      {
+        "label": "Sıkça sorulanlar",
+        "url": "/hakkimizda#sss"
+      },
+      {
+        "label": "İletişim",
+        "url": "/iletisim"
+      }
+    ]
+  },
+  "pages": [
+    {
+      "title": "Ana Sayfa",
+      "slug": "ana-sayfa",
+      "is_home": true,
+      "sections": [
+        {
+          "type": "hero",
+          "data": {
+            "eyebrow": "Aynı gün teslimat",
+            "title": "Sevdiklerinize en taze duygular",
+            "text": "Uzman floristlerimizin elinden çıkan buket ve aranjmanlarla her anı unutulmaz kılın. Saat 16:00'ya kadar verilen siparişler aynı gün kapınızda.",
+            "image": "https://images.unsplash.com/photo-1487530811176-3780de880c2d?w=1200&q=80&auto=format&fit=crop",
+            "layout": "split",
+            "height": "tall",
+            "button_text": "Çiçekleri keşfet",
+            "button_url": "/urunlerimiz",
+            "button2_text": "WhatsApp'tan yaz",
+            "button2_url": "https://wa.me/905325551234",
+            "badges": [
+              {
+                "icon": "truck",
+                "text": "Ücretsiz teslimat"
+              },
+              {
+                "icon": "leaf",
+                "text": "Günlük taze çiçek"
+              },
+              {
+                "icon": "star",
+                "text": "4.9 müşteri puanı"
+              }
+            ]
+          }
+        },
+        {
+          "type": "features",
+          "data": {
+            "style": "inline",
+            "columns": "4",
+            "background": "light",
+            "items": [
+              {
+                "title": "Aynı gün teslimat",
+                "icon": "truck",
+                "text": "16:00'ya kadar olan siparişler aynı gün teslim."
+              },
+              {
+                "title": "Taze çiçek garantisi",
+                "icon": "leaf",
+                "text": "Her sabah toptancıdan özenle seçilir."
+              },
+              {
+                "title": "Ücretsiz not kartı",
+                "icon": "gift",
+                "text": "Duygularınızı kendi sözlerinizle iletin."
+              },
+              {
+                "title": "Güvenli ödeme",
+                "icon": "shield",
+                "text": "Kapıda ödeme ve havale seçenekleri."
+              }
+            ]
+          }
+        },
+        {
+          "type": "collection_grid",
+          "data": {
+            "eyebrow": "Koleksiyon",
+            "title": "En sevilen buketlerimiz",
+            "subtitle": "Doğum günü, yıldönümü ya da sadece “aklımdasın” demek için.",
+            "collection": "products",
+            "limit": "6",
+            "columns": "3",
+            "show_filter": "1",
+            "button_text": "Tüm ürünleri gör",
+            "button_url": "/urunlerimiz"
+          }
+        },
+        {
+          "type": "about",
+          "data": {
+            "eyebrow": "Hikâyemiz",
+            "title": "Çiçeklere duyduğumuz sevgiyle",
+            "text": "<p>Flora, 2012 yılında Kadıköy'de küçük bir dükkânda başladı. Bugün, aynı tutku ve özenle binlerce mutlu müşteriye ulaşıyoruz.</p><p>Her buketi, alacak kişinin hikâyesini düşünerek hazırlıyoruz. Çünkü bizim için çiçek, söylenemeyenleri söylemenin en güzel yolu.</p>",
+            "image": "https://images.unsplash.com/photo-1563241527-3004b7be0ffd?w=1000&q=80&auto=format&fit=crop",
+            "image2": "https://images.unsplash.com/photo-1582794543139-8ac9cb0f7b11?w=600&q=80&auto=format&fit=crop",
+            "image_position": "left",
+            "badge_value": "12+",
+            "badge_label": "Yıllık tecrübe",
+            "bullets": [
+              {
+                "text": "Sertifikalı florist ekibi"
+              },
+              {
+                "text": "Kurumsal ve düğün organizasyonları"
+              },
+              {
+                "text": "Sürdürülebilir, plastiksiz paketleme"
+              }
+            ],
+            "button_text": "Bizi tanıyın",
+            "button_url": "/hakkimizda"
+          }
+        },
+        {
+          "type": "gallery",
+          "data": {
+            "eyebrow": "@floracicek",
+            "title": "Atölyemizden kareler",
+            "style": "masonry",
+            "columns": "4",
+            "background": "light",
+            "images": [
+              {
+                "image": "https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=900&q=80&auto=format&fit=crop",
+                "caption": "Bahar esintisi"
+              },
+              {
+                "image": "https://images.unsplash.com/photo-1457089328109-e5d9bd499191?w=900&q=80&auto=format&fit=crop",
+                "caption": "Gece bahçesi"
+              },
+              {
+                "image": "https://images.unsplash.com/photo-1520763185298-1b434c919102?w=900&q=80&auto=format&fit=crop",
+                "caption": "Pembe lale"
+              },
+              {
+                "image": "https://images.unsplash.com/photo-1525310072745-f49212b5ac6d?w=900&q=80&auto=format&fit=crop",
+                "caption": "Sadelik"
+              },
+              {
+                "image": "https://images.unsplash.com/photo-1468327768560-75b778cbb551?w=900&q=80&auto=format&fit=crop",
+                "caption": "Lale tarlası"
+              },
+              {
+                "image": "https://images.unsplash.com/photo-1455659817273-f96807779a8a?w=900&q=80&auto=format&fit=crop",
+                "caption": "Ayçiçekleri"
+              }
+            ]
+          }
+        },
+        {
+          "type": "testimonials",
+          "data": {
+            "eyebrow": "Yorumlar",
+            "title": "Mutlu müşterilerimiz",
+            "items": [
+              {
+                "name": "Elif Y.",
+                "role": "Kadıköy",
+                "text": "Annemin doğum gününe gönderdiğim buket fotoğraftakinden bile güzeldi. Aynı gün teslim edildi, çok teşekkürler!",
+                "rating": "5",
+                "avatar": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&q=80&auto=format&fit=crop"
+              },
+              {
+                "name": "Zeynep K.",
+                "role": "Beşiktaş",
+                "text": "Düğünümüzün tüm çiçeklerini Flora hazırladı. Herkes masa süslemelerini sordu. Kesinlikle tavsiye ederim.",
+                "rating": "5",
+                "avatar": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&q=80&auto=format&fit=crop"
+              },
+              {
+                "name": "Deniz A.",
+                "role": "Ataşehir",
+                "text": "WhatsApp'tan 10 dakikada sipariş verdim, çiçekler bir hafta taze kaldı. Artık tek adresim.",
+                "rating": "5",
+                "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&q=80&auto=format&fit=crop"
+              }
+            ]
+          }
+        },
+        {
+          "type": "cta",
+          "data": {
+            "title": "Özel bir gün mü yaklaşıyor?",
+            "text": "Size özel tasarım bir buket için hemen bize ulaşın, floristlerimiz yardımcı olsun.",
+            "button_text": "Sipariş ver",
+            "button_url": "/iletisim",
+            "show_phone": "1"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Ürünlerimiz",
+      "slug": "urunlerimiz",
+      "sections": [
+        {
+          "type": "page_header",
+          "data": {
+            "title": "Ürünlerimiz",
+            "text": "Buketler, aranjmanlar ve saksı çiçekleri",
+            "image": "https://images.unsplash.com/photo-1494972308805-463bc619d34e?w=1600&q=80&auto=format&fit=crop"
+          }
+        },
+        {
+          "type": "collection_grid",
+          "data": {
+            "collection": "products",
+            "limit": "0",
+            "columns": "3",
+            "show_filter": "1"
+          }
+        },
+        {
+          "type": "cta",
+          "data": {
+            "title": "Aradığınızı bulamadınız mı?",
+            "text": "Bütçenize ve zevkinize göre özel buket hazırlayalım.",
+            "button_text": "Bize yazın",
+            "button_url": "/iletisim",
+            "show_phone": "1"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Hakkımızda",
+      "slug": "hakkimizda",
+      "sections": [
+        {
+          "type": "page_header",
+          "data": {
+            "title": "Hakkımızda",
+            "text": "Çiçeklerle dolu 12 yıl"
+          }
+        },
+        {
+          "type": "about",
+          "data": {
+            "eyebrow": "Biz kimiz?",
+            "title": "Küçük bir dükkândan büyük bir aileye",
+            "text": "<p>Flora Çiçekçilik, çiçeklere tutkuyla bağlı bir ekibin eseri. Her gün sabahın erken saatlerinde toptancıdan en taze çiçekleri seçiyor, atölyemizde tek tek hazırlıyoruz.</p><p>Bireysel siparişlerin yanı sıra kurumsal firmalar, oteller ve düğün organizasyonları için de hizmet veriyoruz.</p>",
+            "image": "https://images.unsplash.com/photo-1582794543139-8ac9cb0f7b11?w=1000&q=80&auto=format&fit=crop",
+            "image_position": "right",
+            "bullets": [
+              {
+                "text": "Günlük taze çiçek tedariki"
+              },
+              {
+                "text": "Kişiye özel tasarım"
+              },
+              {
+                "text": "Kurumsal abonelik seçenekleri"
+              }
+            ]
+          }
+        },
+        {
+          "type": "stats",
+          "data": {
+            "background": "primary",
+            "items": [
+              {
+                "value": "25.000+",
+                "label": "Teslim edilen buket"
+              },
+              {
+                "value": "12",
+                "label": "Yıllık tecrübe"
+              },
+              {
+                "value": "4.9",
+                "label": "Google puanı"
+              },
+              {
+                "value": "39",
+                "label": "İlçeye teslimat"
+              }
+            ]
+          }
+        },
+        {
+          "type": "steps",
+          "data": {
+            "eyebrow": "Nasıl çalışır?",
+            "title": "3 adımda sipariş",
+            "items": [
+              {
+                "title": "Çiçeğinizi seçin",
+                "text": "Katalogdan beğendiğiniz buketi seçin ya da özel tasarım isteyin."
+              },
+              {
+                "title": "Bize ulaşın",
+                "text": "WhatsApp, telefon veya form ile adres ve teslim saatini iletin."
+              },
+              {
+                "title": "Biz teslim edelim",
+                "text": "Kuryemiz çiçeklerinizi özenle, zamanında teslim etsin."
+              }
+            ]
+          }
+        },
+        {
+          "type": "faq",
+          "data": {
+            "anchor": "sss",
+            "eyebrow": "SSS",
+            "title": "Sıkça sorulan sorular",
+            "background": "light",
+            "items": [
+              {
+                "question": "Aynı gün teslimat yapıyor musunuz?",
+                "answer": "Evet, saat 16:00'ya kadar verilen siparişleri İstanbul içinde aynı gün teslim ediyoruz."
+              },
+              {
+                "question": "Teslimat ücreti var mı?",
+                "answer": "Şehir içi teslimatlarımız ücretsizdir."
+              },
+              {
+                "question": "Ödemeyi nasıl yapabilirim?",
+                "answer": "Havale/EFT veya kapıda nakit ve kredi kartı ile ödeme yapabilirsiniz."
+              },
+              {
+                "question": "Çiçeklerim ne kadar dayanır?",
+                "answer": "Doğru bakımla buketlerimiz 7-10 gün taze kalır. Her siparişe bakım kartı ekliyoruz."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "İletişim",
+      "slug": "iletisim",
+      "sections": [
+        {
+          "type": "page_header",
+          "data": {
+            "title": "İletişim",
+            "text": "Sipariş ve sorularınız için buradayız"
+          }
+        },
+        {
+          "type": "contact",
+          "data": {
+            "title": "",
+            "form_title": "Sipariş / bilgi formu",
+            "subject_options": "Buket siparişi\nÖzel tasarım\nKurumsal / düğün\nDiğer",
+            "button_text": "Gönder",
+            "show_form": "1",
+            "show_map": "1"
+          }
+        }
+      ]
+    }
+  ],
+  "items": {
+    "products": [
+      {
+        "title": "Pastel Rüya Buketi",
+        "data": {
+          "category": "Buket",
+          "price": "₺1.250",
+          "image": "https://images.unsplash.com/photo-1563241527-3004b7be0ffd?w=900&q=80&auto=format&fit=crop",
+          "badge": "Çok satan",
+          "summary": "Pastel güller, şakayık ve okaliptüs yapraklarıyla romantik bir buket.",
+          "description": "<p>Pastel güller, şakayık ve okaliptüs yapraklarıyla romantik bir buket.</p><p>Tüm çiçeklerimiz sabah toptancıdan taze olarak gelir ve uzman floristlerimiz tarafından özenle hazırlanır. Siparişinize ücretsiz not kartı eklenir.</p><ul><li>Aynı gün teslimat (saat 16:00'ya kadar verilen siparişlerde)</li><li>Şehir içi ücretsiz kargo</li><li>Tazelik garantisi</li></ul>"
+        }
+      },
+      {
+        "title": "Kırmızı Güller",
+        "data": {
+          "category": "Buket",
+          "price": "₺1.450",
+          "image": "https://images.unsplash.com/photo-1494972308805-463bc619d34e?w=900&q=80&auto=format&fit=crop",
+          "badge": "",
+          "summary": "21 adet birinci kalite kırmızı gül; aşkın en klasik hali.",
+          "description": "<p>21 adet birinci kalite kırmızı gül; aşkın en klasik hali.</p><p>Tüm çiçeklerimiz sabah toptancıdan taze olarak gelir ve uzman floristlerimiz tarafından özenle hazırlanır. Siparişinize ücretsiz not kartı eklenir.</p><ul><li>Aynı gün teslimat (saat 16:00'ya kadar verilen siparişlerde)</li><li>Şehir içi ücretsiz kargo</li><li>Tazelik garantisi</li></ul>"
+        }
+      },
+      {
+        "title": "Pembe Laleler",
+        "data": {
+          "category": "Buket",
+          "price": "₺890",
+          "image": "https://images.unsplash.com/photo-1561181286-d3fee7d55364?w=900&q=80&auto=format&fit=crop",
+          "badge": "Yeni",
+          "summary": "Cam vazoda taze pembe laleler; baharı evinize getirin.",
+          "description": "<p>Cam vazoda taze pembe laleler; baharı evinize getirin.</p><p>Tüm çiçeklerimiz sabah toptancıdan taze olarak gelir ve uzman floristlerimiz tarafından özenle hazırlanır. Siparişinize ücretsiz not kartı eklenir.</p><ul><li>Aynı gün teslimat (saat 16:00'ya kadar verilen siparişlerde)</li><li>Şehir içi ücretsiz kargo</li><li>Tazelik garantisi</li></ul>"
+        }
+      },
+      {
+        "title": "Gökkuşağı Güller",
+        "data": {
+          "category": "Aranjman",
+          "price": "₺1.650",
+          "image": "https://images.unsplash.com/photo-1508610048659-a06b669e3321?w=900&q=80&auto=format&fit=crop",
+          "badge": "",
+          "summary": "Renk renk boyanmış özel güllerden göz alıcı aranjman.",
+          "description": "<p>Renk renk boyanmış özel güllerden göz alıcı aranjman.</p><p>Tüm çiçeklerimiz sabah toptancıdan taze olarak gelir ve uzman floristlerimiz tarafından özenle hazırlanır. Siparişinize ücretsiz not kartı eklenir.</p><ul><li>Aynı gün teslimat (saat 16:00'ya kadar verilen siparişlerde)</li><li>Şehir içi ücretsiz kargo</li><li>Tazelik garantisi</li></ul>"
+        }
+      },
+      {
+        "title": "Ayçiçeği Neşesi",
+        "data": {
+          "category": "Buket",
+          "price": "₺950",
+          "image": "https://images.unsplash.com/photo-1455659817273-f96807779a8a?w=900&q=80&auto=format&fit=crop",
+          "badge": "",
+          "summary": "Güneş gibi parlayan ayçiçekleriyle enerji dolu bir hediye.",
+          "description": "<p>Güneş gibi parlayan ayçiçekleriyle enerji dolu bir hediye.</p><p>Tüm çiçeklerimiz sabah toptancıdan taze olarak gelir ve uzman floristlerimiz tarafından özenle hazırlanır. Siparişinize ücretsiz not kartı eklenir.</p><ul><li>Aynı gün teslimat (saat 16:00'ya kadar verilen siparişlerde)</li><li>Şehir içi ücretsiz kargo</li><li>Tazelik garantisi</li></ul>"
+        }
+      },
+      {
+        "title": "Mavi Ortanca",
+        "data": {
+          "category": "Saksı",
+          "price": "₺780",
+          "image": "https://images.unsplash.com/photo-1471696035578-3d8c78d99684?w=900&q=80&auto=format&fit=crop",
+          "badge": "",
+          "summary": "Uzun ömürlü saksıda mavi ortanca; balkon ve salonlar için.",
+          "description": "<p>Uzun ömürlü saksıda mavi ortanca; balkon ve salonlar için.</p><p>Tüm çiçeklerimiz sabah toptancıdan taze olarak gelir ve uzman floristlerimiz tarafından özenle hazırlanır. Siparişinize ücretsiz not kartı eklenir.</p><ul><li>Aynı gün teslimat (saat 16:00'ya kadar verilen siparişlerde)</li><li>Şehir içi ücretsiz kargo</li><li>Tazelik garantisi</li></ul>"
+        }
+      },
+      {
+        "title": "Şakayık Bahçesi",
+        "data": {
+          "category": "Aranjman",
+          "price": "₺1.850",
+          "image": "https://images.unsplash.com/photo-1582794543139-8ac9cb0f7b11?w=900&q=80&auto=format&fit=crop",
+          "badge": "Sınırlı",
+          "summary": "Mevsimin en gözde çiçeği şakayıklarla lüks aranjman.",
+          "description": "<p>Mevsimin en gözde çiçeği şakayıklarla lüks aranjman.</p><p>Tüm çiçeklerimiz sabah toptancıdan taze olarak gelir ve uzman floristlerimiz tarafından özenle hazırlanır. Siparişinize ücretsiz not kartı eklenir.</p><ul><li>Aynı gün teslimat (saat 16:00'ya kadar verilen siparişlerde)</li><li>Şehir içi ücretsiz kargo</li><li>Tazelik garantisi</li></ul>"
+        }
+      },
+      {
+        "title": "Kalbimdesin",
+        "data": {
+          "category": "Aranjman",
+          "price": "₺1.350",
+          "image": "https://images.unsplash.com/photo-1526047932273-341f2a7631f9?w=900&q=80&auto=format&fit=crop",
+          "badge": "",
+          "summary": "Kalp formunda karışık çiçek aranjmanı; sevgililer için.",
+          "description": "<p>Kalp formunda karışık çiçek aranjmanı; sevgililer için.</p><p>Tüm çiçeklerimiz sabah toptancıdan taze olarak gelir ve uzman floristlerimiz tarafından özenle hazırlanır. Siparişinize ücretsiz not kartı eklenir.</p><ul><li>Aynı gün teslimat (saat 16:00'ya kadar verilen siparişlerde)</li><li>Şehir içi ücretsiz kargo</li><li>Tazelik garantisi</li></ul>"
+        }
+      },
+      {
+        "title": "Tek Gül Zarafeti",
+        "data": {
+          "category": "Buket",
+          "price": "₺390",
+          "image": "https://images.unsplash.com/photo-1518895949257-7621c3c786d7?w=900&q=80&auto=format&fit=crop",
+          "badge": "",
+          "summary": "Cam şişede tek gül; sade ve anlamlı bir jest.",
+          "description": "<p>Cam şişede tek gül; sade ve anlamlı bir jest.</p><p>Tüm çiçeklerimiz sabah toptancıdan taze olarak gelir ve uzman floristlerimiz tarafından özenle hazırlanır. Siparişinize ücretsiz not kartı eklenir.</p><ul><li>Aynı gün teslimat (saat 16:00'ya kadar verilen siparişlerde)</li><li>Şehir içi ücretsiz kargo</li><li>Tazelik garantisi</li></ul>"
+        }
+      }
+    ]
+  }
+}

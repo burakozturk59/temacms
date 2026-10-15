@@ -1,0 +1,15 @@
+{
+  "label": "Çalışma saatleri",
+  "description": "Gün gün açılış saatleri tablosu ve yanında görsel.",
+  "icon": "clock",
+  "fields": [
+    {"name": "eyebrow", "type": "text", "label": "Üst etiket"},
+    {"name": "title", "type": "text", "label": "Başlık"},
+    {"name": "text", "type": "textarea", "label": "Açıklama", "wide": true},
+    {"name": "image", "type": "image", "label": "Görsel"},
+    {"name": "rows", "type": "repeater", "label": "Saatler", "item_label": "Gün", "fields": [
+      {"name": "day", "type": "text", "label": "Gün"},
+      {"name": "hours", "type": "text", "label": "Saat", "placeholder": "09:00 – 18:00 veya Kapalı"}
+    ]}
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "label": "Harekete geçirme bandı",
+  "description": "Dikkat çekici başlık ve buton içeren bant.",
+  "icon": "flame",
+  "fields": [
+    {"name": "title", "type": "text", "label": "Başlık"},
+    {"name": "text", "type": "textarea", "label": "Metin", "wide": true},
+    {"name": "image", "type": "image", "label": "Arka plan görseli"},
+    {"name": "button_text", "type": "text", "label": "Buton yazısı"},
+    {"name": "button_url", "type": "url", "label": "Buton adresi"},
+    {"name": "show_phone", "type": "toggle", "label": "Telefon butonu göster", "default": "1"}
+  ]
+}

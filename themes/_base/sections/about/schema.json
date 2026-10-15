@@ -1,0 +1,20 @@
+{
+  "label": "Görsel + metin",
+  "description": "Hakkımızda gibi yanında görsel olan metin alanı.",
+  "icon": "heart",
+  "fields": [
+    {"name": "eyebrow", "type": "text", "label": "Üst etiket"},
+    {"name": "title", "type": "text", "label": "Başlık"},
+    {"name": "text", "type": "richtext", "label": "Metin"},
+    {"name": "image", "type": "image", "label": "Görsel"},
+    {"name": "image2", "type": "image", "label": "İkinci görsel (isteğe bağlı)"},
+    {"name": "image_position", "type": "select", "label": "Görsel konumu", "options": {"left": "Solda", "right": "Sağda"}, "default": "left"},
+    {"name": "badge_value", "type": "text", "label": "Görsel rozeti değeri", "placeholder": "15+"},
+    {"name": "badge_label", "type": "text", "label": "Görsel rozeti metni", "placeholder": "Yıllık deneyim"},
+    {"name": "bullets", "type": "repeater", "label": "Madde listesi", "item_label": "Madde", "fields": [
+      {"name": "text", "type": "text", "label": "Metin"}
+    ]},
+    {"name": "button_text", "type": "text", "label": "Buton yazısı"},
+    {"name": "button_url", "type": "url", "label": "Buton adresi"}
+  ]
+}

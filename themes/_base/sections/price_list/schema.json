@@ -1,0 +1,14 @@
+{
+  "label": "Fiyat listesi / Menü",
+  "description": "Koleksiyon öğelerini kategoriye göre gruplu, fiyatlı liste olarak gösterir (restoran menüsü, hizmet fiyatları).",
+  "icon": "utensils",
+  "fields": [
+    {"name": "eyebrow", "type": "text", "label": "Üst etiket"},
+    {"name": "title", "type": "text", "label": "Başlık"},
+    {"name": "subtitle", "type": "textarea", "label": "Alt başlık", "wide": true},
+    {"name": "collection", "type": "collection", "label": "Koleksiyon"},
+    {"name": "style", "type": "select", "label": "Görünüm", "options": {"tabs": "Kategori sekmeleri", "columns": "İki sütun, gruplu"}, "default": "tabs"},
+    {"name": "show_images", "type": "toggle", "label": "Görselleri göster", "default": "1"},
+    {"name": "note", "type": "text", "label": "Alt not", "placeholder": "Fiyatlarımıza KDV dahildir."}
+  ]
+}

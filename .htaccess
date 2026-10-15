@@ -1,0 +1,23 @@
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block access to internal folders and files
+    RewriteRule ^(core|storage|admin/views)(/|$) - [F,L]
+    RewriteRule ^config\.php$ - [F,L]
+    RewriteRule ^themes/.*\.php$ - [F,L]
+    RewriteRule ^(.*/)?\.(git|env|htaccess) - [F,L]
+
+    # Everything that is not a real file goes to the front controller
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php [L,QSA]
+</IfModule>
+
+<FilesMatch "\.(json|lock|log|md|sql)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+</FilesMatch>

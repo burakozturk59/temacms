@@ -1,0 +1,68 @@
+<?php
+declare(strict_types=1);
+
+/** @var string $path */
+header('X-Robots-Tag: noindex, nofollow');
+header('Cache-Control: no-store');
+
+require ROOT . '/admin/controllers.php';
+
+$sub = trim(substr($path, strlen(ADMIN_PATH)), '/');
+$seg = $sub === '' ? [] : explode('/', $sub);
+
+if (is_post()) {
+    csrf_check();
+}
+
+$route = $seg[0] ?? '';
+if ($route === 'login') {
+    Admin::login();
+}
+if ($route === 'logout' && is_post()) {
+    Auth::logout();
+    redirect(admin_url('login'));
+}
+
+Auth::require();
+
+$id = isset($seg[2]) ? (int)$seg[2] : 0;
+match (true) {
+    $route === '' => Admin::dashboard(),
+
+    $route === 'pages' && !isset($seg[1]) => Admin::pages(),
+    $route === 'pages' && $seg[1] === 'new' => Admin::pageEdit(0),
+    $route === 'pages' && $seg[1] === 'edit' => Admin::pageEdit($id),
+    $route === 'pages' && $seg[1] === 'delete' && is_post() => Admin::pageDelete($id),
+    $route === 'pages' && $seg[1] === 'duplicate' && is_post() => Admin::pageDuplicate($id),
+
+    $route === 'items' && isset($seg[1]) && !isset($seg[2]) => Admin::items($seg[1]),
+    $route === 'items' && ($seg[2] ?? '') === 'new' => Admin::itemEdit($seg[1], 0),
+    $route === 'items' && ($seg[2] ?? '') === 'edit' => Admin::itemEdit($seg[1], (int)($seg[3] ?? 0)),
+    $route === 'items' && ($seg[2] ?? '') === 'delete' && is_post() => Admin::itemDelete($seg[1], (int)($seg[3] ?? 0)),
+    $route === 'items' && ($seg[2] ?? '') === 'sort' && is_post() => Admin::itemSort($seg[1]),
+
+    $route === 'menus' => Admin::menus(),
+
+    $route === 'media' && !isset($seg[1]) => Admin::media(),
+    $route === 'media' && $seg[1] === 'upload' && is_post() => Admin::mediaUpload(),
+    $route === 'media' && $seg[1] === 'delete' && is_post() => Admin::mediaDelete($id),
+
+    $route === 'messages' && !isset($seg[1]) => Admin::messages(),
+    $route === 'messages' && $seg[1] === 'view' => Admin::messageView($id),
+    $route === 'messages' && $seg[1] === 'delete' && is_post() => Admin::messageDelete($id),
+
+    $route === 'appearance' => Admin::appearance(),
+    $route === 'themes' && !isset($seg[1]) => Admin::themes(),
+    $route === 'themes' && $seg[1] === 'activate' && is_post() => Admin::themeActivate(),
+    $route === 'themes' && $seg[1] === 'export' && is_post() => Admin::themeExport(),
+
+    $route === 'settings' => Admin::settings(),
+
+    $route === 'users' && !isset($seg[1]) => Admin::users(),
+    $route === 'users' && $seg[1] === 'new' => Admin::userEdit(0),
+    $route === 'users' && $seg[1] === 'edit' => Admin::userEdit($id),
+    $route === 'users' && $seg[1] === 'delete' && is_post() => Admin::userDelete($id),
+    $route === 'profile' => Admin::userEdit((int)Auth::user()['id'], true),
+
+    default => Admin::notFound(),
+};

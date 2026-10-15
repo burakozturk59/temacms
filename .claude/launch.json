@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {"name": "temacms", "runtimeExecutable": "php", "runtimeArgs": ["-S", "localhost:8090", "router.php"], "port": 8090}
+  ]
+}

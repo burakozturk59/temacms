@@ -1,0 +1,15 @@
+{
+  "label": "Ekip",
+  "description": "Ekip üyeleri fotoğraf ve unvanlarıyla.",
+  "icon": "users",
+  "fields": [
+    {"name": "eyebrow", "type": "text", "label": "Üst etiket"},
+    {"name": "title", "type": "text", "label": "Başlık"},
+    {"name": "subtitle", "type": "textarea", "label": "Alt başlık", "wide": true},
+    {"name": "items", "type": "repeater", "label": "Üyeler", "item_label": "Üye", "fields": [
+      {"name": "name", "type": "text", "label": "Ad"},
+      {"name": "role", "type": "text", "label": "Unvan"},
+      {"name": "photo", "type": "image", "label": "Fotoğraf"}
+    ]}
+  ]
+}

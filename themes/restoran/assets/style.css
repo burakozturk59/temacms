@@ -1,0 +1,51 @@
+/* Lezzet — warm restaurant theme */
+:root{--radius:4px;--radius-sm:4px;--btn-radius:2px;--heading-weight:500;--heading-tracking:-.01em;--h1:clamp(3rem,7.4vw,6rem);--h2:clamp(2.2rem,4.4vw,3.4rem);--header-h:84px}
+body{font-size:16.5px}
+.eyebrow{font-family:var(--f-heading);font-style:italic;text-transform:none;letter-spacing:0;font-size:1.3rem;font-weight:400;color:var(--c-accent);margin-bottom:8px}
+.btn{text-transform:uppercase;letter-spacing:.14em;font-size:.82rem;font-weight:700}
+.btn-outline{border-width:1px}
+.site-logo{font-size:1.7rem;font-weight:600;letter-spacing:.02em}
+
+/* transparent header over hero on home */
+.site-header{background:color-mix(in srgb,var(--c-bg) 94%,transparent)}
+.site-nav ul a{text-transform:uppercase;letter-spacing:.12em;font-size:.78rem;font-weight:700}
+.header-cta{border-radius:2px}
+
+.hero-cover{background:linear-gradient(180deg,rgba(21,18,15,.35),rgba(21,18,15,.75)),var(--hero-bg) center/cover}
+.hero-cover .eyebrow{color:var(--c-accent);opacity:1}
+.hero-title{font-weight:500;line-height:1.02}
+.hero-cover .hero-title{font-style:italic}
+
+.split-media .img-main{aspect-ratio:4/5}
+.split-media .img-second{border-color:var(--c-bg)}
+.img-badge{background:var(--c-bg);color:var(--c-text);border:1px solid var(--c-border);box-shadow:var(--shadow)}
+.img-badge strong{color:var(--c-primary);font-style:italic}
+
+.section-head h2::after{content:"";display:block;width:64px;height:1px;background:var(--c-accent);margin:22px auto 0}
+.price-list .price-item{border-bottom-style:solid}
+.price-line h4{font-family:var(--f-heading);font-size:1.3rem;font-weight:500}
+.price-line .price{font-family:var(--f-heading);color:var(--c-primary);font-size:1.25rem}
+.price-item img{border-radius:50%;border:3px solid var(--c-bg);box-shadow:var(--shadow)}
+.price-group-title{font-style:italic;font-weight:500;border-bottom:1px solid var(--c-accent);color:var(--c-primary)}
+.filter-bar button{border-radius:2px;text-transform:uppercase;letter-spacing:.1em;font-size:.78rem;background:transparent}
+.tag{background:var(--c-accent)}
+
+.features-plain .feature-icon{background:transparent;color:var(--c-accent);border:1px solid var(--c-accent);border-radius:50%;width:72px;height:72px}
+.features-plain h3{font-style:italic;font-weight:500;font-size:1.5rem}
+.bg-dark{--c-surface:#221d18}
+.gallery-item{border-radius:2px}
+.testimonial{border:0;background:transparent;text-align:center;align-items:center;padding:20px}
+.testimonial blockquote{font-family:var(--f-heading);font-style:italic;font-size:1.3rem;line-height:1.5}
+.stars{color:var(--c-accent)}
+.testimonial figcaption{justify-content:center}
+.testimonial figcaption .avatar-initial{display:none}
+.hours-table th{font-family:var(--f-heading);font-weight:500;font-size:1.1rem}
+.cta-box{border-radius:2px;text-align:center;justify-content:center;flex-direction:column}
+.cta-box p{margin:0 auto}
+.cta-box .btn-light{background:var(--c-accent);color:#1d1a16}
+.cta-box.has-bg{background:linear-gradient(rgba(21,18,15,.78),rgba(21,18,15,.78)),var(--hero-bg) center/cover}
+.page-header h1{font-style:italic;font-weight:500}
+.member-photo{border-radius:2px}
+.member h3{font-weight:500}
+.stats .stat strong{font-style:italic;font-weight:500}
+.site-footer .site-logo{font-size:1.9rem}

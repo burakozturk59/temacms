@@ -1,0 +1,24 @@
+<?php $layout = $s['layout'] ?? 'split'; $img = img($s['image'] ?? ''); ?>
+<section id="<?= e($section_id) ?>" class="hero hero-<?= e($layout) ?> hero-h-<?= e($s['height'] ?? 'normal') ?> <?= e(section_bg($s)) ?>"<?php if ($layout === 'cover' && $img): ?> style="--hero-bg:url('<?= e($img) ?>')"<?php endif; ?>>
+  <div class="container hero-inner">
+    <div class="hero-content">
+      <?php if (!empty($s['eyebrow'])): ?><span class="eyebrow"><?= e($s['eyebrow']) ?></span><?php endif; ?>
+      <?php if (!empty($s['title'])): ?><<?= $index === 0 ? 'h1' : 'h2' ?> class="hero-title"><?= e($s['title']) ?></<?= $index === 0 ? 'h1' : 'h2' ?>><?php endif; ?>
+      <?php if (!empty($s['text'])): ?><p class="lead"><?= nl2br(e($s['text'])) ?></p><?php endif; ?>
+      <?php if (!empty($s['button_text']) || !empty($s['button2_text'])): ?>
+      <div class="btn-row">
+        <?php if (!empty($s['button_text'])): ?><a class="btn btn-primary btn-lg" href="<?= e(url($s['button_url'] ?? '#')) ?>"><?= e($s['button_text']) ?></a><?php endif; ?>
+        <?php if (!empty($s['button2_text'])): ?><a class="btn btn-outline btn-lg" href="<?= e(url($s['button2_url'] ?? '#')) ?>"><?= e($s['button2_text']) ?></a><?php endif; ?>
+      </div>
+      <?php endif; ?>
+      <?php if (!empty($s['badges'])): ?>
+      <ul class="hero-badges">
+        <?php foreach ($s['badges'] as $b): ?><li><?= icon($b['icon'] ?: 'check', 18) ?><span><?= e($b['text']) ?></span></li><?php endforeach; ?>
+      </ul>
+      <?php endif; ?>
+    </div>
+    <?php if ($layout === 'split' && $img): ?>
+    <div class="hero-media"><img src="<?= e($img) ?>" alt="<?= e($s['title'] ?? '') ?>" fetchpriority="high"></div>
+    <?php endif; ?>
+  </div>
+</section>

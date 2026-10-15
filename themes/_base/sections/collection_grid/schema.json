@@ -1,0 +1,17 @@
+{
+  "label": "Koleksiyon listesi",
+  "description": "Ürünler, hizmetler gibi koleksiyon öğelerini kart olarak listeler.",
+  "icon": "gift",
+  "fields": [
+    {"name": "eyebrow", "type": "text", "label": "Üst etiket"},
+    {"name": "title", "type": "text", "label": "Başlık"},
+    {"name": "subtitle", "type": "textarea", "label": "Alt başlık", "wide": true},
+    {"name": "collection", "type": "collection", "label": "Koleksiyon"},
+    {"name": "category", "type": "text", "label": "Sadece bu kategori", "placeholder": "Boş = hepsi"},
+    {"name": "limit", "type": "number", "label": "En fazla öğe", "default": "6", "min": 0},
+    {"name": "columns", "type": "select", "label": "Sütun", "options": {"2": "2", "3": "3", "4": "4"}, "default": "3"},
+    {"name": "show_filter", "type": "toggle", "label": "Kategori filtresi göster"},
+    {"name": "button_text", "type": "text", "label": "Alt buton yazısı"},
+    {"name": "button_url", "type": "url", "label": "Alt buton adresi"}
+  ]
+}

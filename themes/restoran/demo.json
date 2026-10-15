@@ -1,0 +1,531 @@
+{
+  "settings": {
+    "site_title": "Lezzet Restoran",
+    "tagline": "Ateşin ve mevsimin mutfağı",
+    "phone": "0232 333 44 55",
+    "whatsapp": "0534 333 44 55",
+    "email": "rezervasyon@lezzetrestoran.com",
+    "address": "Kordon Boyu, Atatürk Caddesi No: 210\nAlsancak / İzmir",
+    "working_hours": "Her gün 12:00 – 00:00",
+    "meta_description": "Lezzet Restoran: İzmir Alsancak'ta odun ateşinde pişen etler, mevsim mezeleri ve deniz manzarası eşliğinde unutulmaz bir akşam yemeği.",
+    "footer_text": "Mevsimin en taze ürünleri, odun ateşi ve samimi bir sofra. Sizi ağırlamak için sabırsızlanıyoruz.",
+    "social_instagram": "https://instagram.com/",
+    "social_facebook": "https://facebook.com/",
+    "header_cta_text": "Rezervasyon",
+    "header_cta_url": "/rezervasyon"
+  },
+  "menus": {
+    "header": [
+      {
+        "label": "Ana Sayfa",
+        "url": "/"
+      },
+      {
+        "label": "Menü",
+        "url": "/menu"
+      },
+      {
+        "label": "Hakkımızda",
+        "url": "/hakkimizda"
+      },
+      {
+        "label": "Rezervasyon",
+        "url": "/rezervasyon"
+      }
+    ],
+    "footer": [
+      {
+        "label": "Menü",
+        "url": "/menu"
+      },
+      {
+        "label": "Hakkımızda",
+        "url": "/hakkimizda"
+      },
+      {
+        "label": "Galeri",
+        "url": "/#galeri"
+      },
+      {
+        "label": "Rezervasyon",
+        "url": "/rezervasyon"
+      }
+    ]
+  },
+  "pages": [
+    {
+      "title": "Ana Sayfa",
+      "slug": "ana-sayfa",
+      "is_home": true,
+      "sections": [
+        {
+          "type": "hero",
+          "data": {
+            "eyebrow": "Alsancak · İzmir",
+            "title": "Ateşin ve mevsimin mutfağı",
+            "text": "Odun ateşinde pişen etler, ege otları ve mevsim mezeleriyle her akşam yeniden kurulan bir sofra.",
+            "image": "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1900&q=80&auto=format&fit=crop",
+            "layout": "cover",
+            "height": "full",
+            "button_text": "Masa ayırt",
+            "button_url": "/rezervasyon",
+            "button2_text": "Menüyü incele",
+            "button2_url": "/menu"
+          }
+        },
+        {
+          "type": "about",
+          "data": {
+            "eyebrow": "Hikâyemiz",
+            "title": "Bir sofra etrafında buluşmak",
+            "text": "<p>Lezzet, Şef Ali Karaca'nın Ege'nin küçük köylerinde öğrendiği tarifleri modern bir yorumla buluşturduğu bir mutfak. Ürünlerimizi her sabah yerel üreticilerden alıyor, menümüzü mevsime göre yeniliyoruz.</p>",
+            "image": "https://images.unsplash.com/photo-1600565193348-f74bd3c7ccdf?w=1000&q=80&auto=format&fit=crop",
+            "image2": "https://images.unsplash.com/photo-1551218808-94e220e084d2?w=600&q=80&auto=format&fit=crop",
+            "image_position": "left",
+            "badge_value": "2015",
+            "badge_label": "'ten beri",
+            "bullets": [
+              {
+                "text": "Yerel üreticilerden günlük ürün"
+              },
+              {
+                "text": "Odun ateşinde pişirme"
+              },
+              {
+                "text": "300+ etiketli şarap mahzeni"
+              }
+            ],
+            "button_text": "Şefimizi tanıyın",
+            "button_url": "/hakkimizda"
+          }
+        },
+        {
+          "type": "price_list",
+          "data": {
+            "eyebrow": "Menü",
+            "title": "Şefin seçkisi",
+            "subtitle": "Mevsime göre değişen menümüzden öne çıkanlar.",
+            "collection": "menu",
+            "style": "tabs",
+            "show_images": "1",
+            "background": "light",
+            "note": "Fiyatlarımıza KDV dahildir. Alerjen bilgisi için lütfen ekibimize danışın."
+          }
+        },
+        {
+          "type": "features",
+          "data": {
+            "style": "plain",
+            "columns": "3",
+            "items": [
+              {
+                "title": "Odun ateşi",
+                "icon": "flame",
+                "text": "Etlerimiz meşe odunu ateşinde, sabırla pişer."
+              },
+              {
+                "title": "Mevsim mutfağı",
+                "icon": "leaf",
+                "text": "Menümüz her mevsim yerel ürünlerle yenilenir."
+              },
+              {
+                "title": "Deniz manzarası",
+                "icon": "map",
+                "text": "Kordon'a bakan terasımızda gün batımı."
+              }
+            ]
+          }
+        },
+        {
+          "type": "gallery",
+          "data": {
+            "anchor": "galeri",
+            "eyebrow": "Galeri",
+            "title": "Atmosferimiz",
+            "style": "masonry",
+            "columns": "4",
+            "background": "dark",
+            "images": [
+              {
+                "image": "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1000&q=80&auto=format&fit=crop",
+                "caption": "Salon"
+              },
+              {
+                "image": "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=900&q=80&auto=format&fit=crop",
+                "caption": "Paylaşım tabakları"
+              },
+              {
+                "image": "https://images.unsplash.com/photo-1559339352-11d035aa65de?w=900&q=80&auto=format&fit=crop",
+                "caption": "Teras"
+              },
+              {
+                "image": "https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=900&q=80&auto=format&fit=crop",
+                "caption": "Bar"
+              },
+              {
+                "image": "https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?w=1000&q=80&auto=format&fit=crop",
+                "caption": "Akşam sofrası"
+              },
+              {
+                "image": "https://images.unsplash.com/photo-1577219491135-ce391730fb2c?w=900&q=80&auto=format&fit=crop",
+                "caption": "Mutfak"
+              }
+            ]
+          }
+        },
+        {
+          "type": "testimonials",
+          "data": {
+            "eyebrow": "Misafirlerimiz",
+            "title": "Sizden gelenler",
+            "items": [
+              {
+                "name": "Burak S.",
+                "role": "Google yorumu",
+                "text": "Kuzu incik ağızda dağılıyordu. Servis çok ilgili, manzara muhteşem. İzmir'deki favori adresimiz oldu.",
+                "rating": "5"
+              },
+              {
+                "name": "Selin T.",
+                "role": "Tripadvisor",
+                "text": "Yıldönümümüz için gittik, terasta masa ayarlamışlardı. Şarap önerileri harikaydı.",
+                "rating": "5"
+              },
+              {
+                "name": "Kerem D.",
+                "role": "Google yorumu",
+                "text": "Mezeler çok taze ve yaratıcıydı. Fiyat/performans olarak da gayet başarılı.",
+                "rating": "5"
+              }
+            ]
+          }
+        },
+        {
+          "type": "hours",
+          "data": {
+            "eyebrow": "Ziyaret",
+            "title": "Çalışma saatleri",
+            "text": "Hafta sonu akşamları için en az bir gün önceden rezervasyon öneriyoruz.",
+            "image": "https://images.unsplash.com/photo-1550966871-3ed3cdb5ed0c?w=1000&q=80&auto=format&fit=crop",
+            "background": "light",
+            "rows": [
+              {
+                "day": "Pazartesi – Perşembe",
+                "hours": "12:00 – 23:00"
+              },
+              {
+                "day": "Cuma – Cumartesi",
+                "hours": "12:00 – 01:00"
+              },
+              {
+                "day": "Pazar",
+                "hours": "11:00 – 23:00 (brunch 11-15)"
+              }
+            ]
+          }
+        },
+        {
+          "type": "cta",
+          "data": {
+            "title": "Bu akşam bize katılın",
+            "text": "Teras ve salon masalarımız için hemen rezervasyon yapın.",
+            "image": "https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?w=1600&q=80&auto=format&fit=crop",
+            "button_text": "Rezervasyon yap",
+            "button_url": "/rezervasyon",
+            "show_phone": "1"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Menü",
+      "slug": "menu",
+      "sections": [
+        {
+          "type": "page_header",
+          "data": {
+            "title": "Menümüz",
+            "text": "Mevsimin en taze ürünleriyle",
+            "image": "https://images.unsplash.com/photo-1482049016688-2d3e1b311543?w=1600&q=80&auto=format&fit=crop"
+          }
+        },
+        {
+          "type": "price_list",
+          "data": {
+            "collection": "menu",
+            "style": "columns",
+            "show_images": "0",
+            "note": "Fiyatlarımıza KDV dahildir. Servis ücreti alınmamaktadır."
+          }
+        },
+        {
+          "type": "cta",
+          "data": {
+            "title": "Özel bir davetiniz mi var?",
+            "text": "Doğum günü, iş yemeği ve özel kutlamalar için size özel menüler hazırlıyoruz.",
+            "button_text": "Bize ulaşın",
+            "button_url": "/rezervasyon",
+            "show_phone": "1"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Hakkımızda",
+      "slug": "hakkimizda",
+      "sections": [
+        {
+          "type": "page_header",
+          "data": {
+            "title": "Hakkımızda",
+            "text": "2015'ten beri Kordon'da",
+            "image": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1600&q=80&auto=format&fit=crop"
+          }
+        },
+        {
+          "type": "about",
+          "data": {
+            "eyebrow": "Şefimiz",
+            "title": "Şef Ali Karaca",
+            "text": "<p>İstanbul ve Lyon'daki restoranlarda edindiği tecrübeyi memleketi Ege'nin otları, zeytinyağı ve deniz ürünleriyle harmanlayan Şef Ali, 2015'te Lezzet'i kurdu.</p><p>“Bir tabakta üreticinin emeğini, mevsimin ruhunu ve ateşin sabrını hissettirmek istiyorum.”</p>",
+            "image": "https://images.unsplash.com/photo-1577219491135-ce391730fb2c?w=1000&q=80&auto=format&fit=crop",
+            "image_position": "right"
+          }
+        },
+        {
+          "type": "stats",
+          "data": {
+            "background": "primary",
+            "items": [
+              {
+                "value": "2015",
+                "label": "Kuruluş"
+              },
+              {
+                "value": "120",
+                "label": "Kişilik kapasite"
+              },
+              {
+                "value": "300+",
+                "label": "Şarap etiketi"
+              },
+              {
+                "value": "4.8",
+                "label": "Google puanı"
+              }
+            ]
+          }
+        },
+        {
+          "type": "team",
+          "data": {
+            "eyebrow": "Ekip",
+            "title": "Mutfak ve salon ekibimiz",
+            "items": [
+              {
+                "name": "Ali Karaca",
+                "role": "Kurucu & Baş şef",
+                "photo": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=600&q=80&auto=format&fit=crop"
+              },
+              {
+                "name": "Ece Yalçın",
+                "role": "Pasta şefi",
+                "photo": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=600&q=80&auto=format&fit=crop"
+              },
+              {
+                "name": "Tolga Aksoy",
+                "role": "Sommelier",
+                "photo": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=600&q=80&auto=format&fit=crop"
+              },
+              {
+                "name": "Melis Şahin",
+                "role": "Restoran müdürü",
+                "photo": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=600&q=80&auto=format&fit=crop"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Rezervasyon",
+      "slug": "rezervasyon",
+      "sections": [
+        {
+          "type": "page_header",
+          "data": {
+            "title": "Rezervasyon",
+            "text": "Masanızı şimdiden ayırtın"
+          }
+        },
+        {
+          "type": "contact",
+          "data": {
+            "form_title": "Rezervasyon talebi",
+            "subtitle": "",
+            "subject_options": "Akşam yemeği rezervasyonu\nÖğle yemeği\nPazar brunch\nÖzel etkinlik / grup",
+            "button_text": "Rezervasyon talebi gönder",
+            "show_form": "1",
+            "show_map": "1"
+          }
+        },
+        {
+          "type": "faq",
+          "data": {
+            "eyebrow": "SSS",
+            "title": "Merak edilenler",
+            "background": "light",
+            "items": [
+              {
+                "question": "Rezervasyonsuz gelebilir miyim?",
+                "answer": "Müsaitlik durumuna göre ağırlıyoruz; ancak hafta sonları rezervasyon öneririz."
+              },
+              {
+                "question": "Vejetaryen / vegan seçenekleriniz var mı?",
+                "answer": "Evet, menümüzde vegan ve vejetaryen seçenekler işaretlidir. Şefimiz özel taleplerinizi de karşılar."
+              },
+              {
+                "question": "Otopark var mı?",
+                "answer": "Restoranımızın arka sokağında anlaşmalı vale hizmetimiz mevcuttur."
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "items": {
+    "menu": [
+      {
+        "title": "Mevsim Salatası",
+        "data": {
+          "category": "Başlangıçlar",
+          "price": "₺280",
+          "image": "https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=500&q=80&auto=format&fit=crop",
+          "badge": "Vegan seçenek",
+          "summary": "Ege otları, nar ekşisi, ceviz ve keçi peyniri."
+        }
+      },
+      {
+        "title": "Akdeniz Kasesi",
+        "data": {
+          "category": "Başlangıçlar",
+          "price": "₺310",
+          "image": "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=500&q=80&auto=format&fit=crop",
+          "badge": "",
+          "summary": "Nohut, avokado, közlenmiş sebzeler ve tahin sos."
+        }
+      },
+      {
+        "title": "Fırın Köfte",
+        "data": {
+          "category": "Başlangıçlar",
+          "price": "₺340",
+          "image": "https://images.unsplash.com/photo-1529042410759-befb1204b468?w=500&q=80&auto=format&fit=crop",
+          "badge": "",
+          "summary": "Kuzu kıymasından köfte, roka ve sumaklı soğan."
+        }
+      },
+      {
+        "title": "Haşlanmış Yumurtalı Tost",
+        "data": {
+          "category": "Başlangıçlar",
+          "price": "₺220",
+          "image": "https://images.unsplash.com/photo-1482049016688-2d3e1b311543?w=500&q=80&auto=format&fit=crop",
+          "badge": "",
+          "summary": "Ekşi maya ekmek, avokado ezmesi ve rafadan yumurta."
+        }
+      },
+      {
+        "title": "Dana Antrikot",
+        "data": {
+          "category": "Ana Yemekler",
+          "price": "₺890",
+          "image": "https://images.unsplash.com/photo-1600891964092-4316c288032e?w=500&q=80&auto=format&fit=crop",
+          "badge": "Şefin önerisi",
+          "summary": "Odun ateşinde 300 gr antrikot, el kesimi patates."
+        }
+      },
+      {
+        "title": "Ateşte Kaburga",
+        "data": {
+          "category": "Ana Yemekler",
+          "price": "₺760",
+          "image": "https://images.unsplash.com/photo-1544025162-d76694265947?w=500&q=80&auto=format&fit=crop",
+          "badge": "",
+          "summary": "8 saat pişmiş dana kaburga, közlenmiş domates."
+        }
+      },
+      {
+        "title": "Karidesli Linguine",
+        "data": {
+          "category": "Ana Yemekler",
+          "price": "₺620",
+          "image": "https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=500&q=80&auto=format&fit=crop",
+          "badge": "",
+          "summary": "Jumbo karides, cherry domates, sarımsak ve taze fesleğen."
+        }
+      },
+      {
+        "title": "Odun Fırını Pizza",
+        "data": {
+          "category": "Ana Yemekler",
+          "price": "₺480",
+          "image": "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=500&q=80&auto=format&fit=crop",
+          "badge": "",
+          "summary": "48 saat mayalanmış hamur, mozzarella ve mevsim sebzeleri."
+        }
+      },
+      {
+        "title": "Farfalle Salata",
+        "data": {
+          "category": "Ana Yemekler",
+          "price": "₺390",
+          "image": "https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=500&q=80&auto=format&fit=crop",
+          "badge": "",
+          "summary": "Fesleğenli pesto, cherry domates ve parmesan."
+        }
+      },
+      {
+        "title": "Çilekli Panna Cotta",
+        "data": {
+          "category": "Tatlılar",
+          "price": "₺260",
+          "image": "https://images.unsplash.com/photo-1488477181946-6428a0291777?w=500&q=80&auto=format&fit=crop",
+          "badge": "",
+          "summary": "Vanilyalı panna cotta, taze çilek ve nane."
+        }
+      },
+      {
+        "title": "Ev Yapımı Donut",
+        "data": {
+          "category": "Tatlılar",
+          "price": "₺210",
+          "image": "https://images.unsplash.com/photo-1551024601-bec78aea704b?w=500&q=80&auto=format&fit=crop",
+          "badge": "",
+          "summary": "Bitter çikolata sos ve renkli şekerleme."
+        }
+      },
+      {
+        "title": "Ege Şarap Kadehi",
+        "data": {
+          "category": "İçecekler",
+          "price": "₺290",
+          "image": "https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?w=500&q=80&auto=format&fit=crop",
+          "badge": "",
+          "summary": "Sommelier seçkisi kırmızı veya beyaz şarap, kadeh."
+        }
+      },
+      {
+        "title": "Ev Yapımı Limonata",
+        "data": {
+          "category": "İçecekler",
+          "price": "₺120",
+          "image": "",
+          "badge": "",
+          "summary": "Taze nane ve limon, şekersiz seçeneğiyle."
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "label": "Galeri",
+  "description": "Görsel galerisi, tıklayınca büyür.",
+  "icon": "star",
+  "fields": [
+    {"name": "eyebrow", "type": "text", "label": "Üst etiket"},
+    {"name": "title", "type": "text", "label": "Başlık"},
+    {"name": "subtitle", "type": "textarea", "label": "Alt başlık", "wide": true},
+    {"name": "style", "type": "select", "label": "Düzen", "options": {"grid": "Eşit ızgara", "masonry": "Mozaik"}, "default": "grid"},
+    {"name": "columns", "type": "select", "label": "Sütun", "options": {"2": "2", "3": "3", "4": "4"}, "default": "3"},
+    {"name": "images", "type": "repeater", "label": "Görseller", "item_label": "Görsel", "fields": [
+      {"name": "caption", "type": "text", "label": "Açıklama"},
+      {"name": "image", "type": "image", "label": "Görsel"}
+    ]}
+  ]
+}

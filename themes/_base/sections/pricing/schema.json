@@ -1,0 +1,19 @@
+{
+  "label": "Paketler",
+  "description": "Fiyat paketleri karşılaştırması.",
+  "icon": "tag",
+  "fields": [
+    {"name": "eyebrow", "type": "text", "label": "Üst etiket"},
+    {"name": "title", "type": "text", "label": "Başlık"},
+    {"name": "subtitle", "type": "textarea", "label": "Alt başlık", "wide": true},
+    {"name": "plans", "type": "repeater", "label": "Paketler", "item_label": "Paket", "fields": [
+      {"name": "name", "type": "text", "label": "Paket adı"},
+      {"name": "price", "type": "text", "label": "Fiyat"},
+      {"name": "period", "type": "text", "label": "Dönem / not", "placeholder": "/ aylık"},
+      {"name": "featured", "type": "toggle", "label": "Öne çıkar"},
+      {"name": "features", "type": "textarea", "label": "Özellikler (her satıra bir tane)", "wide": true},
+      {"name": "button_text", "type": "text", "label": "Buton yazısı"},
+      {"name": "button_url", "type": "url", "label": "Buton adresi"}
+    ]}
+  ]
+}

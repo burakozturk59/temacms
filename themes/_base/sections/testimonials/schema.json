@@ -1,0 +1,17 @@
+{
+  "label": "Müşteri yorumları",
+  "description": "Puanlı müşteri yorumları.",
+  "icon": "smile",
+  "fields": [
+    {"name": "eyebrow", "type": "text", "label": "Üst etiket"},
+    {"name": "title", "type": "text", "label": "Başlık"},
+    {"name": "subtitle", "type": "textarea", "label": "Alt başlık", "wide": true},
+    {"name": "items", "type": "repeater", "label": "Yorumlar", "item_label": "Yorum", "fields": [
+      {"name": "name", "type": "text", "label": "Ad"},
+      {"name": "role", "type": "text", "label": "Unvan / şehir"},
+      {"name": "text", "type": "textarea", "label": "Yorum", "wide": true},
+      {"name": "rating", "type": "select", "label": "Puan", "options": {"5": "5", "4": "4", "3": "3"}, "default": "5"},
+      {"name": "avatar", "type": "image", "label": "Fotoğraf"}
+    ]}
+  ]
+}

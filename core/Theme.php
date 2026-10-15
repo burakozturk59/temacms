@@ -1,0 +1,319 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Theme engine.
+ *  themes/_base/            shared section library + default templates
+ *  themes/<slug>/theme.json theme meta, design options, collections, allowed sections
+ *  themes/<slug>/demo.json  demo content imported at install
+ *  themes/<slug>/sections/<type>/{schema.json,view.php}  overrides or theme-only sections
+ */
+final class Theme
+{
+    private static array $metaCache = [];
+    public static ?array $currentPage = null;
+
+    public static function active(): string
+    {
+        $slug = (string)Settings::get('theme', '');
+        return self::exists($slug) ? $slug : (self::all()[0]['slug'] ?? '_base');
+    }
+
+    public static function exists(string $slug): bool
+    {
+        return $slug !== '' && $slug !== '_base' && preg_match('/^[a-z0-9\-]+$/', $slug) && is_file(THEMES . "/$slug/theme.json");
+    }
+
+    public static function meta(?string $slug = null): array
+    {
+        $slug ??= self::active();
+        if (!isset(self::$metaCache[$slug])) {
+            $file = THEMES . "/$slug/theme.json";
+            $m = is_file($file) ? json_decode((string)file_get_contents($file), true) : [];
+            $m = is_array($m) ? $m : [];
+            $m['slug'] = $slug;
+            $m += ['name' => $slug, 'version' => '1.0.0', 'description' => '', 'category' => '', 'collections' => [], 'options' => [], 'sections' => []];
+            self::$metaCache[$slug] = $m;
+        }
+        return self::$metaCache[$slug];
+    }
+
+    /** @return array<int,array> */
+    public static function all(): array
+    {
+        $out = [];
+        foreach (glob(THEMES . '/*/theme.json') ?: [] as $f) {
+            $slug = basename(dirname($f));
+            if ($slug === '_base') {
+                continue;
+            }
+            $out[] = self::meta($slug);
+        }
+        usort($out, fn($a, $b) => strcmp($a['name'], $b['name']));
+        return $out;
+    }
+
+    public static function previewUrl(string $slug): string
+    {
+        foreach (['preview.jpg', 'preview.png', 'preview.webp', 'preview.svg'] as $f) {
+            if (is_file(THEMES . "/$slug/$f")) {
+                return url("themes/$slug/$f");
+            }
+        }
+        return '';
+    }
+
+    /* ---------- Collections ---------- */
+    public static function collections(?string $slug = null): array
+    {
+        return self::meta($slug)['collections'] ?? [];
+    }
+
+    public static function collection(string $key): ?array
+    {
+        $c = self::collections()[$key] ?? null;
+        if ($c) {
+            $c['key'] = $key;
+            $c['slug'] ??= $key;
+        }
+        return $c;
+    }
+
+    /* ---------- Sections ---------- */
+    public static function sectionSchemas(?string $slug = null): array
+    {
+        $slug ??= self::active();
+        $schemas = [];
+        foreach ([THEMES . '/_base/sections', THEMES . "/$slug/sections"] as $dir) {
+            foreach (glob($dir . '/*/schema.json') ?: [] as $f) {
+                $type = basename(dirname($f));
+                $s = json_decode((string)file_get_contents($f), true);
+                if (is_array($s)) {
+                    $s['type'] = $type;
+                    $schemas[$type] = $s;
+                }
+            }
+        }
+        $allowed = self::meta($slug)['sections'] ?? [];
+        if ($allowed) {
+            $schemas = array_intersect_key($schemas, array_flip($allowed));
+            // keep theme order
+            $ordered = [];
+            foreach ($allowed as $t) {
+                if (isset($schemas[$t])) {
+                    $ordered[$t] = $schemas[$t];
+                }
+            }
+            $schemas = $ordered;
+        }
+        return $schemas;
+    }
+
+    private static function resolve(string $rel): ?string
+    {
+        $slug = self::active();
+        foreach ([THEMES . "/$slug/$rel", THEMES . "/_base/$rel"] as $f) {
+            if (is_file($f)) {
+                return $f;
+            }
+        }
+        return null;
+    }
+
+    public static function renderSection(array $section, int $index = 0): string
+    {
+        $type = preg_replace('/[^a-z0-9_\-]/', '', (string)($section['type'] ?? ''));
+        $file = self::resolve("sections/$type/view.php");
+        if (!$file) {
+            return '';
+        }
+        $s = is_array($section['data'] ?? null) ? $section['data'] : [];
+        $id = !empty($s['anchor']) ? slugify((string)$s['anchor']) : "s-$index-$type";
+        return render_file($file, ['s' => $s, 'section_id' => $id, 'index' => $index, 'type' => $type]);
+    }
+
+    public static function partial(string $name, array $vars = []): string
+    {
+        $file = self::resolve("templates/$name.php");
+        return $file ? render_file($file, $vars) : '';
+    }
+
+    /** Wrap content in the theme layout. */
+    public static function layout(string $content, array $meta = []): string
+    {
+        $file = self::resolve('templates/layout.php');
+        return render_file($file, ['content' => $content, 'meta' => $meta]);
+    }
+
+    public static function renderPage(array $page): string
+    {
+        self::$currentPage = $page;
+        $sections = json_decode($page['sections'] ?: '[]', true) ?: [];
+        $html = '';
+        foreach ($sections as $i => $sec) {
+            if (!empty($sec['hidden'])) {
+                continue;
+            }
+            $html .= self::renderSection($sec, $i);
+        }
+        return self::layout($html, [
+            'title' => $page['meta_title'] ?: ($page['is_home'] ? setting('site_title') . ' — ' . setting('tagline') : $page['title'] . ' — ' . setting('site_title')),
+            'description' => $page['meta_description'] ?: setting('meta_description'),
+        ]);
+    }
+
+    public static function renderItem(array $coll, array $item): string
+    {
+        $item['data'] = json_decode($item['data'] ?: '{}', true) ?: [];
+        $html = self::partial('item', ['coll' => $coll, 'item' => $item]);
+        return self::layout($html, [
+            'title' => $item['title'] . ' — ' . setting('site_title'),
+            'description' => excerpt((string)($item['data']['description'] ?? $item['data']['summary'] ?? '')),
+            'image' => $item['data']['image'] ?? '',
+        ]);
+    }
+
+    public static function renderNotFound(): string
+    {
+        return self::layout(self::partial('404'), ['title' => 'Sayfa bulunamadı — ' . setting('site_title')]);
+    }
+
+    /* ---------- Design options ---------- */
+    public static function options(): array
+    {
+        $defaults = self::meta()['options'] ?? [];
+        $saved = Settings::get('theme_options_' . self::active(), []);
+        return array_replace_recursive($defaults, is_array($saved) ? $saved : []);
+    }
+
+    public static function headAssets(): string
+    {
+        $o = self::options();
+        $colors = $o['colors'] ?? [];
+        $fonts = $o['fonts'] ?? [];
+        $css = ':root{';
+        foreach ($colors as $k => $v) {
+            if (preg_match('/^#[0-9a-fA-F]{3,8}$/', (string)$v)) {
+                $css .= '--c-' . preg_replace('/[^a-z0-9\-]/', '', $k) . ':' . $v . ';';
+            }
+        }
+        $families = [];
+        foreach ($fonts as $k => $v) {
+            $v = preg_replace('/[^A-Za-z0-9 ]/', '', (string)$v);
+            if ($v !== '') {
+                $css .= '--f-' . preg_replace('/[^a-z0-9\-]/', '', $k) . ":'$v',system-ui,sans-serif;";
+                $families[$v] = true;
+            }
+        }
+        $css .= '}';
+        $out = '';
+        if ($families) {
+            $q = implode('&', array_map(fn($f) => 'family=' . str_replace(' ', '+', $f) . ':wght@400;500;600;700', array_keys($families)));
+            $out .= '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>';
+            $out .= '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?' . e($q) . '&display=swap">';
+        }
+        $ver = APP_VERSION . '-' . (self::meta()['version'] ?? '1');
+        $out .= '<link rel="stylesheet" href="' . url('themes/_base/assets/base.css') . '?v=' . e($ver) . '">';
+        if (is_file(THEMES . '/' . self::active() . '/assets/style.css')) {
+            $out .= '<link rel="stylesheet" href="' . url('themes/' . self::active() . '/assets/style.css') . '?v=' . e($ver) . '">';
+        }
+        $out .= '<style>' . $css . '</style>';
+        $custom = (string)Settings::get('custom_css', '');
+        if ($custom !== '') {
+            $out .= '<style>' . str_ireplace('</style', '', $custom) . '</style>';
+        }
+        return $out;
+    }
+}
+
+/* ---------- Template helpers ---------- */
+
+function items(string $collection, int $limit = 0, string $category = ''): array
+{
+    $sql = 'SELECT * FROM {items} WHERE collection = ? AND status = "published"';
+    $params = [$collection];
+    $sql .= ' ORDER BY sort ASC, id ASC';
+    if ($limit > 0 && $category === '') {
+        $sql .= ' LIMIT ' . (int)$limit;
+    }
+    $rows = DB::all($sql, $params);
+    foreach ($rows as &$r) {
+        $r['data'] = json_decode($r['data'] ?: '{}', true) ?: [];
+    }
+    unset($r);
+    if ($category !== '') {
+        $rows = array_values(array_filter($rows, fn($r) => ($r['data']['category'] ?? '') === $category));
+        if ($limit > 0) {
+            $rows = array_slice($rows, 0, $limit);
+        }
+    }
+    return $rows;
+}
+
+function item_url(string $collection, array $item): string
+{
+    $c = Theme::collection($collection);
+    return url(($c['slug'] ?? $collection) . '/' . $item['slug']);
+}
+
+function menu(string $location): array
+{
+    $json = DB::value('SELECT items FROM {menus} WHERE location = ?', [$location]);
+    return $json ? (json_decode($json, true) ?: []) : [];
+}
+
+function is_current_url(string $href): bool
+{
+    $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+    return rtrim($path, '/') === rtrim(url($href), '/');
+}
+
+/** Standard section heading: eyebrow, title, subtitle. */
+function section_head(array $s): string
+{
+    if (empty($s['eyebrow']) && empty($s['title']) && empty($s['subtitle'])) {
+        return '';
+    }
+    $h = '<div class="section-head reveal">';
+    if (!empty($s['eyebrow'])) {
+        $h .= '<span class="eyebrow">' . e($s['eyebrow']) . '</span>';
+    }
+    if (!empty($s['title'])) {
+        $h .= '<h2>' . e($s['title']) . '</h2>';
+    }
+    if (!empty($s['subtitle'])) {
+        $h .= '<p class="lead">' . nl2br(e($s['subtitle'])) . '</p>';
+    }
+    return $h . '</div>';
+}
+
+/** Current request path relative to the install folder, without slashes. */
+function current_path(): string
+{
+    $p = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+    if (base_path() !== '' && str_starts_with($p, base_path())) {
+        $p = substr($p, strlen(base_path()));
+    }
+    return trim($p, '/');
+}
+
+function section_bg(array $s): string
+{
+    $cls = [];
+    if (!empty($s['background']) && $s['background'] !== 'default') {
+        $cls[] = 'bg-' . preg_replace('/[^a-z]/', '', (string)$s['background']);
+    }
+    return implode(' ', $cls);
+}
+
+function social_links(): array
+{
+    $out = [];
+    foreach (['instagram', 'facebook', 'twitter', 'youtube'] as $k) {
+        $v = trim((string)setting('social_' . $k, ''));
+        if ($v !== '') {
+            $out[$k] = $v;
+        }
+    }
+    return $out;
+}
