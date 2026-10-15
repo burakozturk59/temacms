@@ -1,4 +1,4 @@
-<?php /** @var array $stats @var array $messages @var array $pages */ $t = Theme::meta(); ?>
+<?php /** @var array $stats @var array $messages @var array $pages @var ?array $audit */ $t = Theme::meta(); ?>
 <div class="stats">
   <a class="stat" href="<?= e(admin_url('pages')) ?>"><span><?= $stats['pages'] ?></span>Sayfa</a>
   <a class="stat" href="<?= e(admin_url('items/' . array_key_first(Theme::collections() ?: ['x' => 1]))) ?>"><span><?= $stats['items'] ?></span>Koleksiyon öğesi</a>
@@ -25,6 +25,18 @@
     </ul>
   </section>
 </div>
+
+<?php if ($audit): $top = array_slice($audit['issues'], 0, 3); ?>
+<section class="card seo-health">
+  <?= SeoAudit::ring($audit['score'], 76) ?>
+  <div class="seo-health-body">
+    <div class="card-head"><h2>SEO sağlığı</h2><a href="<?= e(admin_url('seo')) ?>">Ayrıntılı denetim →</a></div>
+    <?php if ($top): ?>
+      <ul class="list"><?php foreach ($top as $iss): ?><li><span><span class="lvl-dot lvl-<?= e($iss['level']) ?>"></span><?= e($iss['title']) ?></span></li><?php endforeach; ?></ul>
+    <?php else: ?><p class="muted">Sorun bulunamadı.</p><?php endif; ?>
+  </div>
+</section>
+<?php endif; ?>
 
 <section class="card theme-banner">
   <div>

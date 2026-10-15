@@ -289,13 +289,92 @@
     if (h) $$('[data-tab]', t).find(b => b.dataset.tab === h)?.click();
   });
 
+  /* ---------- live SEO panel (Rank Math style) ---------- */
+  const seoPanel = $('[data-seo-panel]');
+  if (seoPanel) {
+    const form = seoPanel.closest('form');
+    const ring = $('[data-seo-ring]', seoPanel), scoreEl = $('[data-seo-score]', seoPanel), summary = $('[data-seo-summary]', seoPanel);
+    const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    let timer = null, seq = 0;
+    const render = d => {
+      ring.style.setProperty('--p', d.hasFocus ? d.score : 0);
+      ring.classList.toggle('is-good', d.hasFocus && d.score >= 80);
+      ring.classList.toggle('is-ok', d.hasFocus && d.score >= 50 && d.score < 80);
+      ring.classList.toggle('is-none', !d.hasFocus);
+      scoreEl.textContent = d.hasFocus ? d.score : '—';
+      const bad = d.checks.filter(c => c.status === 'bad').length, ok = d.checks.filter(c => c.status === 'ok').length;
+      summary.textContent = !d.hasFocus ? 'Puan için odak anahtar kelime girin' : (bad ? bad + ' sorun' : 'Sorun yok') + (ok ? ', ' + ok + ' iyileştirme' : '') + ' · ' + d.words + ' kelime';
+      $('[data-seo-checks]', seoPanel).innerHTML = Object.entries(d.groups).map(([g, label]) => {
+        const items = d.checks.filter(c => c.group === g);
+        if (!items.length) return '';
+        const nb = items.filter(c => c.status === 'bad').length, no = items.filter(c => c.status === 'ok').length;
+        const open = nb > 0 ? ' open' : '';
+        return `<details class="seo-group"${open}><summary>${esc(label)}<em class="${nb ? 'has-bad' : (no ? 'has-ok' : '')}">${nb ? nb + ' hata' : (no ? no + ' öneri' : '✓')}</em></summary>` +
+          items.map(c => `<div class="seo-check ${c.status}"><i>${c.status === 'good' ? '✓' : (c.status === 'ok' ? '!' : '✕')}</i><span>${esc(c.msg)}</span></div>`).join('') + '</details>';
+      }).join('');
+      const site = (d.og.host || '').replace(/:\d+$/, '');
+      $('[data-serp-site]', seoPanel).textContent = site;
+      $('[data-serp-url]', seoPanel).textContent = d.serp.url;
+      $('[data-serp-title]', seoPanel).textContent = d.serp.title.length > 60 ? d.serp.title.slice(0, 58) + '…' : d.serp.title;
+      $('[data-serp-desc]', seoPanel).textContent = d.serp.desc.length > 160 ? d.serp.desc.slice(0, 157) + '…' : d.serp.desc;
+      $('[data-og-host]', seoPanel).textContent = site;
+      $('[data-og-title]', seoPanel).textContent = d.og.title;
+      $('[data-og-desc]', seoPanel).textContent = d.og.desc;
+      const img = $('[data-og-img]', seoPanel);
+      img.style.backgroundImage = d.og.image ? `url("${d.og.image}")` : '';
+      img.innerHTML = d.og.image ? '' : '<span>Görsel yok</span>';
+    };
+    const analyze = () => {
+      $$('[data-rte]', form).forEach(syncRte);
+      const fd = new FormData(form);
+      fd.append('_kind', seoPanel.dataset.kind); fd.append('_id', seoPanel.dataset.id); fd.append('_collection', seoPanel.dataset.collection);
+      const my = ++seq;
+      fetch(seoPanel.dataset.url, { method: 'POST', body: fd, headers: { 'X-CSRF-Token': CSRF } })
+        .then(r => r.ok ? r.json() : Promise.reject(r.status))
+        .then(d => { if (my === seq) render(d); })
+        .catch(() => { summary.textContent = 'Analiz şu an yapılamadı'; });
+    };
+    const schedule = () => { clearTimeout(timer); timer = setTimeout(analyze, 700); };
+    form.addEventListener('input', schedule);
+    form.addEventListener('change', schedule);
+    const secs = $('#sections');
+    if (secs) new MutationObserver(schedule).observe(secs, { childList: true });
+    $$('[data-seo-tab]', seoPanel).forEach(b => b.addEventListener('click', () => {
+      $$('[data-seo-tab]', seoPanel).forEach(x => x.classList.toggle('on', x === b));
+      $$('[data-seo-pane]', seoPanel).forEach(p => p.hidden = p.dataset.seoPane !== b.dataset.seoTab);
+    }));
+    $$('[data-serp-mode]', seoPanel).forEach(b => b.addEventListener('click', () => {
+      $$('[data-serp-mode]', seoPanel).forEach(x => x.classList.toggle('on', x === b));
+      $('[data-serp]', seoPanel).className = 'serp-card serp-' + b.dataset.serpMode;
+    }));
+    analyze();
+  }
+
   /* ---------- character counters (SEO title / description) ---------- */
+  $$('[name="seo[title]"]').forEach(el => el.dataset.count = 60);
+  $$('[name="seo[description]"]').forEach(el => el.dataset.count = 160);
   $$('[data-count]').forEach(el => {
     const max = +el.dataset.count, out = document.createElement('div');
     out.className = 'char-count';
     el.insertAdjacentElement('afterend', out);
     const upd = () => { const n = el.value.length; out.textContent = n + ' / ' + max; out.classList.toggle('warn', n > max * .9 && n <= max); out.classList.toggle('bad', n > max); };
     el.addEventListener('input', upd); upd();
+  });
+
+  /* ---------- media alt text (autosave) ---------- */
+  $$('[data-alt]').forEach(inp => {
+    let t = null, last = inp.value;
+    const save = () => {
+      if (inp.value === last) return;
+      const fd = new FormData(); fd.append('alt', inp.value); fd.append('_csrf', CSRF);
+      fetch(inp.dataset.alt, { method: 'POST', body: fd }).then(r => r.json()).then(() => {
+        last = inp.value;
+        const lab = inp.closest('.alt-field'); lab.classList.toggle('is-missing', !inp.value.trim()); lab.classList.add('saved');
+        setTimeout(() => lab.classList.remove('saved'), 1200);
+      });
+    };
+    inp.addEventListener('input', () => { clearTimeout(t); t = setTimeout(save, 800); });
+    inp.addEventListener('blur', save);
   });
 
   /* ---------- copy ---------- */

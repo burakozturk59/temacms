@@ -5,13 +5,14 @@
 </div>
 <div class="card table-card">
 <table class="table">
-  <thead><tr><th>Başlık</th><th>Adres</th><th>Bölüm</th><th>Durum</th><th>Güncelleme</th><th></th></tr></thead>
+  <thead><tr><th>Başlık</th><th>Adres</th><th>Bölüm</th><th>SEO</th><th>Durum</th><th>Güncelleme</th><th></th></tr></thead>
   <tbody>
   <?php foreach ($pages as $p): $n = count(json_decode($p['sections'], true) ?: []); ?>
     <tr>
       <td><a class="strong" href="<?= e(admin_url('pages/edit/' . $p['id'])) ?>"><?= e($p['title']) ?></a> <?php if ($p['is_home']): ?><span class="badge">Ana sayfa</span><?php endif; ?></td>
       <td><code>/<?= e($p['is_home'] ? '' : $p['slug']) ?></code></td>
       <td><?= $n ?></td>
+      <td><?php $ps = json_decode((string)($p['seo'] ?? ''), true) ?: []; ?><?= SeoAnalyzer::badge(isset($ps['score']) ? (int)$ps['score'] : null) ?></td>
       <td><?= $p['status'] === 'published' ? '<span class="badge badge-ok">Yayında</span>' : '<span class="badge badge-muted">Taslak</span>' ?></td>
       <td class="muted"><?= e(date('d.m.Y H:i', strtotime($p['updated_at']))) ?></td>
       <td class="right nowrap">

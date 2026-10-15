@@ -15,7 +15,7 @@ foreach ($coll['fields'] ?? [] as $f) {
   <div class="empty"><p>Henüz <?= e(mb_strtolower($coll['label'])) ?> eklenmemiş.</p></div>
 <?php else: ?>
 <table class="table">
-  <thead><tr><th style="width:28px"></th><?php if ($imgField): ?><th style="width:64px"></th><?php endif; ?><th>Başlık</th><?php if ($extra): ?><th><?= e($extra['label']) ?></th><?php endif; ?><th>Durum</th><th></th></tr></thead>
+  <thead><tr><th style="width:28px"></th><?php if ($imgField): ?><th style="width:64px"></th><?php endif; ?><th>Başlık</th><?php if ($extra): ?><th><?= e($extra['label']) ?></th><?php endif; ?><?php if (!empty($coll['detail'])): ?><th>SEO</th><?php endif; ?><th>Durum</th><th></th></tr></thead>
   <tbody data-sortable-rows data-sort-url="<?= e(admin_url('items/' . $coll['key'] . '/sort')) ?>">
   <?php foreach ($rows as $r): ?>
     <tr data-id="<?= (int)$r['id'] ?>" draggable="true">
@@ -23,6 +23,7 @@ foreach ($coll['fields'] ?? [] as $f) {
       <?php if ($imgField): ?><td><?php if (!empty($r['data'][$imgField])): ?><img class="thumb" src="<?= e(img($r['data'][$imgField])) ?>" alt="" loading="lazy"><?php endif; ?></td><?php endif; ?>
       <td><a class="strong" href="<?= e(admin_url('items/' . $coll['key'] . '/edit/' . $r['id'])) ?>"><?= e($r['title']) ?></a></td>
       <?php if ($extra): ?><td><?= e($r['data'][$extra['name']] ?? '') ?></td><?php endif; ?>
+      <?php if (!empty($coll['detail'])): $is = json_decode((string)($r['seo'] ?? ''), true) ?: []; ?><td><?= SeoAnalyzer::badge(isset($is['score']) ? (int)$is['score'] : null) ?></td><?php endif; ?>
       <td><?= $r['status'] === 'published' ? '<span class="badge badge-ok">Yayında</span>' : '<span class="badge badge-muted">Taslak</span>' ?></td>
       <td class="right nowrap">
         <?php if (!empty($coll['detail'])): ?><a class="btn btn-sm btn-ghost" href="<?= e(item_url($coll['key'], $r)) ?>" target="_blank">Gör</a><?php endif; ?>

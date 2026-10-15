@@ -128,6 +128,29 @@ Panelde **SEO** sayfası (yalnızca yöneticiler):
 
 Sayfa ve ürün düzenleyicide **SEO ayarları**: SEO başlığı, açıklama (karakter sayacıyla), noindex, nofollow, canonical, sosyal medya başlığı, açıklaması ve görseli. Boş bırakılan alanlar otomatik doldurulur: açıklama sayfanın ilk metninden, paylaşım görseli ilk görselden alınır.
 
+### SEO puanı ve analiz (Rank Math tarzı)
+
+- **Odak anahtar kelime ve 0–100 puan:** Sayfa ve ürün düzenleyicinin kenarında **SEO puanı** paneli var. Siz yazdıkça, bölüm ekledikçe ya da görsel değiştirdikçe analiz kendiliğinden yenilenir. Kontroller dört grupta toplanır:
+  - **Temel SEO:** anahtar kelime başlıkta, açıklamada, adreste, ilk paragrafta ve içerikte geçiyor mu; içerik yeterince uzun mu?
+  - **Ek kontroller:** anahtar kelime alt başlıklarda ve görsel alt metinlerinde geçiyor mu; yoğunluğu uygun mu (%0,5–2,5); adres kısa mı; iç ve dış bağlantı var mı; aynı kelime başka bir sayfada kullanılmış mı?
+  - **Başlık okunabilirliği:** başlık ve açıklama uzunluğu, dikkat çekici kelime veya sayı.
+  - **İçerik okunabilirliği:** uzun cümle oranı, Türkçe geçiş kelimeleri, paragraf uzunluğu, görsel kullanımı.
+- **Türkçe uyumlu eşleştirme:** "İ/ı" harfleri doğru küçültülür ve ekler hesaba katılır; örneğin "çiçekçi" kelimesi "çiçekçiye" içinde de bulunur.
+- **Önizlemeler:** Google arama sonucu (mobil ve masaüstü) ile WhatsApp/Facebook paylaşım kartı canlı gösterilir.
+- **Puanın görüldüğü yerler:** Puan kayıtla birlikte saklanır ve Sayfalar ile ürün/hizmet listelerinde renkli rozet olarak görünür.
+- **Site geneli denetim** (SEO → Denetim ve Genel bakış'taki "SEO sağlığı" kartı):
+  - site gizli mi,
+  - odak kelimesi eksik veya puanı düşük içerikler,
+  - otomatik açıklamalar,
+  - tekrarlanan başlıklar,
+  - **kırık iç bağlantılar** (menüler, butonlar, metin içi bağlantılar),
+  - alt metni eksik veya optimize edilmemiş görseller,
+  - eksik işletme bilgileri,
+  - Search Console ve analiz bağlantısı.
+
+  Her sorundan ilgili sayfaya tek tıkla gidilir.
+- **Medya alt metni:** Medya sayfasında her görselin altında alt metin alanı vardır, yazınca otomatik kaydedilir. "Alt metni eksik" filtresi bulunur. Şablonlar bağlamsal bir alt metin vermiyorsa kütüphanedeki alt metin kullanılır.
+
 **Hız:** Yüklenen görsellerden otomatik WebP ve 480 / 960 / 1600 px kopyalar üretilir. Şablonlar `srcset`, `sizes` ve `width`/`height` ile basılır; sayfanın üst kısmındaki görsel ön yüklenir. Eski yüklemeler için Medya sayfasında **Görselleri optimize et** butonu vardır.
 
 **Veritabanı güncellemeleri:** `core/Schema.php` sürümlü göçler içerir. Güncelleme dosyaları yüklendikten sonraki ilk istekte eksik tablo ve sütunlar kendiliğinden eklenir.

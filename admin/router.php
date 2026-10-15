@@ -47,6 +47,7 @@ match (true) {
     $route === 'media' && $seg[1] === 'upload' && is_post() => Admin::mediaUpload(),
     $route === 'media' && $seg[1] === 'delete' && is_post() => Admin::mediaDelete($id),
     $route === 'media' && $seg[1] === 'optimize' && is_post() => Admin::mediaOptimize(),
+    $route === 'media' && $seg[1] === 'alt' && is_post() => Admin::mediaAlt($id),
 
     $route === 'messages' && !isset($seg[1]) => Admin::messages(),
     $route === 'messages' && $seg[1] === 'view' => Admin::messageView($id),
@@ -58,6 +59,7 @@ match (true) {
     $route === 'themes' && $seg[1] === 'export' && is_post() => Admin::themeExport(),
 
     $route === 'seo' && !isset($seg[1]) => Admin::seo(),
+    $route === 'seo' && $seg[1] === 'analyze' && is_post() => Admin::seoAnalyze(),
     $route === 'seo' && $seg[1] === 'redirect' && is_post() => Admin::seoRedirectSave(),
     $route === 'seo' && $seg[1] === 'redirect-delete' && is_post() => Admin::seoRedirectDelete($id),
     $route === 'seo' && $seg[1] === '404-clear' && is_post() => Admin::seoNotFoundClear($id),

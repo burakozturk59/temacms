@@ -59,11 +59,12 @@ $sectionCard = function (string $key, array $schema, array $sec, bool $open) {
         <select name="status"><option value="published" <?= $page['status'] === 'published' ? 'selected' : '' ?>>Yayında</option><option value="draft" <?= $page['status'] === 'draft' ? 'selected' : '' ?>>Taslak</option></select>
       </div>
       <label class="check"><input type="checkbox" name="is_home" value="1" <?= $page['is_home'] ? 'checked' : '' ?>> Ana sayfa olarak ayarla</label>
+      <?= render_file(ROOT . '/admin/views/_seo_panel.php', ['kind' => 'page', 'id' => (int)$page['id'], 'collection' => '', 'seo' => json_decode((string)($page['seo'] ?? ''), true) ?: []]) ?>
       <details class="seo-box">
         <summary>SEO ayarları</summary>
         <div class="field"><label>SEO başlığı</label><input name="meta_title" value="<?= e($page['meta_title']) ?>" maxlength="200" placeholder="Boş = başlık şablonu" data-count="60"><small class="help">Değişkenler: %title% %site% %sep%</small></div>
         <div class="field"><label>Meta açıklama</label><textarea name="meta_description" rows="3" maxlength="300" placeholder="Boş = sayfa metninden otomatik" data-count="160"><?= e($page['meta_description']) ?></textarea></div>
-        <div class="seo-advanced"><?= Fields::renderAll(Admin::seoFields(false), json_decode((string)($page['seo'] ?? ''), true) ?: [], 'seo') ?></div>
+        <div class="seo-advanced"><?= Fields::renderAll(array_slice(Admin::seoFields(false), 1), json_decode((string)($page['seo'] ?? ''), true) ?: [], 'seo') ?></div>
       </details>
       <div class="side-actions">
         <button class="btn btn-primary btn-block">Kaydet</button>

@@ -13,9 +13,10 @@
       <div class="field"><label>Durum</label>
         <select name="status"><option value="published" <?= $item['status'] === 'published' ? 'selected' : '' ?>>Yayında</option><option value="draft" <?= $item['status'] === 'draft' ? 'selected' : '' ?>>Taslak</option></select>
       </div>
+      <?= render_file(ROOT . '/admin/views/_seo_panel.php', ['kind' => 'item', 'id' => (int)$item['id'], 'collection' => $coll['key'], 'seo' => json_decode((string)($item['seo'] ?? ''), true) ?: []]) ?>
       <details class="seo-box">
         <summary>SEO ayarları</summary>
-        <div class="seo-advanced"><?= Fields::renderAll(Admin::seoFields(true), json_decode((string)($item['seo'] ?? ''), true) ?: [], 'seo') ?></div>
+        <div class="seo-advanced"><?= Fields::renderAll(array_slice(Admin::seoFields(true), 1), json_decode((string)($item['seo'] ?? ''), true) ?: [], 'seo') ?></div>
       </details>
       <button class="btn btn-primary btn-block">Kaydet</button>
       <?php if ($item['id'] && !empty($coll['detail'])): ?><a class="btn btn-ghost btn-block" target="_blank" href="<?= e(item_url($coll['key'], $item)) ?>">Görüntüle ↗</a><?php endif; ?>
