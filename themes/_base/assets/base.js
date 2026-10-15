@@ -77,7 +77,7 @@
     return { pre: m[1], value, post: m[3], decimals, sep: raw.includes(',') ? ',' : '.' };
   };
   const fmt = (n, c) => c.decimals ? n.toFixed(c.decimals).replace('.', c.sep) : Math.round(n).toLocaleString('tr-TR');
-  if (counters.length && 'IntersectionObserver' in window && !reduce) {
+  if (counters.length && 'IntersectionObserver' in window && !reduce && !root.classList.contains('is-live-preview')) {
     const cio = new IntersectionObserver(entries => entries.forEach(en => {
       if (!en.isIntersecting) return;
       cio.unobserve(en.target);

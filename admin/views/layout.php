@@ -60,9 +60,11 @@ $theme = Theme::meta();
       </div>
     </header>
     <main class="content">
-      <?php foreach (flashes() as $f): ?>
-        <div class="alert alert-<?= e($f['type']) ?>"><?= e($f['msg']) ?></div>
-      <?php endforeach; ?>
+      <div class="toasts" aria-live="polite" data-toasts>
+        <?php foreach (flashes() as $f): ?>
+          <div class="toast toast-<?= e($f['type']) ?>" role="<?= $f['type'] === 'error' ? 'alert' : 'status' ?>"><span class="toast-ic"><?= $f['type'] === 'error' ? '!' : '✓' ?></span><span><?= e($f['msg']) ?></span><button type="button" class="toast-x" aria-label="Kapat">✕</button></div>
+        <?php endforeach; ?>
+      </div>
       <?= $content ?>
     </main>
   </div>

@@ -174,6 +174,25 @@ Sayfa ve ürün düzenleyicide **SEO ayarları**: SEO başlığı, açıklama (k
   - Form alanlarında etiket, `aria-invalid` ve `aria-describedby` var; durum mesajları `aria-live` ile duyurulur.
   - Görsellerde alt metin, simge butonlarda erişilebilir ad bulunur.
 
+## Yönetim paneli
+
+- **Canlı önizleme:** Sayfa ve ürün düzenleyicide **Canlı önizleme** butonu ekranı ikiye böler. Sağda, kaydedilmemiş haliyle sitenin kendisi görünür ve yazdıkça yenilenir; kaydırma konumu korunur.
+  - Masaüstü modunda sayfa gerçek masaüstü genişliğinde (1280 px) çizilip panele sığdırılır. Mobil modda 390 px telefon çerçevesi kullanılır.
+  - Önizlemedeki bağlantılar ve formlar devre dışıdır.
+- **Sürüm geçmişi:** Her kayıt bir sürüm olarak saklanır (son 30). Kenar çubuğundaki **Sürüm geçmişi** listesinden bir sürüm düzenleyiciye yüklenebilir; Kaydet'e basılana kadar site değişmez.
+- **Otomatik taslak:** Kaydedilmemiş değişiklikler 30 saniyede bir otomatik taslak olarak saklanır. Sayfa tekrar açıldığında "kaydedilmemiş bir taslak var" uyarısıyla geri yüklenebilir.
+- **Hazır bölümler:** Bölüm ekleme penceresinin **Hazır bölümler** sekmesinde, etkin temanın demo sayfalarındaki tüm dolu bölümler ve sizin kaydettikleriniz listelenir. Bir bölümü kaydetmek için bölüm araç çubuğundaki ☆ butonu kullanılır.
+- **Kısayol ve bildirimler:** Ctrl/⌘+S açık formu kaydeder. Uyarılar sağ üstte beliren ve kendiliğinden kaybolan bildirimler olarak gösterilir.
+- **Medya:** Dosya adı veya alt metinle arama yapılabilir. **Kırp** aracında oranlar şunlardır: Serbest, 1:1, 4:3, 16:9, 4:5 ve sosyal medya paylaşımı için 1200×630.
+  - Kırpma yeni bir kopya oluşturur, orijinal korunur. Kopyanın WebP sürümleri otomatik üretilir; görsel büyütülmez.
+- **Yayına hazırlık kontrol listesi** (Genel bakış): 14 madde ve her eksik için "Düzelt" bağlantısı:
+  - logo ve site simgesi,
+  - iletişim bilgileri ve demo değerlerinin değiştirilmesi,
+  - arama motoru görünürlüğü ve bakım modu,
+  - KVKK metni ve çerez onayı,
+  - SMTP ve Search Console,
+  - HTTPS, yönetim adresi, hata ayıklama, görsel optimizasyonu.
+
 ## Demo vitrini
 
 `/demolar` adresi `themes/` klasöründeki tüm demoları otomatik listeler. Yeni bir demo klasörü eklendiği anda burada görünür; son 21 günde eklenen veya güncellenen demolar "Yeni" rozetiyle en üstte çıkar.

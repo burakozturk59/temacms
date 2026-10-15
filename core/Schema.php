@@ -85,7 +85,7 @@ final class Schema
     }
 
     /** Current database version. Bump it and add a step to migrations() for every schema change. */
-    public const VERSION = 3;
+    public const VERSION = 4;
 
     public static function install(PDO $pdo, string $prefix): void
     {
@@ -126,6 +126,18 @@ final class Schema
             ],
             3 => [
                 "ALTER TABLE `{$p}messages` ADD `meta` TEXT NULL",
+            ],
+            4 => [
+                "CREATE TABLE IF NOT EXISTS `{$p}revisions` (
+                    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                    kind VARCHAR(10) NOT NULL,
+                    ref_id INT UNSIGNED NOT NULL,
+                    autosave TINYINT(1) NOT NULL DEFAULT 0,
+                    user_id INT UNSIGNED NULL,
+                    data MEDIUMTEXT NOT NULL,
+                    created_at DATETIME NOT NULL,
+                    KEY ref (kind, ref_id, created_at)
+                ) $opt",
             ],
         ];
     }

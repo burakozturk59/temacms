@@ -1,42 +1,12 @@
 <?php
 /** @var array $page @var array $sections @var array $schemas @var array $errors */
-$sectionCard = function (string $key, array $schema, array $sec, bool $open) {
-    $data = $sec['data'] ?? [];
-    $summary = '';
-    foreach (['title', 'heading', 'text'] as $k) {
-        if (!empty($data[$k]) && is_string($data[$k])) {
-            $summary = excerpt($data[$k], 60);
-            break;
-        }
-    }
-    $prefix = "sections[$key]";
-    ob_start(); ?>
-    <div class="section-card<?= $open ? ' open' : '' ?><?= !empty($sec['hidden']) ? ' is-hidden' : '' ?>" data-section>
-      <div class="section-head" data-toggle-section>
-        <span class="drag" title="Sürükleyerek sırala">⋮⋮</span>
-        <span class="section-icon"><?= icon($schema['icon'] ?? 'tag', 18) ?></span>
-        <strong><?= e($schema['label'] ?? $schema['type']) ?></strong>
-        <span class="section-sub" data-summary><?= e($summary) ?></span>
-        <span class="section-tools">
-          <label class="icon-btn" title="Sitede gizle"><input type="checkbox" name="<?= e($prefix) ?>[hidden]" value="1" <?= !empty($sec['hidden']) ? 'checked' : '' ?> data-hide-section hidden><span class="eye">👁</span></label>
-          <button type="button" class="icon-btn" data-move="up" title="Yukarı taşı">↑</button>
-          <button type="button" class="icon-btn" data-move="down" title="Aşağı taşı">↓</button>
-          <button type="button" class="icon-btn" data-duplicate title="Çoğalt">⧉</button>
-          <button type="button" class="icon-btn danger" data-remove-section title="Sil">✕</button>
-        </span>
-      </div>
-      <div class="section-body">
-        <input type="hidden" name="<?= e($prefix) ?>[type]" value="<?= e($schema['type']) ?>">
-        <?php if (!empty($schema['description'])): ?><p class="muted small"><?= e($schema['description']) ?></p><?php endif; ?>
-        <div class="fields-grid"><?= Fields::renderAll(Admin::sectionFields($schema), $data, $prefix . '[data]') ?></div>
-      </div>
-    </div>
-    <?php return ob_get_clean();
-};
+$sectionCard = fn(string $key, array $schema, array $sec, bool $open) => Admin::sectionCard($key, $schema, $sec, $open);
 ?>
 <?php foreach ($errors as $er): ?><div class="alert alert-error"><?= e($er) ?></div><?php endforeach; ?>
+<?php $base = admin_url('pages/edit/' . (int)$page['id']); ?>
+<?= render_file(ROOT . '/admin/views/_history_notice.php', ['loaded' => $loaded ?? null, 'pending' => $pending ?? null, 'base' => $base]) ?>
 
-<form method="post" class="editor" id="page-form" data-unsaved>
+<form method="post" class="editor" id="page-form" data-preview-url="<?= e(admin_url('pages/preview')) ?>" data-preview-id="<?= (int)$page['id'] ?>" data-unsaved<?= $page['id'] ? ' data-autosave="' . e(admin_url('pages/autosave/' . (int)$page['id'])) . '"' : '' ?>>
   <?= csrf_field() ?>
   <div class="editor-main">
     <div class="field title-field"><input name="title" value="<?= e($page['title']) ?>" placeholder="Sayfa başlığı" required data-slug-source></div>
@@ -66,8 +36,10 @@ $sectionCard = function (string $key, array $schema, array $sec, bool $open) {
         <div class="field"><label>Meta açıklama</label><textarea name="meta_description" rows="3" maxlength="300" placeholder="Boş = sayfa metninden otomatik" data-count="160"><?= e($page['meta_description']) ?></textarea></div>
         <div class="seo-advanced"><?= Fields::renderAll(array_slice(Admin::seoFields(false), 1), json_decode((string)($page['seo'] ?? ''), true) ?: [], 'seo') ?></div>
       </details>
+      <?= render_file(ROOT . '/admin/views/_history_list.php', ['revisions' => $revisions ?? [], 'loaded' => $loaded ?? null, 'base' => $base]) ?>
       <div class="side-actions">
         <button class="btn btn-primary btn-block">Kaydet</button>
+        <button type="button" class="btn btn-ghost btn-block" data-live-preview><?= icon('image', 16) ?> Canlı önizleme</button>
         <?php if ($page['id']): ?><a class="btn btn-ghost btn-block" target="_blank" href="<?= e(url($page['is_home'] ? '' : $page['slug'])) ?>?preview=1">Önizle ↗</a><?php endif; ?>
         <button type="button" class="btn btn-ghost btn-block btn-sm" data-expand-all>Tüm bölümleri aç/kapat</button>
       </div>
@@ -79,10 +51,13 @@ $sectionCard = function (string $key, array $schema, array $sec, bool $open) {
 <template id="tpl-section-<?= e($type) ?>"><?= $sectionCard('__S__', $schema, ['data' => []], true) ?></template>
 <?php endforeach; ?>
 
-<div class="modal" id="section-picker" hidden>
+<?php $presets = Admin::sectionPresets(); ?>
+<div class="modal" id="section-picker" hidden data-preset-urls='<?= e(json_encode(['card' => admin_url('pages/preset-card'), 'save' => admin_url('pages/preset-save'), 'delete' => admin_url('pages/preset-delete')])) ?>'>
   <div class="modal-box">
-    <div class="modal-head"><strong>Bölüm ekle</strong><button type="button" class="icon-btn" data-close-modal><?= icon('x', 18) ?></button></div>
-    <div class="picker-grid">
+    <div class="modal-head"><strong>Bölüm ekle</strong>
+      <div class="seo-tabs picker-tabs"><button type="button" class="on" data-picker-tab="blank">Boş bölüm</button><button type="button" data-picker-tab="presets">Hazır bölümler <span class="muted">(<?= count($presets['demo']) + count($presets['saved']) ?>)</span></button></div>
+      <button type="button" class="icon-btn" data-close-modal><?= icon('x', 18) ?></button></div>
+    <div class="picker-grid" data-picker-pane="blank">
       <?php foreach ($schemas as $type => $schema): ?>
         <button type="button" class="picker-item" data-add-section="<?= e($type) ?>">
           <span class="section-icon"><?= icon($schema['icon'] ?? 'tag', 22) ?></span>
@@ -90,6 +65,21 @@ $sectionCard = function (string $key, array $schema, array $sec, bool $open) {
           <small><?= e($schema['description'] ?? '') ?></small>
         </button>
       <?php endforeach; ?>
+    </div>
+    <div class="picker-presets" data-picker-pane="presets" hidden>
+      <h4>Kaydettiklerim</h4>
+      <div class="picker-grid preset-grid" data-saved-presets>
+        <?php foreach ($presets['saved'] as $pr): ?>
+          <div class="picker-item preset-item"><button type="button" class="preset-add" data-add-preset="<?= e($pr['id']) ?>"><span class="section-icon"><?= icon($pr['icon'], 22) ?></span><strong><?= e($pr['name']) ?></strong></button><button type="button" class="icon-btn danger" data-delete-preset="<?= e($pr['id']) ?>" title="Sil">✕</button></div>
+        <?php endforeach; ?>
+        <p class="muted small preset-empty"<?= $presets['saved'] ? ' hidden' : '' ?>>Henüz yok. Bir bölümün araç çubuğundaki ☆ ile kaydedebilirsiniz.</p>
+      </div>
+      <h4>Tema demosundan</h4>
+      <div class="picker-grid preset-grid">
+        <?php foreach ($presets['demo'] as $pr): ?>
+          <button type="button" class="picker-item" data-add-preset="<?= e($pr['id']) ?>"><span class="section-icon"><?= icon($pr['icon'], 22) ?></span><strong><?= e($pr['name']) ?></strong><small><?= e($pr['page']) ?> sayfasından</small></button>
+        <?php endforeach; ?>
+      </div>
     </div>
   </div>
 </div>

@@ -34,12 +34,19 @@ match (true) {
     $route === 'pages' && $seg[1] === 'edit' => Admin::pageEdit($id),
     $route === 'pages' && $seg[1] === 'delete' && is_post() => Admin::pageDelete($id),
     $route === 'pages' && $seg[1] === 'duplicate' && is_post() => Admin::pageDuplicate($id),
+    $route === 'pages' && $seg[1] === 'autosave' && is_post() => Admin::autosave('page', $id),
+    $route === 'pages' && $seg[1] === 'preview' && is_post() => Admin::livePreview('page'),
+    $route === 'pages' && $seg[1] === 'preset-card' && is_post() => Admin::presetCard(),
+    $route === 'pages' && $seg[1] === 'preset-save' && is_post() => Admin::presetSave(),
+    $route === 'pages' && $seg[1] === 'preset-delete' && is_post() => Admin::presetDelete(),
 
     $route === 'items' && isset($seg[1]) && !isset($seg[2]) => Admin::items($seg[1]),
     $route === 'items' && ($seg[2] ?? '') === 'new' => Admin::itemEdit($seg[1], 0),
     $route === 'items' && ($seg[2] ?? '') === 'edit' => Admin::itemEdit($seg[1], (int)($seg[3] ?? 0)),
     $route === 'items' && ($seg[2] ?? '') === 'delete' && is_post() => Admin::itemDelete($seg[1], (int)($seg[3] ?? 0)),
     $route === 'items' && ($seg[2] ?? '') === 'sort' && is_post() => Admin::itemSort($seg[1]),
+    $route === 'items' && ($seg[2] ?? '') === 'autosave' && is_post() => Admin::autosave('item', (int)($seg[3] ?? 0), $seg[1]),
+    $route === 'items' && ($seg[2] ?? '') === 'preview' && is_post() => Admin::livePreview('item', $seg[1]),
 
     $route === 'menus' => Admin::menus(),
 
@@ -48,6 +55,7 @@ match (true) {
     $route === 'media' && $seg[1] === 'delete' && is_post() => Admin::mediaDelete($id),
     $route === 'media' && $seg[1] === 'optimize' && is_post() => Admin::mediaOptimize(),
     $route === 'media' && $seg[1] === 'alt' && is_post() => Admin::mediaAlt($id),
+    $route === 'media' && $seg[1] === 'crop' && is_post() => Admin::mediaCrop($id),
 
     $route === 'messages' && !isset($seg[1]) => Admin::messages(),
     $route === 'messages' && $seg[1] === 'view' => Admin::messageView($id),
