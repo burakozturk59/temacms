@@ -1,13 +1,15 @@
 (() => {
-  document.documentElement.classList.add('js');
+  const root = document.documentElement;
+  root.classList.add('js');
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // sticky header shadow
+  // sticky header state
   const header = document.querySelector('[data-header]');
   const onScroll = () => header && header.classList.toggle('scrolled', window.scrollY > 10);
   window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
-  // mobile nav
+  // classic mobile nav (when the app shell is disabled)
   const toggle = document.querySelector('[data-nav-toggle]');
   const nav = document.getElementById('site-nav');
   if (toggle && nav) {
@@ -19,20 +21,88 @@
     nav.addEventListener('click', e => { if (e.target.closest('a')) { nav.classList.remove('open'); document.body.style.overflow = ''; } });
   }
 
-  // reveal on scroll
+  /* ---------- hero intro: split the title into words ---------- */
+  const firstHero = document.querySelector('main > .hero:first-child');
+  if (firstHero && !reduce) {
+    const title = firstHero.querySelector('.hero-title');
+    const content = firstHero.querySelector('.hero-content');
+    if (title && !title.querySelector('*')) {
+      const words = title.textContent.trim().split(/\s+/);
+      title.setAttribute('aria-label', title.textContent.trim());
+      title.innerHTML = words.map((w, i) => `<span class="w" aria-hidden="true" style="--i:${i}">${w.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))}</span>`).join(' ');
+    }
+    if (content) {
+      content.classList.add('hero-intro');
+      [...content.children].forEach((el, i) => el.style.setProperty('--n', i));
+    }
+    firstHero.querySelector('.hero-media')?.classList.add('hero-intro-media');
+  }
+  root.classList.remove('intro-pending');
+
+  /* ---------- scroll reveal with per-group stagger ---------- */
   const els = $$('.reveal');
-  if ('IntersectionObserver' in window) {
+  const stagger = el => {
+    const sibs = [...el.parentElement.children].filter(c => c.classList.contains('reveal'));
+    return Math.min(sibs.indexOf(el), 6) * 80;
+  };
+  if ('IntersectionObserver' in window && !reduce) {
     const io = new IntersectionObserver(entries => entries.forEach(en => {
       if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
-    }), { rootMargin: '0px 0px -8% 0px' });
-    const vh = window.innerHeight;
-    els.forEach((el, i) => {
-      // elements already on screen at load are shown immediately (no flash of hidden content)
-      if (el.getBoundingClientRect().top < vh) { el.classList.add('in'); return; }
-      el.style.transitionDelay = (i % 4) * 70 + 'ms';
-      io.observe(el);
-    });
+    }), { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+    els.forEach(el => { el.style.setProperty('--d', stagger(el) + 'ms'); io.observe(el); });
   } else els.forEach(el => el.classList.add('in'));
+  root.classList.add('js-ready');
+
+  /* ---------- number tickers ("15.000+", "%98", "4.9", "20+") ---------- */
+  const counters = $$('[data-count]');
+  const parse = txt => {
+    const m = txt.match(/^(\D*)([\d.,]+)(.*)$/);
+    if (!m) return null;
+    const raw = m[2];
+    const thousands = /^\d{1,3}(\.\d{3})+$/.test(raw);
+    const value = thousands ? parseInt(raw.replace(/\./g, ''), 10) : parseFloat(raw.replace(',', '.'));
+    const decimals = !thousands && /[.,]\d+$/.test(raw) ? raw.split(/[.,]/)[1].length : 0;
+    if (isNaN(value) || (!m[1] && !m[3] && value >= 1900 && value <= 2100)) return null; // years stay as they are
+    return { pre: m[1], value, post: m[3], decimals, sep: raw.includes(',') ? ',' : '.' };
+  };
+  const fmt = (n, c) => c.decimals ? n.toFixed(c.decimals).replace('.', c.sep) : Math.round(n).toLocaleString('tr-TR');
+  if (counters.length && 'IntersectionObserver' in window && !reduce) {
+    const cio = new IntersectionObserver(entries => entries.forEach(en => {
+      if (!en.isIntersecting) return;
+      cio.unobserve(en.target);
+      const el = en.target, c = parse(el.textContent.trim());
+      if (!c) return;
+      const final = el.textContent, t0 = performance.now(), dur = 1600;
+      const tick = now => {
+        const p = Math.min(1, (now - t0) / dur), eased = 1 - Math.pow(1 - p, 4);
+        el.textContent = c.pre + fmt(c.value * eased, c) + c.post;
+        if (p < 1) requestAnimationFrame(tick); else el.textContent = final;
+      };
+      requestAnimationFrame(tick);
+    }), { threshold: 0.6 });
+    counters.forEach(el => cio.observe(el));
+  }
+
+  /* ---------- pointer spotlight on cards ---------- */
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    $$('.features-cards .feature, .testimonial, .plan, .step, .info-row, .contact-form').forEach(el => el.classList.add('spot'));
+    document.addEventListener('pointermove', e => {
+      const el = e.target.closest?.('.spot');
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    }, { passive: true });
+  }
+
+  /* ---------- soft fade-in for lazy images ---------- */
+  $$('img[loading="lazy"]').forEach(img => {
+    if (img.complete && img.naturalWidth) return;
+    img.classList.add('lazy-fade');
+    const done = () => img.classList.add('loaded');
+    img.addEventListener('load', done, { once: true });
+    img.addEventListener('error', done, { once: true });
+  });
 
   // collection category filter
   $$('[data-filter]').forEach(bar => {
@@ -40,7 +110,11 @@
     bar.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       $$('button', bar).forEach(x => x.classList.toggle('active', x === b));
-      $$('[data-cat]', grid).forEach(it => it.hidden = b.dataset.cat !== '' && it.dataset.cat !== b.dataset.cat);
+      $$('[data-cat]', grid).forEach(it => {
+        const show = b.dataset.cat === '' || it.dataset.cat === b.dataset.cat;
+        it.hidden = !show;
+        if (show && !reduce) it.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 400, easing: 'cubic-bezier(.2,.7,.2,1)' });
+      });
     });
   });
 
@@ -52,21 +126,38 @@
       $$('button', bar).forEach(x => x.classList.toggle('active', x === b));
       $$('[data-tab-panel]', wrap).forEach(p => {
         p.hidden = p.dataset.tabPanel !== b.dataset.tab;
-        if (!p.hidden) $$('.reveal', p).forEach(r => r.classList.add('in'));
+        if (!p.hidden) $$('.reveal', p).forEach(r => { r.style.setProperty('--d', '0ms'); r.classList.add('in'); });
       });
     });
   });
 
-  // lightbox
+  /* ---------- lightbox with previous / next ---------- */
   document.addEventListener('click', e => {
     const a = e.target.closest('[data-lightbox]');
     if (!a) return;
     e.preventDefault();
+    const group = [...a.closest('.gallery-grid, body').querySelectorAll('[data-lightbox]')];
+    let i = group.indexOf(a);
     const box = document.createElement('div');
     box.className = 'lightbox';
-    box.innerHTML = `<img src="${a.getAttribute('href')}" alt="">`;
-    box.addEventListener('click', () => box.remove());
-    document.addEventListener('keydown', function esc(ev) { if (ev.key === 'Escape') { box.remove(); document.removeEventListener('keydown', esc); } });
+    box.setAttribute('role', 'dialog');
+    box.innerHTML = '<img alt=""><p class="lightbox-cap"></p>' + (group.length > 1 ? '<button class="lightbox-nav lightbox-prev" aria-label="Önceki">‹</button><button class="lightbox-nav lightbox-next" aria-label="Sonraki">›</button>' : '');
+    const img = box.querySelector('img'), cap = box.querySelector('.lightbox-cap');
+    const show = n => {
+      i = (n + group.length) % group.length;
+      img.src = group[i].getAttribute('href');
+      img.alt = cap.textContent = group[i].querySelector('img')?.alt || '';
+      img.style.animation = 'none'; img.offsetHeight; img.style.animation = '';
+    };
+    const close = () => { box.remove(); document.removeEventListener('keydown', keys); };
+    const keys = ev => { if (ev.key === 'Escape') close(); if (ev.key === 'ArrowRight') show(i + 1); if (ev.key === 'ArrowLeft') show(i - 1); };
+    box.addEventListener('click', ev => {
+      if (ev.target.closest('.lightbox-prev')) show(i - 1);
+      else if (ev.target.closest('.lightbox-next')) show(i + 1);
+      else close();
+    });
+    document.addEventListener('keydown', keys);
+    show(i);
     document.body.appendChild(box);
   });
 

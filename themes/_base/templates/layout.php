@@ -37,6 +37,7 @@ $schema = array_filter([
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="<?= e(setting('app_name', '') ?: setting('site_title')) ?>">
 <link rel="apple-touch-icon" href="<?= e(url('app-icon-180.png')) ?>">
+<script>(function(d){var r=d.documentElement;r.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)r.classList.add('intro-pending');setTimeout(function(){if(!r.classList.contains('js-ready'))r.classList.add('js-fallback');r.classList.remove('intro-pending')},2500)})(document)</script>
 <?= Theme::headAssets() ?>
 <script type="application/ld+json"><?= json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>
 </head>

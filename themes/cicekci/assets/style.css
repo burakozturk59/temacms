@@ -4,7 +4,8 @@ body{font-size:16.5px}
 h1,h2,.site-logo{font-weight:600}
 .hero-title,.section-head h2,.split-content h2{font-style:italic}
 .eyebrow{font-family:var(--f-body);letter-spacing:.22em;font-size:.74rem;color:var(--c-primary)}
-.eyebrow::before{content:"✿ ";letter-spacing:0}
+.eyebrow{background:color-mix(in srgb,var(--c-primary) 7%,var(--c-bg));border-color:color-mix(in srgb,var(--c-primary) 16%,transparent)}
+.eyebrow::before{content:"✿";width:auto;height:auto;background:none;box-shadow:none;letter-spacing:0;font-size:.9rem;line-height:1}
 .site-logo{font-size:1.7rem;font-style:italic}
 .site-header{background:color-mix(in srgb,var(--c-bg) 92%,transparent)}
 .btn-outline{border-width:1.5px}

@@ -162,6 +162,7 @@ html.hdr-hidden .filter-bar{top:env(safe-area-inset-top)}
 .stats .stat{padding:18px 14px;border-radius:var(--radius-sm);background:color-mix(in srgb,var(--c-text) 4%,transparent)}
 .stats .stat strong{font-size:2rem}
 .gallery-grid.gallery-masonry{grid-auto-rows:140px}
+.gallery-masonry.cols-4 .gallery-item:nth-child(n){grid-row:auto;grid-column:auto}
 .cta-box{padding:28px 22px;gap:18px}
 .contact-grid{gap:18px}
 .contact-info{grid-template-columns:1fr 1fr;gap:10px}

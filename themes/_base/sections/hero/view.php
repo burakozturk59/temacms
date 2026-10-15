@@ -7,7 +7,7 @@
       <?php if (!empty($s['text'])): ?><p class="lead"><?= nl2br(e($s['text'])) ?></p><?php endif; ?>
       <?php if (!empty($s['button_text']) || !empty($s['button2_text'])): ?>
       <div class="btn-row">
-        <?php if (!empty($s['button_text'])): ?><a class="btn btn-primary btn-lg" href="<?= e(url($s['button_url'] ?? '#')) ?>"><?= e($s['button_text']) ?></a><?php endif; ?>
+        <?php if (!empty($s['button_text'])): ?><a class="btn btn-primary btn-lg" href="<?= e(url($s['button_url'] ?? '#')) ?>"><?= e($s['button_text']) ?><?= icon('arrow', 18) ?></a><?php endif; ?>
         <?php if (!empty($s['button2_text'])): ?><a class="btn btn-outline btn-lg" href="<?= e(url($s['button2_url'] ?? '#')) ?>"><?= e($s['button2_text']) ?></a><?php endif; ?>
       </div>
       <?php endif; ?>

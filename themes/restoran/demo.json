@@ -138,6 +138,34 @@
           }
         },
         {
+          "type": "marquee",
+          "data": {
+            "style": "large",
+            "speed": "slow",
+            "background": "dark",
+            "items": [
+              {
+                "text": "Odun ateşi"
+              },
+              {
+                "text": "Ege otları"
+              },
+              {
+                "text": "Mevsim mezeleri"
+              },
+              {
+                "text": "300+ şarap"
+              },
+              {
+                "text": "Kordon manzarası"
+              },
+              {
+                "text": "Yerel üretici"
+              }
+            ]
+          }
+        },
+        {
           "type": "gallery",
           "data": {
             "anchor": "galeri",

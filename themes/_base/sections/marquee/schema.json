@@ -1,0 +1,14 @@
+{
+  "label": "Kayan şerit",
+  "description": "Yavaşça kayan anahtar kelimeler, markalar veya avantajlar bandı.",
+  "icon": "zap",
+  "fields": [
+    {"name": "style", "type": "select", "label": "Boyut", "options": {"normal": "Normal", "large": "Büyük"}, "default": "normal"},
+    {"name": "speed", "type": "select", "label": "Hız", "options": {"slow": "Yavaş", "normal": "Normal", "fast": "Hızlı"}, "default": "normal"},
+    {"name": "direction", "type": "select", "label": "Yön", "options": {"left": "Sola", "right": "Sağa"}, "default": "left"},
+    {"name": "items", "type": "repeater", "label": "Öğeler", "item_label": "Öğe", "fields": [
+      {"name": "text", "type": "text", "label": "Metin"},
+      {"name": "icon", "type": "icon", "label": "İkon"}
+    ]}
+  ]
+}

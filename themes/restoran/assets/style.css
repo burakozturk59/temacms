@@ -1,7 +1,8 @@
 /* Lezzet — warm restaurant theme */
 :root{--radius:4px;--radius-sm:4px;--btn-radius:2px;--heading-weight:500;--heading-tracking:-.01em;--h1:clamp(3rem,7.4vw,6rem);--h2:clamp(2.2rem,4.4vw,3.4rem);--header-h:84px}
 body{font-size:16.5px}
-.eyebrow{font-family:var(--f-heading);font-style:italic;text-transform:none;letter-spacing:0;font-size:1.3rem;font-weight:400;color:var(--c-accent);margin-bottom:8px}
+.eyebrow{font-family:var(--f-heading);font-style:italic;text-transform:none;letter-spacing:0;font-size:1.3rem;font-weight:400;color:var(--c-accent);margin-bottom:8px;background:none;border:0;padding:0}
+.eyebrow::before{display:none}
 .btn{text-transform:uppercase;letter-spacing:.14em;font-size:.82rem;font-weight:700}
 .btn-outline{border-width:1px}
 .site-logo{font-size:1.7rem;font-weight:600;letter-spacing:.02em}
@@ -54,3 +55,6 @@ body{font-size:16.5px}
   .theme-restoran .tab{text-transform:uppercase;letter-spacing:.06em;font-size:9.5px}
   .theme-restoran .hero-cover .hero-title{font-size:2.6rem}
 }
+
+.theme-restoran .marquee-item{font-style:italic;font-weight:400}
+.theme-restoran .marquee-sep{background:var(--c-accent);opacity:1;width:6px;height:6px;transform:rotate(45deg);border-radius:0}

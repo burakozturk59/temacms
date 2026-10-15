@@ -5,24 +5,102 @@
   "description": "Güçlü, endüstriyel ve güven veren oto servis teması. Hizmetler, süreç, ekip ve randevu formu içerir.",
   "schema_type": "AutoRepair",
   "options": {
-    "colors": {"primary": "#f15a24", "secondary": "#111827", "accent": "#facc15", "bg": "#ffffff", "surface": "#f3f4f6", "text": "#111827", "muted": "#5b6472", "dark": "#0b0f14", "border": "#e5e7eb"},
-    "fonts": {"heading": "Barlow Condensed", "body": "Inter"}
+    "colors": {
+      "primary": "#f15a24",
+      "secondary": "#111827",
+      "accent": "#facc15",
+      "bg": "#ffffff",
+      "surface": "#f3f4f6",
+      "text": "#111827",
+      "muted": "#5b6472",
+      "dark": "#0b0f14",
+      "border": "#e5e7eb"
+    },
+    "fonts": {
+      "heading": "Barlow Condensed",
+      "body": "Inter"
+    }
   },
-  "menus": {"header": "Üst menü", "footer": "Alt menü"},
+  "menus": {
+    "header": "Üst menü",
+    "footer": "Alt menü"
+  },
   "collections": {
     "services": {
-      "label": "Hizmetler", "singular": "Hizmet", "slug": "hizmetler", "icon": "wrench", "detail": true,
-      "cta_text": "Randevu al", "link_text": "Detaylar",
+      "label": "Hizmetler",
+      "singular": "Hizmet",
+      "slug": "hizmetler",
+      "icon": "wrench",
+      "detail": true,
+      "cta_text": "Randevu al",
+      "link_text": "Detaylar",
       "fields": [
-        {"name": "icon", "type": "icon", "label": "İkon"},
-        {"name": "price", "type": "text", "label": "Fiyat", "placeholder": "₺1.500'den başlayan"},
-        {"name": "duration", "type": "text", "label": "Süre", "placeholder": "1-2 saat"},
-        {"name": "image", "type": "image", "label": "Görsel"},
-        {"name": "summary", "type": "textarea", "label": "Kısa açıklama", "wide": true},
-        {"name": "description", "type": "richtext", "label": "Detaylı açıklama"},
-        {"name": "features", "type": "repeater", "label": "Neler dahil?", "item_label": "Madde", "fields": [{"name": "text", "type": "text", "label": "Metin"}]}
+        {
+          "name": "icon",
+          "type": "icon",
+          "label": "İkon"
+        },
+        {
+          "name": "price",
+          "type": "text",
+          "label": "Fiyat",
+          "placeholder": "₺1.500'den başlayan"
+        },
+        {
+          "name": "duration",
+          "type": "text",
+          "label": "Süre",
+          "placeholder": "1-2 saat"
+        },
+        {
+          "name": "image",
+          "type": "image",
+          "label": "Görsel"
+        },
+        {
+          "name": "summary",
+          "type": "textarea",
+          "label": "Kısa açıklama",
+          "wide": true
+        },
+        {
+          "name": "description",
+          "type": "richtext",
+          "label": "Detaylı açıklama"
+        },
+        {
+          "name": "features",
+          "type": "repeater",
+          "label": "Neler dahil?",
+          "item_label": "Madde",
+          "fields": [
+            {
+              "name": "text",
+              "type": "text",
+              "label": "Metin"
+            }
+          ]
+        }
       ]
     }
   },
-  "sections": ["hero", "page_header", "features", "collection_grid", "about", "stats", "steps", "testimonials", "team", "pricing", "cta", "faq", "hours", "contact", "gallery", "text"]
+  "sections": [
+    "hero",
+    "marquee",
+    "page_header",
+    "features",
+    "collection_grid",
+    "about",
+    "stats",
+    "steps",
+    "testimonials",
+    "team",
+    "pricing",
+    "cta",
+    "faq",
+    "hours",
+    "contact",
+    "gallery",
+    "text"
+  ]
 }

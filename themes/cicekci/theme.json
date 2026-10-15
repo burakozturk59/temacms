@@ -5,24 +5,91 @@
   "description": "Zarif, romantik ve yumuşak tonlarda çiçekçi teması. Ürün kataloğu, WhatsApp sipariş ve galeri içerir.",
   "schema_type": "Florist",
   "options": {
-    "colors": {"primary": "#b7476a", "secondary": "#2f3e2e", "accent": "#d9a441", "bg": "#fffaf7", "surface": "#f8eee9", "text": "#2b2321", "muted": "#7c6d68", "dark": "#1f2a1f", "border": "#eddcd5"},
-    "fonts": {"heading": "Cormorant Garamond", "body": "DM Sans"}
+    "colors": {
+      "primary": "#b7476a",
+      "secondary": "#2f3e2e",
+      "accent": "#d9a441",
+      "bg": "#fffaf7",
+      "surface": "#f8eee9",
+      "text": "#2b2321",
+      "muted": "#7c6d68",
+      "dark": "#1f2a1f",
+      "border": "#eddcd5"
+    },
+    "fonts": {
+      "heading": "Cormorant Garamond",
+      "body": "DM Sans"
+    }
   },
-  "menus": {"header": "Üst menü", "footer": "Alt menü"},
+  "menus": {
+    "header": "Üst menü",
+    "footer": "Alt menü"
+  },
   "collections": {
     "products": {
-      "label": "Ürünler", "singular": "Ürün", "slug": "urunler", "icon": "flower", "detail": true,
-      "cta_text": "WhatsApp ile sipariş ver", "link_text": "İncele",
+      "label": "Ürünler",
+      "singular": "Ürün",
+      "slug": "urunler",
+      "icon": "flower",
+      "detail": true,
+      "cta_text": "WhatsApp ile sipariş ver",
+      "link_text": "İncele",
       "description": "Çiçek ve aranjmanlarınız. Kategori alanı sitedeki filtrede kullanılır.",
       "fields": [
-        {"name": "category", "type": "text", "label": "Kategori", "placeholder": "Buket, Aranjman, Saksı..."},
-        {"name": "price", "type": "text", "label": "Fiyat", "placeholder": "₺850"},
-        {"name": "image", "type": "image", "label": "Görsel"},
-        {"name": "badge", "type": "text", "label": "Rozet", "placeholder": "Yeni, Çok satan..."},
-        {"name": "summary", "type": "textarea", "label": "Kısa açıklama", "wide": true},
-        {"name": "description", "type": "richtext", "label": "Detaylı açıklama"}
+        {
+          "name": "category",
+          "type": "text",
+          "label": "Kategori",
+          "placeholder": "Buket, Aranjman, Saksı..."
+        },
+        {
+          "name": "price",
+          "type": "text",
+          "label": "Fiyat",
+          "placeholder": "₺850"
+        },
+        {
+          "name": "image",
+          "type": "image",
+          "label": "Görsel"
+        },
+        {
+          "name": "badge",
+          "type": "text",
+          "label": "Rozet",
+          "placeholder": "Yeni, Çok satan..."
+        },
+        {
+          "name": "summary",
+          "type": "textarea",
+          "label": "Kısa açıklama",
+          "wide": true
+        },
+        {
+          "name": "description",
+          "type": "richtext",
+          "label": "Detaylı açıklama"
+        }
       ]
     }
   },
-  "sections": ["hero", "page_header", "features", "collection_grid", "about", "gallery", "testimonials", "stats", "steps", "cta", "faq", "contact", "text", "team", "hours", "pricing"]
+  "sections": [
+    "hero",
+    "marquee",
+    "page_header",
+    "features",
+    "collection_grid",
+    "about",
+    "gallery",
+    "testimonials",
+    "stats",
+    "steps",
+    "cta",
+    "faq",
+    "contact",
+    "text",
+    "team",
+    "hours",
+    "pricing"
+  ]
 }

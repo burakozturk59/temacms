@@ -118,6 +118,46 @@
           }
         },
         {
+          "type": "marquee",
+          "data": {
+            "style": "large",
+            "speed": "normal",
+            "background": "primary",
+            "items": [
+              {
+                "text": "Volkswagen"
+              },
+              {
+                "text": "Renault"
+              },
+              {
+                "text": "Ford"
+              },
+              {
+                "text": "Fiat"
+              },
+              {
+                "text": "Toyota"
+              },
+              {
+                "text": "Hyundai"
+              },
+              {
+                "text": "BMW"
+              },
+              {
+                "text": "Mercedes-Benz"
+              },
+              {
+                "text": "Opel"
+              },
+              {
+                "text": "Peugeot"
+              }
+            ]
+          }
+        },
+        {
           "type": "collection_grid",
           "data": {
             "eyebrow": "Hizmetler",

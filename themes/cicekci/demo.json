@@ -89,6 +89,39 @@
           }
         },
         {
+          "type": "marquee",
+          "data": {
+            "style": "normal",
+            "speed": "slow",
+            "items": [
+              {
+                "text": "Aynı gün teslimat",
+                "icon": "truck"
+              },
+              {
+                "text": "Günlük taze çiçek",
+                "icon": "leaf"
+              },
+              {
+                "text": "Ücretsiz not kartı",
+                "icon": "gift"
+              },
+              {
+                "text": "Düğün & organizasyon",
+                "icon": "heart"
+              },
+              {
+                "text": "Kurumsal abonelik",
+                "icon": "award"
+              },
+              {
+                "text": "Plastiksiz paketleme",
+                "icon": "sparkles"
+              }
+            ]
+          }
+        },
+        {
           "type": "features",
           "data": {
             "style": "inline",
