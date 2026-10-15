@@ -8,6 +8,12 @@
     <?php $i = 0; foreach ($groups as $label => $fields): ?>
       <section class="card tab-panel" data-panel="<?= e(slugify($label)) ?>" <?= $i++ === 0 ? '' : 'hidden' ?>>
         <div class="fields-grid"><?= Fields::renderAll($fields, $values, 's') ?></div>
+        <?php if ($label === 'KVKK & Çerezler' && Auth::isAdmin()): ?>
+          <div class="test-mail">
+            <p class="help">Henüz bir aydınlatma metniniz yoksa, site bilgilerinizle doldurulmuş bir taslak sayfa oluşturabilirsiniz. Hukuki danışmanlık yerine geçmez; yayından önce kontrol ettirin.</p>
+            <button type="submit" class="btn" form="kvkk-page-form">Örnek aydınlatma metni sayfası oluştur</button>
+          </div>
+        <?php endif; ?>
         <?php if ($label === 'E-posta (SMTP)'): ?>
           <div class="test-mail">
             <p class="help">Ayarları kaydettikten sonra bir test e-postası göndererek çalıştığını doğrulayın.</p>
@@ -22,6 +28,7 @@
   </div>
   <div class="sticky-save"><button class="btn btn-primary">Ayarları kaydet</button></div>
 </form>
+<form method="post" id="kvkk-page-form" action="<?= e(admin_url('settings/kvkk-page')) ?>" hidden><?= csrf_field() ?></form>
 <?php if (isset($groups['E-posta (SMTP)'])): ?>
 <form method="post" id="test-mail-form" action="<?= e(admin_url('settings/test-mail')) ?>" hidden><?= csrf_field() ?></form>
 <?php endif; ?>

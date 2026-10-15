@@ -3,8 +3,26 @@
   "description": "İç sayfalar için başlık bandı.",
   "icon": "tag",
   "fields": [
-    {"name": "title", "type": "text", "label": "Başlık"},
-    {"name": "text", "type": "text", "label": "Alt metin"},
-    {"name": "image", "type": "image", "label": "Arka plan görseli"}
+    {
+      "name": "title",
+      "type": "text",
+      "label": "Başlık"
+    },
+    {
+      "name": "text",
+      "type": "text",
+      "label": "Alt metin"
+    },
+    {
+      "name": "image",
+      "type": "image",
+      "label": "Arka plan görseli"
+    },
+    {
+      "name": "show_breadcrumb",
+      "type": "toggle",
+      "label": "Sayfa yolunu (breadcrumb) göster",
+      "default": "1"
+    }
   ]
 }

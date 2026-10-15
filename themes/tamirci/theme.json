@@ -6,7 +6,7 @@
   "schema_type": "AutoRepair",
   "options": {
     "colors": {
-      "primary": "#f15a24",
+      "primary": "#cc4410",
       "secondary": "#111827",
       "accent": "#facc15",
       "bg": "#ffffff",
@@ -19,6 +19,18 @@
     "fonts": {
       "heading": "Barlow Condensed",
       "body": "Inter"
+    },
+    "dark": {
+      "primary": "#ff6b35",
+      "secondary": "#0b0f14",
+      "accent": "#facc15",
+      "bg": "#0e1318",
+      "surface": "#151c24",
+      "text": "#eef1f4",
+      "muted": "#9aa5b2",
+      "dark": "#070a0d",
+      "border": "#26313d",
+      "on-primary": "#160a02"
     }
   },
   "menus": {

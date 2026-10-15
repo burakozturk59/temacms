@@ -12,13 +12,25 @@
       "bg": "#fbf7f0",
       "surface": "#f3ebdf",
       "text": "#231f1a",
-      "muted": "#776d62",
+      "muted": "#6e645a",
       "dark": "#15120f",
       "border": "#e6dccd"
     },
     "fonts": {
       "heading": "Playfair Display",
       "body": "Manrope"
+    },
+    "dark": {
+      "primary": "#e07a52",
+      "secondary": "#0f0c09",
+      "accent": "#d6b27c",
+      "bg": "#15110d",
+      "surface": "#211a14",
+      "text": "#f4ece1",
+      "muted": "#b7aa9a",
+      "dark": "#0c0907",
+      "border": "#3a2f25",
+      "on-primary": "#1a0d06"
     }
   },
   "menus": {

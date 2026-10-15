@@ -8,7 +8,7 @@ $related = array_filter(items($coll['key'], 4), fn($r) => $r['id'] !== $item['id
 ?>
 <section class="section item-detail">
   <div class="container">
-    <nav class="breadcrumb"><a href="<?= e(url('')) ?>">Ana sayfa</a> / <span><?= e($coll['label']) ?></span> / <span><?= e($item['title']) ?></span></nav>
+    <?= breadcrumb_html(['type' => 'item', 'item' => $item, 'coll' => $coll]) ?>
     <div class="item-grid">
       <div class="item-media"><?php if ($image): preload_image($image, '(max-width: 860px) 100vw, 50vw'); ?><?= img_tag($image, $item['title'], '(max-width: 860px) 100vw, 50vw', ['loading' => 'eager', 'fetchpriority' => 'high']) ?><?php endif; ?></div>
       <div class="item-body">

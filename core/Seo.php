@@ -277,13 +277,13 @@ final class Seo
             $h .= '<script async src="https://www.googletagmanager.com/gtag/js?id=' . $ga . "\"></script>\n";
             $h .= "<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','" . $ga . "');</script>\n";
         }
-        return $h;
+        return Privacy::gate($h);
     }
 
     public static function analyticsBody(): string
     {
         $gtm = (string)setting('gtm_id', '');
-        if (!self::trackingAllowed() || !preg_match('/^GTM-[A-Z0-9]{4,12}$/', $gtm)) {
+        if (!self::trackingAllowed() || Privacy::bannerEnabled() || !preg_match('/^GTM-[A-Z0-9]{4,12}$/', $gtm)) {
             return '';
         }
         return '<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=' . $gtm . '" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>';

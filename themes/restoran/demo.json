@@ -517,7 +517,8 @@
             "subject_options": "Akşam yemeği rezervasyonu\nÖğle yemeği\nPazar brunch\nÖzel etkinlik / grup",
             "button_text": "Rezervasyon talebi gönder",
             "show_form": "1",
-            "show_map": "1"
+            "show_map": "1",
+            "booking": "reservation"
           }
         },
         {

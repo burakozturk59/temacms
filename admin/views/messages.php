@@ -6,7 +6,8 @@
   <tbody>
   <?php foreach ($rows as $m): ?>
     <tr class="<?= $m['is_read'] ? '' : 'unread' ?>">
-      <td><a class="strong" href="<?= e(admin_url('messages/view/' . $m['id'])) ?>"><?= e($m['name']) ?></a></td>
+      <td><a class="strong" href="<?= e(admin_url('messages/view/' . $m['id'])) ?>"><?= e($m['name']) ?></a>
+        <?php $meta = json_decode((string)($m['meta'] ?? ''), true) ?: []; if (!empty($meta['date'])): ?><br><span class="badge"><?= ($meta['booking'] ?? '') === 'reservation' ? 'Rezervasyon' : 'Randevu' ?> · <?= e(date('d.m', strtotime($meta['date']))) ?> <?= e($meta['time'] ?? '') ?><?= isset($meta['guests']) ? ' · ' . (int)$meta['guests'] . ' kişi' : '' ?></span><?php endif; ?></td>
       <td class="muted"><?= e($m['email'] ?? '') ?><br><?= e($m['phone'] ?? '') ?></td>
       <td><?= e(excerpt($m['message'], 80)) ?></td>
       <td class="muted nowrap"><?= e(date('d.m.Y H:i', strtotime($m['created_at']))) ?></td>

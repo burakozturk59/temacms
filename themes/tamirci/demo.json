@@ -557,7 +557,8 @@
             "subject_options": "Periyodik bakım\nArıza / tamir\nKaporta & boya\nLastik\nDiğer",
             "button_text": "Randevu talebi gönder",
             "show_form": "1",
-            "show_map": "1"
+            "show_map": "1",
+            "booking": "appointment"
           }
         },
         {

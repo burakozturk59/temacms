@@ -370,3 +370,4 @@ body.install,body.login{background:radial-gradient(1200px 600px at 10% -10%,#e0e
 .alt-field.is-missing input{border-color:#fbbf24;background:#fffbeb}
 .alt-field.saved input{border-color:var(--ok);box-shadow:0 0 0 3px var(--ok-soft)}
 .webp{color:var(--ok);font-weight:700}
+.swatch-dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid var(--border-2);margin:0 2px -3px 0}

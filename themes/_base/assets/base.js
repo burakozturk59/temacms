@@ -172,6 +172,85 @@
     document.body.appendChild(box);
   });
 
+  /* ---------- AJAX forms with inline validation (falls back to normal POST) ---------- */
+  $$('form[data-ajax-form]').forEach(form => {
+    const status = form.querySelector('[data-form-status]');
+    const btn = form.querySelector('[type=submit]');
+    const setErr = (name, msg) => {
+      const el = form.elements[name];
+      if (!el) return;
+      const field = (el.length && !el.tagName ? el[0] : el);
+      field.setAttribute('aria-invalid', msg ? 'true' : 'false');
+      const box = field.closest('.ff');
+      const out = box && box.querySelector('.ff-err');
+      if (out) out.textContent = msg || '';
+      box && box.classList.toggle('has-err', !!msg);
+    };
+    const validate = () => {
+      const errs = {};
+      const v = n => (form.elements[n] ? String(form.elements[n].value || '').trim() : '');
+      if (form.elements.name && !v('name')) errs.name = 'Adınızı yazın.';
+      const email = v('email'), phone = v('phone');
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) errs.email = 'Geçerli bir e-posta adresi yazın.';
+      if (phone && phone.replace(/\D/g, '').length < 10) errs.phone = 'Telefon numarası eksik görünüyor.';
+      if (!email && !phone) errs.phone = 'Telefon veya e-postadan en az birini yazın.';
+      if (form.elements.message && form.elements.message.required && !v('message')) errs.message = 'Mesajınızı yazın.';
+      if (form.elements.date && !v('date')) errs.date = 'Bir tarih seçin.';
+      if (form.elements.time && !v('time')) errs.time = 'Bir saat seçin.';
+      if (form.elements.guests && !(+v('guests') >= 1)) errs.guests = 'Kişi sayısını yazın.';
+      if (form.elements.consent && !form.elements.consent.checked) errs.consent = 'Devam etmek için onay kutusunu işaretleyin.';
+      return errs;
+    };
+    const show = (errs) => {
+      ['name', 'email', 'phone', 'message', 'date', 'time', 'guests', 'consent'].forEach(n => setErr(n, errs[n]));
+      const first = Object.keys(errs)[0];
+      if (first && form.elements[first]) form.elements[first].focus({ preventScroll: false });
+    };
+    form.addEventListener('input', e => { if (e.target.name && e.target.getAttribute('aria-invalid') === 'true') setErr(e.target.name, validate()[e.target.name]); });
+    form.addEventListener('submit', e => {
+      if (!window.fetch) return;
+      e.preventDefault();
+      const errs = validate();
+      if (Object.keys(errs).length) { show(errs); return; }
+      btn.disabled = true; form.classList.add('is-sending');
+      fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'Accept': 'application/json' } })
+        .then(r => r.json().catch(() => ({ ok: false, message: 'Bir sorun oluştu, lütfen tekrar deneyin.' })))
+        .then(d => {
+          if (d.ok) {
+            form.classList.add('is-sent');
+            form.innerHTML = '<div class="form-done" role="status"><span class="form-done-icon">✓</span><h3>Teşekkürler!</h3><p>' + d.message + '</p></div>';
+            form.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+            return;
+          }
+          status.hidden = false; status.className = 'form-alert form-error'; status.textContent = d.message;
+          show(d.errors || {});
+        })
+        .catch(() => { status.hidden = false; status.className = 'form-alert form-error'; status.textContent = 'Bağlantı hatası, lütfen tekrar deneyin.'; })
+        .finally(() => { btn.disabled = false; form.classList.remove('is-sending'); });
+    });
+  });
+
+  // dark / light toggle (Görünüm > Koyu mod: ziyaretçi seçsin)
+  const sch = document.querySelector('[data-scheme-toggle]');
+  if (sch) {
+    const isDark = () => root.dataset.scheme ? root.dataset.scheme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    const sync = () => sch.setAttribute('aria-pressed', isDark() ? 'true' : 'false');
+    sch.addEventListener('click', () => {
+      root.dataset.scheme = isDark() ? 'light' : 'dark';
+      try { localStorage.setItem('tp-scheme', root.dataset.scheme); } catch (e) {}
+      sync();
+    });
+    sync();
+  }
+
+  // back to top
+  const top = document.querySelector('[data-to-top]');
+  if (top) {
+    const t = () => { top.hidden = window.scrollY < 900; };
+    window.addEventListener('scroll', t, { passive: true }); t();
+    top.addEventListener('click', () => { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); document.querySelector('.skip')?.focus({ preventScroll: true }); });
+  }
+
   // scroll to contact form after submit
   if (/[?&]form=/.test(location.search)) document.getElementById('iletisim-formu')?.scrollIntoView();
 })();

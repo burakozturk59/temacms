@@ -65,6 +65,7 @@ match (true) {
     $route === 'seo' && $seg[1] === '404-clear' && is_post() => Admin::seoNotFoundClear($id),
 
     $route === 'settings' && ($seg[1] ?? '') === 'test-mail' && is_post() => Admin::settingsTestMail(),
+    $route === 'settings' && ($seg[1] ?? '') === 'kvkk-page' && is_post() => Admin::settingsKvkkPage(),
     $route === 'settings' => Admin::settings(),
 
     $route === 'users' && !isset($seg[1]) => Admin::users(),

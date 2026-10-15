@@ -12,13 +12,25 @@
       "bg": "#fffaf7",
       "surface": "#f8eee9",
       "text": "#2b2321",
-      "muted": "#7c6d68",
+      "muted": "#73645f",
       "dark": "#1f2a1f",
       "border": "#eddcd5"
     },
     "fonts": {
       "heading": "Cormorant Garamond",
       "body": "DM Sans"
+    },
+    "dark": {
+      "primary": "#e48aa6",
+      "secondary": "#a8c3a2",
+      "accent": "#e3b25c",
+      "bg": "#171214",
+      "surface": "#221a1d",
+      "text": "#f6ede9",
+      "muted": "#b9a8a2",
+      "dark": "#0f0c0d",
+      "border": "#3a2c31",
+      "on-primary": "#1c0f14"
     }
   },
   "menus": {

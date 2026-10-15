@@ -251,7 +251,32 @@ final class Theme
                 $css .= '--f-' . preg_replace('/[^a-z0-9\-]/', '', $k) . ":'$v',system-ui,sans-serif;";
             }
         }
-        return '<style>' . $css . '}</style>';
+        $css .= '}';
+        // optional dark palette (theme.json options.dark), shown per Görünüm > Koyu mod
+        $scheme = self::colorScheme();
+        if ($scheme !== 'light') {
+            $dark = 'color-scheme:dark;';
+            foreach (self::meta()['options']['dark'] ?? [] as $k => $v) {
+                if (preg_match('/^#[0-9a-fA-F]{3,8}$/', (string)$v)) {
+                    $dark .= '--c-' . preg_replace('/[^a-z0-9\-]/', '', $k) . ':' . $v . ';';
+                }
+            }
+            $css .= '@media (prefers-color-scheme:dark){:root:not([data-scheme=light]){' . $dark . '}}';
+            if ($scheme === 'toggle') {
+                $css .= ':root[data-scheme=dark]{' . $dark . '}';
+            }
+        }
+        return '<style>' . $css . '</style>';
+    }
+
+    /** light (off) | auto (follow the device) | toggle (visitor can switch). Needs a dark palette in theme.json. */
+    public static function colorScheme(): string
+    {
+        $v = (string)setting('color_scheme', 'light');
+        if (empty(self::meta()['options']['dark'])) {
+            return 'light';
+        }
+        return in_array($v, ['auto', 'toggle'], true) ? $v : 'light';
     }
 }
 
@@ -361,6 +386,21 @@ function is_current_url(string $href): bool
 {
     $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
     return rtrim($path, '/') === rtrim(url($href), '/');
+}
+
+/** Visual breadcrumb (same trail as the BreadcrumbList schema). */
+function breadcrumb_html(array $ctx): string
+{
+    $trail = Seo::breadcrumbs($ctx);
+    if (count($trail) < 2) {
+        return '';
+    }
+    $h = '<nav class="breadcrumb" aria-label="Sayfa yolu"><ol>';
+    $last = count($trail) - 1;
+    foreach ($trail as $i => [$name, $href]) {
+        $h .= '<li>' . ($i < $last ? '<a href="' . e($href) . '">' . e($name) . '</a>' : '<span aria-current="page">' . e($name) . '</span>') . '</li>';
+    }
+    return $h . '</ol></nav>';
 }
 
 /** Standard section heading: eyebrow, title, subtitle. */

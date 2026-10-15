@@ -204,3 +204,11 @@ html.hdr-hidden .filter-bar{top:env(safe-area-inset-top)}
   .sheet-panel,.site-header,.filter-bar{transition:none}
   @view-transition{navigation:none}
 }
+
+/* consent above the tab bar */
+.has-app .consent{bottom:calc(var(--tabbar-h,64px) + 22px + env(safe-area-inset-bottom));left:10px;right:10px}
+.consent-actions .btn{flex:1 1 40%}
+.form-row-3{grid-template-columns:1fr 1fr}
+.form-row-3 .ff:last-child{grid-column:1/-1}
+.has-app .to-top{display:none}
+.page-header .breadcrumb{justify-content:flex-start}

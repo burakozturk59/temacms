@@ -32,6 +32,10 @@
   </div>
   <div class="container footer-bottom">
     <span>© <?= date('Y') ?> <?= e(setting('site_title')) ?>. Tüm hakları saklıdır.</span>
+    <span class="footer-legal">
+      <?php if ($pu = Privacy::privacyUrl()): ?><a href="<?= e(url($pu)) ?>">KVKK aydınlatma metni</a><?php endif; ?>
+      <?php if (Privacy::bannerEnabled()): ?><a href="#" data-consent-open>Çerez tercihleri</a><?php endif; ?>
+    </span>
   </div>
   <div class="footer-wordmark" aria-hidden="true"><span><?= e(setting('app_name', '') ?: setting('site_title')) ?></span></div>
 </footer>

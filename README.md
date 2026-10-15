@@ -155,6 +155,25 @@ Sayfa ve ürün düzenleyicide **SEO ayarları**: SEO başlığı, açıklama (k
 
 **Veritabanı güncellemeleri:** `core/Schema.php` sürümlü göçler içerir. Güncelleme dosyaları yüklendikten sonraki ilk istekte eksik tablo ve sütunlar kendiliğinden eklenir.
 
+## Ziyaretçi deneyimi (UI/UX)
+
+- **KVKK ve çerez onayı:** Pencerede Kabul et, Reddet ve Tercihler (zorunlu ve analiz çerezleri) seçenekleri var.
+  - Google Analytics ve Tag Manager, ziyaretçi onay verene kadar hiç çalışmaz. Seçim 180 gün hatırlanır ve altbilgideki "Çerez tercihleri" bağlantısıyla değiştirilebilir.
+  - Ayarlar → KVKK & Çerezler bölümünde **Örnek aydınlatma metni sayfası oluştur** butonu var. Butona basınca site bilgileriyle doldurulmuş bir taslak oluşturulur, alt menüye eklenir ve formlara bağlanır. Taslak hukuki danışmanlık yerine geçmez.
+- **Formlar:**
+  - Sayfa yenilenmeden gönderilir; JS kapalıysa eski yöntemle çalışır.
+  - Tarayıcıda anlık doğrulama yapılır, sunucu alan bazlı hata mesajları döner. Yükleniyor ve başarı durumları gösterilir.
+  - KVKK onay kutusu ve onay zamanı kaydedilir.
+- **Randevu / rezervasyon:** İletişim bölümünde "Form türü" seçeneği var: İletişim, Randevu (tarih + saat) veya Rezervasyon (tarih + saat + kişi sayısı).
+  - Talepler Mesajlar'da rozetle görünür ve bildirim e-postasına eklenir.
+  - Motor Usta demosunda randevu, Lezzet demosunda rezervasyon açık.
+- **Gezinti:** Görsel ekmek kırıntısı (schema ile aynı yol), yukarı çık butonu, menü bağlantılarını ve iletişim seçeneğini gösteren 404 sayfası.
+- **Koyu mod** (Görünüm → Koyu mod): Kapalı, cihaza göre veya ziyaretçi seçsin (üst menüde ay/güneş butonu, seçim hatırlanır). Her tema kendi koyu paletiyle gelir (`theme.json` → `options.dark`).
+- **Erişilebilirlik:**
+  - Tüm temalarda metin, soluk metin ve buton kontrastı açık ve koyu modda WCAG AA (4,5:1) seviyesinde.
+  - Form alanlarında etiket, `aria-invalid` ve `aria-describedby` var; durum mesajları `aria-live` ile duyurulur.
+  - Görsellerde alt metin, simge butonlarda erişilebilir ad bulunur.
+
 ## Demo vitrini
 
 `/demolar` adresi `themes/` klasöründeki tüm demoları otomatik listeler. Yeni bir demo klasörü eklendiği anda burada görünür; son 21 günde eklenen veya güncellenen demolar "Yeni" rozetiyle en üstte çıkar.

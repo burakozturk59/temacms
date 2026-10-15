@@ -16,6 +16,7 @@ $slug = Theme::active();
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="<?= e(setting('app_name', '') ?: setting('site_title')) ?>">
 <?php if (!DemoPreview::active()): ?><link rel="apple-touch-icon" href="<?= e(url('app-icon-180.png')) ?>"><?php endif; ?>
+<?php if (Theme::colorScheme() === 'toggle'): ?><script>try{var s=localStorage.getItem('tp-scheme');if(s)document.documentElement.dataset.scheme=s}catch(e){}</script><?php endif; ?>
 <script>(function(d){var r=d.documentElement;r.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)r.classList.add('intro-pending');setTimeout(function(){if(!r.classList.contains('js-ready'))r.classList.add('js-fallback');r.classList.remove('intro-pending')},2500)})(document)</script>
 <?= Theme::headAssets() ?>
 <?= Theme::preloadTag() ?>
@@ -34,6 +35,8 @@ $slug = Theme::active();
 <?php if ($wa = setting('whatsapp', '')): ?>
 <a class="wa-float" href="<?= e(whatsapp_href($wa, 'Merhaba, ' . setting('site_title') . ' web sitenizden ulaşıyorum.')) ?>" target="_blank" rel="noopener" aria-label="WhatsApp ile yazın"><?= icon('whatsapp', 28) ?></a>
 <?php endif; ?>
+<button type="button" class="to-top" data-to-top aria-label="Sayfanın başına dön" hidden><?= icon('arrow', 20) ?></button>
+<?= Privacy::banner() ?>
 <script src="<?= e(url('themes/_base/assets/app.js')) ?>?v=<?= APP_VERSION ?>" defer></script>
 <script src="<?= e(url('themes/_base/assets/base.js')) ?>?v=<?= APP_VERSION ?>" defer></script>
 <?php if (!str_contains(motion_classes(), 'motion-off')): ?><script src="<?= e(url('themes/_base/assets/motion.js')) ?>?v=<?= APP_VERSION ?>" defer></script><?php endif; ?>
