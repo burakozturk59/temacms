@@ -180,6 +180,18 @@
           }
         },
         {
+          "type": "scroll_text",
+          "data": {
+            "eyebrow": "Söz veriyoruz",
+            "text": "Aracınıza kendi aracımız gibi bakarız. Gerekmeyen hiçbir parçayı değiştirmez, her işlemi önce size *sorarız*.",
+            "caption": "— Kemal Usta, kurucu",
+            "size": "large",
+            "align": "left",
+            "button_text": "Randevu al",
+            "button_url": "/iletisim"
+          }
+        },
+        {
           "type": "collection_grid",
           "data": {
             "eyebrow": "Hizmetler",
@@ -218,6 +230,62 @@
             ],
             "button_text": "Hakkımızda",
             "button_url": "/hakkimizda"
+          }
+        },
+        {
+          "type": "scroll_gallery",
+          "data": {
+            "eyebrow": "Uzmanlık alanlarımız",
+            "title": "Tek atölyede *her şey*",
+            "subtitle": "Motorundan lastiğine, aracınızın ihtiyacı olan tüm işlemler aynı çatı altında ve garantili.",
+            "background": "dark",
+            "card_size": "normal",
+            "items": [
+              {
+                "image": "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=900&q=80&auto=format&fit=crop",
+                "tag": "Garantili",
+                "title": "Motor tamiri",
+                "text": "Revizyon, conta ve triger değişimi, performans kaybı ve yağ yakma sorunları.",
+                "url": "/hizmetlerimiz"
+              },
+              {
+                "image": "https://images.unsplash.com/photo-1625047509248-ec889cbff17f?w=900&q=80&auto=format&fit=crop",
+                "tag": "Aynı gün",
+                "title": "Fren sistemi",
+                "text": "Balata, disk ve hidrolik kontrolü. Güvenliğiniz için ücretsiz fren testi.",
+                "url": "/hizmetlerimiz"
+              },
+              {
+                "image": "https://images.unsplash.com/photo-1599256872237-5dcc0fbe9668?w=900&q=80&auto=format&fit=crop",
+                "tag": "Bilgisayarlı",
+                "title": "Oto elektrik",
+                "text": "Arıza lambası, akü, marş ve şarj sistemi; bilgisayarlı arıza tespiti.",
+                "url": "/hizmetlerimiz"
+              },
+              {
+                "image": "https://images.unsplash.com/photo-1487754180451-c456f719a1fc?w=900&q=80&auto=format&fit=crop",
+                "tag": "Randevulu",
+                "title": "Periyodik bakım",
+                "text": "Yağ, filtre ve 40 noktada kontrol. Bakım kaydı dijital olarak saklanır.",
+                "url": "/hizmetlerimiz"
+              },
+              {
+                "image": "https://images.unsplash.com/photo-1613214149922-f1809c99b414?w=900&q=80&auto=format&fit=crop",
+                "tag": "30 dk",
+                "title": "Lastik & rot balans",
+                "text": "Lastik değişimi, saklama, rot ve balans ayarı tek seferde.",
+                "url": "/hizmetlerimiz"
+              },
+              {
+                "image": "https://images.unsplash.com/photo-1632823469850-2f77dd9c7f93?w=900&q=80&auto=format&fit=crop",
+                "tag": "Sigortalı",
+                "title": "Kaporta & boya",
+                "text": "Hasar onarımı, boyasız göçük düzeltme ve fırınlı boya kabini.",
+                "url": "/hizmetlerimiz"
+              }
+            ],
+            "button_text": "Tüm hizmetler",
+            "button_url": "/hizmetlerimiz"
           }
         },
         {

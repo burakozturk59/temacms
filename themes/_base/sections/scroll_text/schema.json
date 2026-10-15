@@ -1,0 +1,14 @@
+{
+  "label": "Kaydırdıkça dolan metin",
+  "description": "Büyük bir cümle; sayfa kaydırıldıkça kelime kelime soluk renkten tam renge geçer.",
+  "icon": "sparkles",
+  "fields": [
+    {"name": "eyebrow", "type": "text", "label": "Üst etiket"},
+    {"name": "text", "type": "textarea", "label": "Cümle", "wide": true, "help": "Kısa ve güçlü bir cümle (en fazla 40-50 kelime önerilir). Vurgulamak istediğiniz kelimeyi yıldız içine alın: *taze*"},
+    {"name": "caption", "type": "text", "label": "Alt yazı", "placeholder": "— Şef Ali Karaca"},
+    {"name": "size", "type": "select", "label": "Yazı boyutu", "options": {"normal": "Büyük", "large": "Çok büyük"}, "default": "normal"},
+    {"name": "align", "type": "select", "label": "Hizalama", "options": {"left": "Sola yaslı", "center": "Ortalı"}, "default": "left"},
+    {"name": "button_text", "type": "text", "label": "Buton yazısı"},
+    {"name": "button_url", "type": "url", "label": "Buton adresi"}
+  ]
+}

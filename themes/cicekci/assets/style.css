@@ -54,3 +54,17 @@ h1,h2,.site-logo{font-weight:600}
 .theme-cicekci{--hl-mark:color-mix(in srgb,var(--c-accent) 38%,transparent)}
 .theme-cicekci .hero-float{border-radius:22px}
 .theme-cicekci .tm-row .testimonial{background:var(--c-surface)}
+
+/* motion character: soft and gliding. Long eased curves, an arch-shaped curtain, story images that settle in */
+.theme-cicekci{--m-ease:cubic-bezier(.22,1,.36,1);--m-scroll-ease:cubic-bezier(.3,.5,.4,1);--m-dur:1.15s;--m-step-from:translate3d(0,26px,0);
+  --m-hero-range:1;--m-hero-zoom:.06;--m-hero-lift:70px;--m-hero-round:48px;
+  --m-clip-from:inset(16% 20% 16% 20% round 999px 999px 40px 40px);--m-clip-to:inset(0 0 0 0 round 0);--m-clip-range:entry 0% cover 48%;
+  --m-swap-scale:1.08;--m-tf-dim:.2;--m-hs-pace:1.15;--m-inertia:.08}
+.theme-cicekci .story-frame,.theme-cicekci .story-step-media{border-radius:999px 999px var(--radius) var(--radius)}
+.theme-cicekci .story-step h3,.theme-cicekci .tf-text{font-style:italic}
+.theme-cicekci .tf-hl{font-style:italic}
+.theme-cicekci .hs-card{border:0;background:transparent}
+.theme-cicekci .hs-img{border-radius:var(--radius)}
+.theme-cicekci .hs-body{padding:16px 4px 0}
+.theme-cicekci .hs-card h3{font-size:1.5rem}
+.theme-cicekci .hs-cta{border-radius:var(--radius);background:var(--c-secondary)}

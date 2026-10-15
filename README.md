@@ -65,13 +65,40 @@ themes/<slug>/
 
 **Bölümler** (`themes/_base/sections/<tip>/`): her bölümün bir `schema.json` (panelde hangi alanların görüneceği) ve bir `view.php` (sitede nasıl görüneceği) dosyası var. Panel formları şemadan otomatik üretilir; yeni bir bölüm eklemek için admin kodu yazmanız gerekmez.
 
-Hazır bölümler: hero, marquee (kayan şerit), page_header, features, about, collection_grid, price_list, gallery, testimonials, stats, cta, contact, faq, text, team, steps, pricing, hours.
+Hazır bölümler: hero, marquee (kayan şerit), page_header, features, about, collection_grid, price_list, gallery, testimonials, stats, cta, contact, faq, text, team, steps, pricing, hours, scroll_story (sabitlenen hikâye), scroll_gallery (yatay kaydırmalı galeri), scroll_text (kaydırdıkça dolan metin).
 
 **Başlık vurgusu:** Başlıklarda bir kelimeyi `*yıldız*` içine alırsanız, kelime temanın vurgu rengini ve kendini çizen bir alt çizgiyi alır. Örnek: `Sevdiklerinize en *taze* duygular`.
 
 **Alan tipleri:** text, textarea, richtext, image, url, color, number, select, toggle, icon, repeater, collection, password (kayıtlı değer forma geri basılmaz; boş gönderilirse eski değer korunur)
 
 **Koleksiyonlar** (`theme.json > collections`): ürünler, hizmetler, menü gibi listeler. Alanları şemadan tanımlanır, panelde ayrı bir menü olarak çıkar. `detail: true` olan koleksiyonların öğelerine `/<slug>/<öğe>` adresinden ayrı bir sayfa açılır.
+
+## Hareket
+
+Kaydırmaya bağlı efektler `themes/_base/assets/motion.js` ve `base.css` sonundaki "Scroll motion" bölümündedir. Panelde **Ayarlar → Hareket**:
+
+- **Hareket seviyesi:** Kapalı / Ölçülü (varsayılan) / Zengin. Seviye `<body>` üzerinde `motion-off`, `motion-subtle` veya `motion-rich` sınıfı olarak çıkar.
+  - **Ölçülü:** ilk hero kaydırınca hafifçe uzaklaşır, içeriği silikleşip yukarı kayar; "Görsel + metin" bölümündeki görsel perde gibi açılır (clip-path); ekranı dolduran koyu bir bölüme girerken sayfa arka planı yumuşakça koyulaşır; kayan şeridin hızı kaydırma hızıyla artar.
+  - **Zengin:** aynı efektler daha belirgin. Perde galeri, kart, bento ve ekip görsellerine de uygulanır. Dolan metinde kelimeler hafifçe yükselir. Yukarı kaydırınca şerit ters yöne akar.
+  - **Kapalı:** giriş, belirme ve kaydırma animasyonları kapanır, içerik doğrudan görünür. `motion.js` hiç yüklenmez. Hover efektleri ve kayan şerit çalışmaya devam eder.
+- **Yumuşak kaydırma (inertia):** varsayılan olarak kapalıdır. Fare tekerleğiyle kaydırmayı süzerek yavaşlatır. Yalnızca masaüstünde çalışır; dokunmatik ekran, klavye, kaydırma çubuğu ve kendi içinde kayan alanlar etkilenmez.
+
+**Yeni bölümler**
+
+- **Sabitlenen hikâye** (`scroll_story`): Görsel ekranda sabit kalır, yanındaki adımlar kaydırdıkça sırayla öne çıkar. Her adımın kendi görseli olabilir; görseli olmayan adım bir öncekini veya bölümün varsayılan görselini kullanır. Görseller yumuşakça geçer; sayaç ve ilerleme çizgisi vardır.
+- **Yatay kaydırmalı galeri** (`scroll_gallery`): Bölüm ekrana sabitlenir; dikey kaydırma kartları yatayda akıtır. İsteğe bağlı son kart bir sayfaya yönlendirir.
+- **Kaydırdıkça dolan metin** (`scroll_text`): Büyük bir cümle, kaydırdıkça kelime kelime soluk renkten tam renge geçer. `*yıldız*` içindeki kelimeler vurgu rengini alır.
+
+Sabitleme yalnızca 861 px ve üzeri ekranlarda çalışır. Telefon ve tablette bu bölümler sabitlemesiz, düz bir dikey akışa döner: hikâyede her adım kendi görseliyle alt alta, galeride kartlar ızgara hâlinde görünür.
+
+**Teknik kurallar**
+
+- Tarayıcı destekliyorsa CSS kaydırma animasyonları (`animation-timeline: view()` / `scroll()`) kullanılır ve `<html>` `mo-native` sınıfını alır. Desteklemeyen tarayıcılarda (ör. Firefox) `motion.js` aynı ilerleme değerlerini IntersectionObserver + requestAnimationFrame ile yazar (`mo-fallback`).
+- Yalnızca `transform`, `opacity` ve `clip-path` canlandırılır. Koyu arka plan geçişi de `background` değil, sabit bir katmanın opaklığıdır.
+- Efektler, `motion.js` `<html>` öğesine `mo-on` sınıfını ekledikten sonra başlar. Betik yüklenmez veya hata verirse sayfa hareketsiz ve tamamen görünür kalır. Sabitlenen bölümler de ancak kendi kurulumları başarılı olursa (`st-on`, `hs-on`) sabitlenir. Mevcut `js-fallback` güvenlik ağı aynen korunur.
+- Ziyaretçinin cihazında `prefers-reduced-motion` açıksa seviye ne olursa olsun tüm efektler kapalıdır ve içerik tam görünür.
+
+**Temaya özel karakter:** Her tema hareketini `assets/style.css` içinde `--m-*` değişkenleriyle tanımlar: eğri (`--m-ease`, `--m-scroll-ease`), süre (`--m-dur`), perde şekli (`--m-clip-from` / `--m-clip-to`), hero uzaklaşması (`--m-hero-zoom`, `--m-hero-lift`, `--m-hero-range`), galeri temposu (`--m-hs-pace`) vb. Flora yumuşak ve süzülen (kemer biçimli perde, uzun eğriler); Motor Usta keskin silme ve kayma (logodaki eğik çizgiyle aynı açıda perde, kısa ve sert eğriler, adımlar yandan kayar); Lezzet yavaş ve sinematik (ortadan açılan sinema perdesi, uzun giriş-çıkış eğrileri, yavaş yakınlaşan görseller).
 
 ## Yeni demo üretme süreci
 

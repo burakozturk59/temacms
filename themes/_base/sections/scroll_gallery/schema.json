@@ -1,0 +1,20 @@
+{
+  "label": "Yatay kaydırmalı galeri",
+  "description": "Bölüm ekrana sabitlenir; aşağı kaydırdıkça kartlar yatayda akar. Mobilde kartlar alt alta sıralanır.",
+  "icon": "grid",
+  "fields": [
+    {"name": "eyebrow", "type": "text", "label": "Üst etiket"},
+    {"name": "title", "type": "text", "label": "Başlık", "help": "Bir kelimeyi vurgulamak için yıldız içine alın: *taze*"},
+    {"name": "subtitle", "type": "textarea", "label": "Alt başlık", "wide": true},
+    {"name": "card_size", "type": "select", "label": "Kart boyutu", "options": {"normal": "Normal", "large": "Büyük", "tall": "Dikey (portre)"}, "default": "normal"},
+    {"name": "items", "type": "repeater", "label": "Kartlar", "item_label": "Kart", "fields": [
+      {"name": "image", "type": "image", "label": "Görsel"},
+      {"name": "tag", "type": "text", "label": "Küçük etiket", "placeholder": "Yeni, ₺850, 2. adım..."},
+      {"name": "title", "type": "text", "label": "Başlık"},
+      {"name": "text", "type": "textarea", "label": "Kısa metin", "wide": true},
+      {"name": "url", "type": "url", "label": "Bağlantı (isteğe bağlı)"}
+    ]},
+    {"name": "button_text", "type": "text", "label": "Son kart buton yazısı", "help": "Doluysa galerinin sonuna bir yönlendirme kartı eklenir."},
+    {"name": "button_url", "type": "url", "label": "Son kart buton adresi"}
+  ]
+}

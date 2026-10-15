@@ -76,3 +76,17 @@ h3{font-size:1.45rem;letter-spacing:.01em}
   .theme-tamirci.header-overlay .site-header:not(.scrolled){background:linear-gradient(180deg,rgba(11,15,20,.75),transparent);border-bottom-color:transparent}
 }
 .theme-tamirci .hero-cover .hl,.theme-tamirci .page-header.has-bg .hl{color:var(--c-primary)}
+
+/* motion character: sharp wipes and slides. Short snappy curves, a skewed curtain like the logo mark, steps slide in sideways */
+.theme-tamirci{--m-ease:cubic-bezier(.77,0,.18,1);--m-scroll-ease:cubic-bezier(.7,0,.3,1);--m-dur:.55s;--m-step-from:translate3d(-32px,0,0);
+  --m-hero-range:.7;--m-hero-zoom:.035;--m-hero-lift:130px;--m-hero-round:6px;
+  --m-clip-from:polygon(0 0,0 0,-18% 100%,0 100%);--m-clip-to:polygon(0 0,118% 0,100% 100%,0 100%);--m-clip-range:entry 25% cover 40%;
+  --m-swap-opacity:1;--m-swap-scale:1;--m-swap-clip:polygon(0 0,0 0,-18% 100%,0 100%);
+  --m-tf-dim:.12;--m-tf-sharp:3;--m-hs-pace:.85;--m-inertia:.16}
+.theme-tamirci .story-label,.theme-tamirci .hs-meta{font-family:var(--f-heading);font-size:.95rem;letter-spacing:.1em}
+.theme-tamirci .story-step h3,.theme-tamirci .tf-text{text-transform:uppercase;line-height:1}
+.theme-tamirci .story-bar{height:5px}
+.theme-tamirci .hs-card{border:0;border-top:4px solid var(--c-primary)}
+.theme-tamirci .hs-tag{border-radius:2px}
+.theme-tamirci .hs-cta{text-transform:uppercase;letter-spacing:.04em}
+.theme-tamirci .story-count{border-radius:2px}

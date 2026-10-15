@@ -518,3 +518,166 @@ a.info-row:hover{border-color:var(--c-primary)}
   .cta-box{flex-direction:column;align-items:flex-start}
   .price-item img{width:60px;height:60px}
 }
+
+/* ================= Scroll motion (Ayarlar → Hareket) =================
+   Level classes on <body>: motion-off | motion-subtle | motion-rich (+ motion-inertia).
+   Effects only run after motion.js adds html.mo-on, so if the script fails the page stays static and fully visible.
+   html.mo-native: CSS scroll timelines drive the progress values. html.mo-fallback: motion.js writes them (IntersectionObserver + rAF).
+   Only transform, opacity and clip-path are animated. Themes set their own character with the --m-* variables. */
+@property --hero-p{syntax:"<number>";inherits:true;initial-value:0}
+@property --tf-p{syntax:"<number>";inherits:true;initial-value:0}
+@property --hs-p{syntax:"<number>";inherits:true;initial-value:0}
+:root{
+  --m-amt:1;                       /* intensity; Zengin raises it */
+  --m-ease:var(--ease-out);        /* class-triggered transitions */
+  --m-scroll-ease:linear;          /* scroll-linked progress curve */
+  --m-dur:.9s;
+  --m-step-from:translate3d(0,18px,0);
+  --m-hero-range:.85;              /* hero exit spans this many viewport heights */
+  --m-hero-zoom:.05;               /* how far the hero recedes */
+  --m-hero-lift:90px;              /* how far hero content rises */
+  --m-hero-round:28px;
+  --m-clip-from:inset(100% 0 0 0); /* image curtain */
+  --m-clip-to:inset(0 0 0 0);
+  --m-clip-range:entry 5% cover 42%;
+  --m-swap-opacity:0;--m-swap-scale:1.06;--m-swap-clip:inset(0 0 0 0); /* pinned story image change */
+  --m-tf-dim:.16;--m-tf-sharp:1;--m-tf-range:cover 12% cover 52%;
+  --m-hs-pace:1;                   /* vertical scroll per pixel of horizontal travel */
+  --m-inertia:.1;
+}
+.motion-rich{--m-amt:1.7}
+@keyframes mo-hero{from{--hero-p:0}to{--hero-p:1}}
+@keyframes mo-tf{from{--tf-p:0}to{--tf-p:1}}
+@keyframes mo-hs{from{--hs-p:0}to{--hs-p:1}}
+@keyframes mo-curtain{from{clip-path:var(--m-clip-from)}to{clip-path:var(--m-clip-to)}}
+
+/* "Kapalı": no intro, reveal or scroll effects; content is simply there */
+.motion-off .reveal{opacity:1;transform:none;filter:none;transition:none}
+.intro-pending .motion-off main>.hero:first-child .hero-content,.intro-pending .motion-off main>.hero:first-child .hero-media{opacity:1}
+.motion-off .hl::after{clip-path:none;animation:none}
+.motion-off img.lazy-fade{opacity:1;transition:none}
+.motion-off .split-media .img-main,.motion-off .cta-box.has-bg{animation:none}
+
+/* ---------- Pinned story ---------- */
+.story-media{display:none}
+.story-steps{list-style:none;margin:0;padding:0;display:grid;gap:clamp(44px,6vw,88px)}
+.story-step{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,72px);align-items:center}
+.story-img-right .story-step-media{order:2}
+.story-step-media{margin:0;aspect-ratio:4/3;border-radius:var(--radius);overflow:hidden;background:var(--c-surface)}
+.story-step-media img{width:100%;height:100%;object-fit:cover}
+.story-label{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--c-muted)}
+.story-no{font-family:var(--f-heading);font-size:1.05rem;letter-spacing:0;color:var(--c-primary);font-variant-numeric:tabular-nums lining-nums}
+.story-step h3{font-size:clamp(1.5rem,2.6vw,2.25rem);margin-bottom:.4em}
+.story-step p{color:var(--c-muted);font-size:1.05rem;max-width:520px;margin:0}
+.story-frame{position:relative;height:100%;border-radius:var(--radius);overflow:hidden;background:var(--c-surface);isolation:isolate}
+.story-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.story-img:not(.is-active){opacity:0}
+.story-count{position:absolute;left:18px;bottom:22px;z-index:3;padding:6px 12px;border-radius:99px;font:600 .8rem/1.2 var(--f-body);font-variant-numeric:tabular-nums;color:var(--c-text);
+  background:color-mix(in srgb,var(--c-bg) 82%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.story-bar{position:absolute;left:0;right:0;bottom:0;height:3px;z-index:3;background:rgba(255,255,255,.28)}
+.story-bar i{display:block;height:100%;background:var(--c-primary);transform-origin:0 50%;transform:scaleX(calc((var(--st-i,0) + 1) / var(--n,1)));transition:transform var(--m-dur) var(--m-ease)}
+
+/* ---------- Horizontal gallery ---------- */
+.hs-track{list-style:none;margin:0 auto;padding:0 var(--gutter);max-width:var(--container);display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:clamp(16px,2vw,24px)}
+.hs-card{display:flex;flex-direction:column;height:100%;text-decoration:none;color:inherit;border-radius:var(--radius);overflow:hidden;background:var(--c-bg);border:1px solid var(--c-border);transition:transform .45s var(--ease),box-shadow .45s var(--ease)}
+.bg-light .hs-card{background:var(--c-bg)}
+.bg-dark .hs-card,.bg-primary .hs-card{background:var(--c-surface)}
+a.hs-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover)}
+.hs-img{display:block;aspect-ratio:4/3;overflow:hidden;background:var(--c-surface)}
+.hs-tall .hs-img{aspect-ratio:3/4}
+.hs-large .hs-img{aspect-ratio:16/10}
+.hs-img img{width:100%;height:100%;object-fit:cover;transition:transform 1s var(--ease-out)}
+a.hs-card:hover .hs-img img{transform:scale(1.04)}
+.hs-body{display:block;padding:20px 22px 24px}
+.hs-meta{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:.76rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--c-muted)}
+.hs-no{color:var(--c-primary);font-variant-numeric:tabular-nums lining-nums}
+.bg-primary .hs-no{color:inherit}
+.hs-tag{padding:3px 10px;border-radius:99px;border:1px solid var(--c-border);letter-spacing:.06em}
+.hs-card h3{margin-bottom:.3em}
+.hs-card p{margin:0;color:var(--c-muted);font-size:.95rem}
+.hs-cta{align-items:center;justify-content:center;gap:18px;min-height:220px;padding:32px;text-align:center;border:0;background:var(--c-primary);color:var(--c-on-primary);
+  font:var(--heading-weight) clamp(1.35rem,2vw,1.8rem)/1.2 var(--f-heading);letter-spacing:var(--heading-tracking)}
+.bg-primary .hs-cta{background:var(--c-on-primary);color:var(--c-primary)}
+.hs-cta .icon{transition:transform .35s var(--ease)}
+.hs-cta:hover .icon{transform:translateX(6px)}
+.hs-foot{display:none}
+.hs-progress{height:2px;border-radius:2px;overflow:hidden;background:var(--c-border)}
+.hs-progress i{display:block;height:100%;background:var(--c-primary);transform-origin:0 50%;transform:scaleX(var(--hs-p))}
+.bg-primary .hs-progress i{background:currentColor}
+
+/* ---------- Text that fills while scrolling ---------- */
+.textfill .container{max-width:1080px}
+.tf-text{margin:0;font-family:var(--f-heading);font-weight:var(--heading-weight);font-size:clamp(1.9rem,4.2vw,3.4rem);line-height:1.2;letter-spacing:var(--heading-tracking);color:var(--c-heading,var(--c-text));text-wrap:pretty}
+.tf-large .tf-text{font-size:clamp(2.3rem,5.8vw,4.8rem);line-height:1.08}
+.tf-center{text-align:center}
+.tf-hl{color:var(--hl-color,var(--c-primary));font-style:var(--hl-style,normal)}
+.bg-dark .tf-hl,.bg-primary .tf-hl{color:inherit;text-decoration:underline;text-decoration-color:var(--c-accent);text-decoration-thickness:.06em;text-underline-offset:.14em}
+.tf-foot{display:flex;flex-wrap:wrap;align-items:center;gap:18px 32px;margin-top:clamp(28px,4vw,48px)}
+.tf-center .tf-foot{justify-content:center}
+.tf-caption{color:var(--c-muted);font-weight:500}
+
+/* ---------- Effects (only with motion on and no reduced-motion preference) ---------- */
+@media (prefers-reduced-motion:no-preference){
+  /* hero recedes, its content fades and rises */
+  .mo-on main>.hero:first-child{transform-origin:50% 0;transform:scale(calc(1 - var(--m-hero-zoom) * var(--m-amt) * var(--hero-p)))}
+  .mo-on main>.hero-cover:first-child{clip-path:inset(0 round calc(var(--hero-p) * var(--m-hero-round)))}
+  .mo-on main>.hero:first-child>.hero-inner{opacity:calc(1 - var(--hero-p) * 1.15);transform:translate3d(0,calc(var(--hero-p) * var(--m-hero-lift) * var(--m-amt) * -1),0)}
+  .mo-native main>.hero:first-child{animation:mo-hero linear both;animation-timeline:scroll(root);animation-range:0 calc(var(--m-hero-range) * 100vh)}
+
+  /* image curtain */
+  .mo-native .mo-clip{animation:mo-curtain linear both;animation-timeline:view();animation-range:var(--m-clip-range);animation-timing-function:var(--m-scroll-ease)}
+  .mo-native .split-media .img-main.mo-clip{animation:parallax linear both,mo-curtain linear both;animation-timeline:view(),view();animation-range:entry 0% exit 100%,var(--m-clip-range);animation-timing-function:linear,var(--m-scroll-ease)}
+  .mo-fallback .mo-clip{clip-path:var(--m-clip-from);transition:clip-path calc(var(--m-dur) * 1.4) var(--m-ease),transform 1s var(--ease-out)}
+  .mo-fallback .mo-clip.mo-in{clip-path:var(--m-clip-to)}
+
+  /* page background deepens while a dark section fills the screen (motion.js sets the opacity) */
+  .mo-veil{position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--c-dark);opacity:0;transition:opacity calc(var(--m-dur) * .5) linear}
+
+  /* words go from faint to full colour */
+  .mo-on .tf-w{--w:clamp(0,calc((var(--tf-p) * (var(--n) + 4) - var(--i) - 1) * var(--m-tf-sharp)),1);opacity:calc(var(--m-tf-dim) + (1 - var(--m-tf-dim)) * var(--w))}
+  .mo-on .motion-rich .tf-w{display:inline-block;transform:translate3d(0,calc((1 - var(--w)) * .22em),0)}
+  .mo-native .tf-text{animation:mo-tf linear both;animation-timeline:view();animation-range:var(--m-tf-range)}
+}
+
+/* pinned layouts: desktop only; phones and tablets keep a plain vertical flow */
+@media (min-width:861px) and (prefers-reduced-motion:no-preference){
+  .mo-on .story.st-on .story-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,6vw,96px);align-items:start}
+  .mo-on .story-img-right.st-on .story-media{order:2}
+  .mo-on .st-on .story-media{display:block;position:sticky;top:calc(var(--header-h) + 5vh);height:calc(90vh - var(--header-h))}
+  .mo-on .st-on .story-steps{gap:0}
+  .mo-on .st-on .story-step{display:flex;align-items:center;min-height:calc(90vh - var(--header-h));opacity:.22;transform:var(--m-step-from);transition:opacity var(--m-dur) var(--m-ease),transform var(--m-dur) var(--m-ease)}
+  .mo-on .st-on .story-step.is-active{opacity:1;transform:none}
+  .mo-on .st-on .story-step-media{display:none}
+  .mo-on .st-on .story-img{opacity:var(--m-swap-opacity);transform:scale(var(--m-swap-scale));clip-path:var(--m-swap-clip);z-index:1;
+    transition:opacity var(--m-dur) var(--m-ease) var(--m-dur),transform calc(var(--m-dur) * 1.6) var(--m-ease) var(--m-dur),clip-path var(--m-dur) var(--m-ease) var(--m-dur)}
+  .mo-on .st-on .story-img.is-active{z-index:2;opacity:1;transform:scale(1);clip-path:var(--m-clip-to);transition-delay:0s}
+
+  .mo-on .hscroll.hs-on{padding:0;height:calc(100vh + var(--hs-dist,0px) * var(--m-hs-pace))}
+  .mo-on .hs-on .hs-sticky{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:clamp(20px,3.5vh,40px);padding-top:var(--header-h)}
+  .mo-on .hs-on .section-head{margin-bottom:0}
+  .mo-on .hs-on .hs-track{display:flex;width:max-content;max-width:none;margin:0;padding:0 max(var(--gutter),calc((100% - var(--container)) / 2 + var(--gutter)));transform:translate3d(calc(var(--hs-dist,0px) * var(--hs-p) * -1),0,0);will-change:transform}
+  .mo-on .hs-on .hs-viewport{width:100%}
+  .mo-on .hs-on .hs-item{flex:0 0 var(--hs-w,clamp(280px,27vw,390px))}
+  .mo-on .hs-large.hs-on .hs-item{--hs-w:clamp(340px,40vw,600px)}
+  .mo-on .hs-tall.hs-on .hs-item{--hs-w:clamp(230px,21vw,320px)}
+  .mo-on .hs-on .hs-img{max-height:calc(100vh - var(--header-h) - 330px)}
+  .mo-on .hs-on .hs-cta{min-height:100%}
+  .mo-on .hs-on .hs-foot{display:block}
+  .mo-native .hscroll.hs-on{animation:mo-hs linear both;animation-timeline:view();animation-range:contain 0% contain 100%}
+}
+
+@media (max-width:860px){
+  .story-step{grid-template-columns:minmax(0,1fr);gap:16px}
+  .story-img-right .story-step-media{order:0}
+  .story-steps{gap:36px}
+  .story-step h3{font-size:1.4rem}
+  .story-step p{font-size:.98rem}
+  .hs-track{padding:0 var(--gutter);gap:14px}
+  .hs-tall .hs-img{aspect-ratio:1}
+  .tf-text{font-size:clamp(1.65rem,7.4vw,2.3rem)}
+  .tf-large .tf-text{font-size:clamp(2rem,9.6vw,3rem)}
+}
+@media (prefers-reduced-motion:reduce){
+  .mo-veil{display:none}
+  .mo-clip,.tf-text,.hscroll,main>.hero:first-child{animation:none!important}
+}

@@ -20,7 +20,7 @@ $slug = Theme::active();
 <?= Theme::headAssets() ?>
 <?= Theme::preloadTag() ?>
 </head>
-<body class="theme-<?= e($slug) ?><?= mobile_app_enabled() ? ' has-app' : '' ?><?= !empty($meta['overlay']) ? ' header-overlay' : '' ?>">
+<body class="theme-<?= e($slug) ?><?= mobile_app_enabled() ? ' has-app' : '' ?><?= !empty($meta['overlay']) ? ' header-overlay' : '' ?> <?= e(motion_classes()) ?>">
 <?= Seo::analyticsBody() ?>
 <a class="skip" href="#main">İçeriğe geç</a>
 <?php if (class_exists('Site', false) && Site::maintenance() && Auth::check()): ?>
@@ -36,5 +36,6 @@ $slug = Theme::active();
 <?php endif; ?>
 <script src="<?= e(url('themes/_base/assets/app.js')) ?>?v=<?= APP_VERSION ?>" defer></script>
 <script src="<?= e(url('themes/_base/assets/base.js')) ?>?v=<?= APP_VERSION ?>" defer></script>
+<?php if (!str_contains(motion_classes(), 'motion-off')): ?><script src="<?= e(url('themes/_base/assets/motion.js')) ?>?v=<?= APP_VERSION ?>" defer></script><?php endif; ?>
 </body>
 </html>
