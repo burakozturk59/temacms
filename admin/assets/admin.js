@@ -289,6 +289,15 @@
     if (h) $$('[data-tab]', t).find(b => b.dataset.tab === h)?.click();
   });
 
+  /* ---------- character counters (SEO title / description) ---------- */
+  $$('[data-count]').forEach(el => {
+    const max = +el.dataset.count, out = document.createElement('div');
+    out.className = 'char-count';
+    el.insertAdjacentElement('afterend', out);
+    const upd = () => { const n = el.value.length; out.textContent = n + ' / ' + max; out.classList.toggle('warn', n > max * .9 && n <= max); out.classList.toggle('bad', n > max); };
+    el.addEventListener('input', upd); upd();
+  });
+
   /* ---------- copy ---------- */
   document.addEventListener('click', e => {
     const c = e.target.closest('[data-copy]');

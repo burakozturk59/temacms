@@ -1,6 +1,6 @@
 <section id="<?= e($section_id) ?>" class="section hours <?= e(section_bg($s)) ?>">
   <div class="container split">
-    <?php if (!empty($s['image'])): ?><div class="split-media reveal"><img class="img-main" src="<?= e(img($s['image'])) ?>" alt="" loading="lazy"></div><?php endif; ?>
+    <?php if (!empty($s['image'])): ?><div class="split-media reveal"><?= img_tag($s['image'], '', '(max-width: 860px) 100vw, 45vw', ['class' => 'img-main']) ?></div><?php endif; ?>
     <div class="split-content reveal">
       <?php if (!empty($s['eyebrow'])): ?><span class="eyebrow"><?= e($s['eyebrow']) ?></span><?php endif; ?>
       <?php if (!empty($s['title'])): ?><h2><?= e($s['title']) ?></h2><?php endif; ?>

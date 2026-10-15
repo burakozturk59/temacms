@@ -13,7 +13,29 @@
     "social_facebook": "https://facebook.com/",
     "header_cta_text": "Rezervasyon",
     "header_cta_url": "/rezervasyon",
-    "app_name": "Lezzet"
+    "app_name": "Lezzet",
+    "biz_city": "İzmir",
+    "biz_district": "Konak",
+    "biz_price_range": "₺₺₺",
+    "biz_lat": "38.4380",
+    "biz_lng": "27.1430",
+    "biz_hours": [
+      {
+        "days": "Mo-Th",
+        "opens": "12:00",
+        "closes": "23:00"
+      },
+      {
+        "days": "Fr-Sa",
+        "opens": "12:00",
+        "closes": "01:00"
+      },
+      {
+        "days": "Su",
+        "opens": "11:00",
+        "closes": "23:00"
+      }
+    ]
   },
   "menus": {
     "header": [

@@ -1,4 +1,10 @@
-<?php /** @var array $rows */ ?>
+<?php /** @var array $rows @var int $pending */ ?>
+<?php if ($pending): ?>
+<div class="alert alert-info optimize-bar">
+  <span><strong><?= $pending ?> görsel</strong> henüz optimize edilmemiş. WebP ve farklı boyutlar oluşturulursa sayfalar daha hızlı açılır (Google sıralamasında etkili).</span>
+  <form method="post" action="<?= e(admin_url('media/optimize')) ?>" class="inline"><?= csrf_field() ?><button class="btn btn-primary btn-sm" data-loading="Optimize ediliyor…">Görselleri optimize et</button></form>
+</div>
+<?php endif; ?>
 <form class="card dropzone" method="post" action="<?= e(admin_url('media/upload')) ?>" enctype="multipart/form-data" data-dropzone>
   <?= csrf_field() ?>
   <input type="hidden" name="_redirect" value="1">

@@ -4,7 +4,7 @@
     <div class="card-grid cols-4">
       <?php foreach ($s['items'] ?? [] as $m): ?>
         <div class="member reveal">
-          <div class="member-photo"><?php if (!empty($m['photo'])): ?><img src="<?= e(img($m['photo'])) ?>" alt="<?= e($m['name'] ?? '') ?>" loading="lazy"><?php endif; ?></div>
+          <div class="member-photo"><?php if (!empty($m['photo'])): ?><?= img_tag($m['photo'], (string)($m['name'] ?? ''), '(max-width: 560px) 60vw, 25vw') ?><?php endif; ?></div>
           <h3><?= e($m['name'] ?? '') ?></h3><p><?= e($m['role'] ?? '') ?></p>
         </div>
       <?php endforeach; ?>

@@ -10,7 +10,7 @@ $related = array_filter(items($coll['key'], 4), fn($r) => $r['id'] !== $item['id
   <div class="container">
     <nav class="breadcrumb"><a href="<?= e(url('')) ?>">Ana sayfa</a> / <span><?= e($coll['label']) ?></span> / <span><?= e($item['title']) ?></span></nav>
     <div class="item-grid">
-      <div class="item-media"><?php if ($image): ?><img src="<?= e(img($image)) ?>" alt="<?= e($item['title']) ?>"><?php endif; ?></div>
+      <div class="item-media"><?php if ($image): preload_image($image, '(max-width: 860px) 100vw, 50vw'); ?><?= img_tag($image, $item['title'], '(max-width: 860px) 100vw, 50vw', ['loading' => 'eager', 'fetchpriority' => 'high']) ?><?php endif; ?></div>
       <div class="item-body">
         <?php if (!empty($d['category'])): ?><span class="eyebrow"><?= e($d['category']) ?></span><?php endif; ?>
         <h1><?= e($item['title']) ?></h1>
@@ -41,7 +41,7 @@ $related = array_filter(items($coll['key'], 4), fn($r) => $r['id'] !== $item['id
     <div class="card-grid cols-3 m-carousel">
       <?php foreach (array_slice($related, 0, 3) as $r): ?>
         <a class="card item-card" href="<?= e(item_url($coll['key'], $r)) ?>">
-          <?php if (!empty($r['data']['image'])): ?><div class="card-img"><img src="<?= e(img($r['data']['image'])) ?>" alt="" loading="lazy"></div><?php endif; ?>
+          <?php if (!empty($r['data']['image'])): ?><div class="card-img"><?= img_tag($r['data']['image'], $r['title'], '(max-width: 860px) 82vw, 33vw') ?></div><?php endif; ?>
           <div class="card-body"><h3><?= e($r['title']) ?></h3><?php if (!empty($r['data']['price'])): ?><span class="price"><?= e($r['data']['price']) ?></span><?php endif; ?></div>
         </a>
       <?php endforeach; ?>
