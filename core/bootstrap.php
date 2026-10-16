@@ -12,25 +12,7 @@ define('APP_VERSION', '1.5.0');
 mb_internal_encoding('UTF-8');
 date_default_timezone_set('Europe/Istanbul');
 
-require CORE . '/helpers.php';
-require CORE . '/DB.php';
-require CORE . '/Settings.php';
-require CORE . '/Auth.php';
-require CORE . '/Theme.php';
-require CORE . '/Fields.php';
-require CORE . '/Media.php';
-require CORE . '/Mailer.php';
-require CORE . '/Importer.php';
-require CORE . '/Exporter.php';
-require CORE . '/Schema.php';
-require CORE . '/DemoPreview.php';
-require CORE . '/Seo.php';
-require CORE . '/SeoAnalyzer.php';
-require CORE . '/SeoAudit.php';
-require CORE . '/Privacy.php';
-require CORE . '/Revisions.php';
-require CORE . '/Redirects.php';
-require CORE . '/Sitemap.php';
+require CORE . '/load.php';
 
 $config = is_file(CONFIG_FILE) ? require CONFIG_FILE : null;
 define('INSTALLED', is_array($config) && is_file(STORAGE . '/installed.lock'));
