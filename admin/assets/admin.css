@@ -473,3 +473,15 @@ body.install,body.login{background:radial-gradient(1200px 600px at 10% -10%,#e0e
 .backup-list summary::-webkit-details-marker{display:none}
 .backup-restore{display:flex;gap:8px;margin-top:8px}
 @media (max-width:640px){.update-head{flex-direction:column}}
+
+/* ---------- demo sync ---------- */
+.sync-list{list-style:none;margin:0;padding:0}
+.sync-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border);flex-wrap:wrap}
+.sync-list li:first-child{border-top:0}
+.sync-list .check{display:flex;gap:10px;align-items:flex-start}
+.sync-list .check span{display:grid}
+.sync-actions{display:flex;gap:6px;flex-wrap:wrap}
+.sync-form .sticky-save{display:flex;justify-content:flex-end;align-items:center;gap:16px;flex-wrap:wrap}
+.theme-changelog{margin:10px 0 0;padding:10px 12px;border-radius:9px;background:#fafafa;border:1px solid var(--border);font-size:13px}
+.theme-changelog p{margin:0 0 4px}
+.theme-changelog p:last-child{margin:0}

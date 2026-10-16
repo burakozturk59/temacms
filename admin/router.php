@@ -68,6 +68,8 @@ match (true) {
     $route === 'themes' && !isset($seg[1]) => Admin::themes(),
     $route === 'themes' && $seg[1] === 'activate' && is_post() => Admin::themeActivate(),
     $route === 'themes' && $seg[1] === 'export' && is_post() => Admin::themeExport(),
+    $route === 'themes' && $seg[1] === 'sync' => Admin::themeSync(),
+    $route === 'themes' && $seg[1] === 'sync-dismiss' && is_post() => Admin::themeSyncDismiss(),
 
     $route === 'seo' && !isset($seg[1]) => Admin::seo(),
     $route === 'seo' && $seg[1] === 'analyze' && is_post() => Admin::seoAnalyze(),

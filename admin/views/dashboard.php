@@ -24,6 +24,10 @@
 <div class="alert alert-info update-banner"><span><strong>TemaCMS <?= e($upd['version']) ?> hazır.</strong> Yeni özellikler ve düzeltmeler içeriyor.</span><a class="btn btn-sm btn-primary" href="<?= e(admin_url('update')) ?>">Notları gör ve kur</a></div>
 <?php endif; ?>
 
+<?php if ($syncCount = DemoSync::pendingCount(Theme::active())): ?>
+<div class="alert alert-info update-banner"><span><strong>Temanızın demosunda <?= $syncCount ?> yeni içerik var.</strong> Yeni sayfa, bölüm veya öğeleri mevcut içeriğinizi değiştirmeden ekleyebilirsiniz.</span><a class="btn btn-sm btn-primary" href="<?= e(admin_url('themes/sync')) ?>">İncele</a></div>
+<?php endif; ?>
+
 <div class="stats">
   <a class="stat" href="<?= e(admin_url('pages')) ?>"><span><?= $stats['pages'] ?></span>Sayfa</a>
   <a class="stat" href="<?= e(admin_url('items/' . array_key_first(Theme::collections() ?: ['x' => 1]))) ?>"><span><?= $stats['items'] ?></span>Koleksiyon öğesi</a>

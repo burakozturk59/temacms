@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * "Demodan içerik al": finds what the active theme's demo.json has that this site does not, and adds picked parts
  * without touching existing content. New pages and items arrive as drafts, new sections hidden.
- * Demo sections are matched by their uid; sections from installs older than uids match by type at the same index.
+ * Demo sections are matched by their uid; sections from installs older than uids are matched in order by type.
  */
 final class DemoSync
 {
@@ -39,15 +39,14 @@ final class DemoSync
                 continue;
             }
             $site = $pages[$pslug];
+            $adopted = array_flip(self::legacyMatches($site['sections'], $dsecs, $siteUids));
             $prev = null;
-            foreach ($dsecs as $i => $sec) {
+            foreach ($dsecs as $sec) {
                 $uid = $sec['uid'] ?? null;
                 if (!valid_section_uid($uid)) {
                     continue;
                 }
-                $legacy = $site['sections'][$i] ?? null;
-                $present = isset($siteUids[$uid])
-                    || ($legacy && !valid_section_uid($legacy['uid'] ?? null) && ($legacy['type'] ?? '') === $sec['type']);
+                $present = isset($siteUids[$uid]) || isset($adopted[$uid]);
                 if (!$present && !isset($dismissed["section:$uid"])) {
                     $title = nohl((string)($sec['data']['title'] ?? ''));
                     $out['sections'][] = [
@@ -70,6 +69,38 @@ final class DemoSync
                     continue;
                 }
                 $out['items'][] = ['collection' => (string)$coll, 'slug' => $islug, 'title' => (string)$row['title']];
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * Sections saved before uids existed, matched to demo sections in order by type, so a demo section
+     * inserted in between does not shift the rest.
+     * @param array<string,true> $siteUids uids already used anywhere on the site
+     * @return array<int,string> site section index => demo uid
+     */
+    private static function legacyMatches(array $siteSections, array $demoSections, array $siteUids): array
+    {
+        $legacy = [];
+        foreach ($siteSections as $i => $x) {
+            if (!valid_section_uid($x['uid'] ?? null)) {
+                $legacy[] = [$i, (string)($x['type'] ?? '')];
+            }
+        }
+        $out = [];
+        $cursor = 0;
+        foreach ($demoSections as $sec) {
+            $uid = $sec['uid'] ?? null;
+            if (!valid_section_uid($uid) || isset($siteUids[$uid])) {
+                continue;
+            }
+            for ($k = $cursor; $k < count($legacy); $k++) {
+                if ($legacy[$k][1] === ($sec['type'] ?? '')) {
+                    $out[$legacy[$k][0]] = $uid;
+                    $cursor = $k + 1;
+                    break;
+                }
             }
         }
         return $out;
@@ -123,10 +154,20 @@ final class DemoSync
             }
         }
         $demoSections = [];
+        $demoByPage = [];
+        $siteUids = [];
         foreach ($demo['pages'] ?? [] as $dp) {
+            $demoByPage[slugify((string)($dp['slug'] ?? $dp['title'] ?? ''))] = $dp['sections'] ?? [];
             foreach ($dp['sections'] ?? [] as $sec) {
                 if (valid_section_uid($sec['uid'] ?? null)) {
                     $demoSections[$sec['uid']] = $sec;
+                }
+            }
+        }
+        foreach (DB::all('SELECT sections FROM {pages}') as $p) {
+            foreach (json_decode((string)$p['sections'], true) ?: [] as $sec) {
+                if (valid_section_uid($sec['uid'] ?? null)) {
+                    $siteUids[$sec['uid']] = true;
                 }
             }
         }
@@ -137,6 +178,10 @@ final class DemoSync
             }
             Revisions::snapshot('page', (int)$page['id'], $page);
             $sections = json_decode((string)$page['sections'], true) ?: [];
+            // legacy sections take the uid of the demo section they match, so new ones land next to their demo neighbours
+            foreach (self::legacyMatches($sections, $demoByPage[$pslug] ?? [], $siteUids) as $i => $uid) {
+                $sections[$i] = ['uid' => $uid] + $sections[$i];
+            }
             foreach ($list as $s) {
                 $new = $imp->prepare($demoSections[$s['uid']]);
                 $new['hidden'] = true;

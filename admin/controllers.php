@@ -710,6 +710,37 @@ final class Admin
         redirect(admin_url('themes'));
     }
 
+    /* ---------- demo sync ---------- */
+
+    public static function themeSync(): never
+    {
+        $slug = Theme::active();
+        if (is_post()) {
+            try {
+                $log = DemoSync::apply($slug, (array)($_POST['pick'] ?? []), !empty($_POST['download_images']));
+                flash($log ? 'success' : 'error', $log ? implode(' · ', $log) . '. Kontrol edip yayınlayabilirsiniz.' : 'Eklenecek bir şey seçilmedi.');
+            } catch (Throwable $ex) {
+                flash('error', $ex->getMessage());
+            }
+            redirect(admin_url('themes/sync'));
+        }
+        try {
+            $diff = DemoSync::diff($slug);
+        } catch (Throwable $ex) {
+            flash('error', $ex->getMessage());
+            redirect(admin_url('themes'));
+        }
+        $meta = Theme::meta($slug);
+        self::view('demo_sync', compact('diff', 'slug', 'meta'), 'Demodan içerik al');
+    }
+
+    public static function themeSyncDismiss(): never
+    {
+        DemoSync::dismiss(Theme::active(), (array)($_POST['keys'] ?? []));
+        flash('success', 'Bu içerik bir daha önerilmeyecek.');
+        redirect(admin_url('themes/sync'));
+    }
+
     /* ---------- updates ---------- */
 
     private static function updater(): Updater

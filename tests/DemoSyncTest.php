@@ -90,6 +90,26 @@ return [
         }
         eq([], DemoSync::diff($slug)['sections']);
     },
+    'legacy_install_with_inserted_demo_section' => function () {
+        $slug = sync_setup();
+        foreach (['ana', 'hakkimizda'] as $p) {
+            $s = array_map(function ($x) { unset($x['uid']); return $x; }, page_sections($p));
+            DB::query('UPDATE {pages} SET sections = ? WHERE slug = ?', [json_encode($s), $p]);
+        }
+        $d = sync_demo();
+        array_unshift($d['pages'][0]['sections'], ['uid' => 's_00000000f0', 'type' => 'stats', 'data' => []]);
+        set_demo($slug, $d);
+        eq(['s_00000000f0'], array_column(DemoSync::diff($slug)['sections'], 'uid'));
+    },
+    'legacy_apply_places_section_and_adopts_uids' => function () {
+        $slug = sync_setup();
+        $s = array_map(function ($x) { unset($x['uid']); return $x; }, page_sections('ana'));
+        DB::query("UPDATE {pages} SET sections = ? WHERE slug = 'ana'", [json_encode($s)]);
+        set_demo($slug, grown_demo());
+        DemoSync::apply($slug, ['sections' => ['s_00000000ff']], false);
+        eq(['s_000000000a', 's_00000000ff', 's_000000000b'], array_column(page_sections('ana'), 'uid'));
+        eq([], DemoSync::diff($slug)['sections']);
+    },
     'deleted_by_customer_is_listed' => function () {
         $slug = sync_setup();
         $s = page_sections('ana');
