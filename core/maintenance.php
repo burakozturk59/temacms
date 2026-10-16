@@ -1,8 +1,9 @@
 <?php
 /** Maintenance / "coming soon" page shown to visitors while Ayarlar → Bakım modu is on. */
 $siteTitle = (string)setting('site_title', '');
-$title = trim((string)setting('maintenance_title', '')) ?: 'Çok yakında';
-$message = trim((string)setting('maintenance_message', '')) ?: 'Sitemiz yenileniyor. Kısa süre sonra yeniden buradayız.';
+$updating = Updater::locked(ROOT);
+$title = $updating ? 'Kısa bir bakım yapıyoruz' : (trim((string)setting('maintenance_title', '')) ?: 'Çok yakında');
+$message = $updating ? 'Sitemiz güncelleniyor, birkaç dakika içinde yeniden buradayız.' : (trim((string)setting('maintenance_message', '')) ?: 'Sitemiz yenileniyor. Kısa süre sonra yeniden buradayız.');
 $logo = (string)setting('logo', '');
 $fav = (string)setting('favicon', '');
 $phone = (string)setting('phone', '');

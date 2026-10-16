@@ -23,7 +23,15 @@
           <?php endif; ?>
           <a class="btn btn-sm btn-ghost" href="<?= e(url('demolar/' . $t['slug'])) ?>" target="_blank">Canlı önizle ↗</a>
           <button type="button" class="btn btn-sm btn-primary" data-open="#import-<?= e($t['slug']) ?>">Demoyu kur</button>
+          <?php if ($isActive): $pending = DemoSync::pendingCount($t['slug']); ?>
+            <a class="btn btn-sm <?= $pending ? 'btn-primary' : 'btn-ghost' ?>" href="<?= e(admin_url('themes/sync')) ?>">Demodan içerik al<?= $pending ? ' (' . $pending . ' yeni)' : '' ?></a>
+          <?php endif; ?>
         </div>
+        <?php if (!empty($t['changelog']) && is_array($t['changelog'])): ?>
+          <div class="theme-changelog">
+            <?php foreach (array_slice($t['changelog'], 0, 3) as $c): ?><p><strong>v<?= e($c['version'] ?? '') ?></strong><?= !empty($c['date']) ? ' · ' . e(date('d.m.Y', strtotime((string)$c['date']))) : '' ?> — <?= e($c['notes'] ?? '') ?></p><?php endforeach; ?>
+          </div>
+        <?php endif; ?>
       </div>
       <div class="modal" id="import-<?= e($t['slug']) ?>" hidden>
         <form class="modal-box modal-sm" method="post" action="<?= e(admin_url('themes/activate')) ?>"><?= csrf_field() ?>

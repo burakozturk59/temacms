@@ -1,7 +1,14 @@
 {
   "name": "Motor Usta — Oto Servis",
   "category": "Tamirci / Oto servis",
-  "version": "1.0.0",
+  "version": "1.1.0",
+  "changelog": [
+    {
+      "version": "1.1.0",
+      "date": "2026-10-16",
+      "notes": "Demo bölümlerine kalıcı kimlik eklendi; sonraki demo güncellemeleri “Demodan içerik al” ile alınabilir."
+    }
+  ],
   "description": "Güçlü, endüstriyel ve güven veren oto servis teması. Hizmetler, süreç, ekip ve randevu formu içerir.",
   "schema_type": "AutoRepair",
   "options": {

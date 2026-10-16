@@ -287,7 +287,8 @@ final class Admin
             json_out(['error' => 'Hazır bölüm bulunamadı.'], 404);
         }
         $sec['data'] = Fields::sanitizeAll(self::sectionFields($schemas[$sec['type']]), $sec['data'] ?? []);
-        json_out(['html' => self::sectionCard('p' . bin2hex(random_bytes(4)), $schemas[$sec['type']], ['data' => $sec['data']], true)]);
+        // a demo preset keeps the demo section's uid, so "Demodan içerik al" knows the site already has it
+        json_out(['html' => self::sectionCard('p' . bin2hex(random_bytes(4)), $schemas[$sec['type']], ['data' => $sec['data'], 'uid' => $sec['uid'] ?? null], true)]);
     }
 
     public static function presetSave(): never
@@ -709,6 +710,167 @@ final class Admin
         redirect(admin_url('themes'));
     }
 
+    /* ---------- demo sync ---------- */
+
+    public static function themeSync(): never
+    {
+        $slug = Theme::active();
+        if (is_post()) {
+            try {
+                $log = DemoSync::apply($slug, (array)($_POST['pick'] ?? []), !empty($_POST['download_images']));
+                flash($log ? 'success' : 'error', $log ? implode(' · ', $log) . '. Kontrol edip yayınlayabilirsiniz.' : 'Eklenecek bir şey seçilmedi.');
+            } catch (Throwable $ex) {
+                flash('error', $ex->getMessage());
+            }
+            redirect(admin_url('themes/sync'));
+        }
+        try {
+            $diff = DemoSync::diff($slug);
+        } catch (Throwable $ex) {
+            flash('error', $ex->getMessage());
+            redirect(admin_url('themes'));
+        }
+        $meta = Theme::meta($slug);
+        self::view('demo_sync', compact('diff', 'slug', 'meta'), 'Demodan içerik al');
+    }
+
+    public static function themeSyncDismiss(): never
+    {
+        DemoSync::dismiss(Theme::active(), (array)(!empty($_POST['dismiss_all']) ? ($_POST['all_keys'] ?? []) : ($_POST['keys'] ?? [])));
+        flash('success', 'Bu içerik bir daha önerilmeyecek.');
+        redirect(admin_url('themes/sync'));
+    }
+
+    /* ---------- updates ---------- */
+
+    private static function updater(): Updater
+    {
+        return Updater::fromConfig($GLOBALS['config'] ?? []);
+    }
+
+    /** Whether the panel should ask for an update check in the background (feed configured, cache older than 12 h). */
+    public static function updateCheckDue(): bool
+    {
+        if (!Auth::isAdmin() || !self::updater()->configured()) {
+            return false;
+        }
+        $uc = Settings::get('update_cache');
+        return !is_array($uc) || time() - (int)($uc['checked_at'] ?? 0) > 43200;
+    }
+
+    /** Cached update state for the sidebar badge and dashboard card; never hits the network. */
+    public static function updateState(): ?array
+    {
+        $cache = Settings::get('update_cache');
+        $e = is_array($cache) ? ($cache['entry'] ?? null) : null;
+        return is_array($e) && version_compare((string)($e['version'] ?? '0'), APP_VERSION, '>') ? $e : null;
+    }
+
+    public static function update(): never
+    {
+        Auth::require(true);
+        $u = self::updater();
+        $entry = null;
+        $error = '';
+        if ($u->configured()) {
+            try {
+                $entry = $u->check();
+            } catch (Throwable $ex) {
+                $error = $ex->getMessage();
+            }
+        }
+        $cache = Settings::get('update_cache');
+        $checkedAt = is_array($cache) ? (int)($cache['checked_at'] ?? 0) : 0;
+        $backups = Backup::list(ROOT);
+        $configured = $u->configured();
+        $channel = $u->channel();
+        self::view('update', compact('entry', 'error', 'checkedAt', 'backups', 'configured', 'channel'), 'Güncellemeler');
+    }
+
+    public static function updateCheck(): never
+    {
+        Auth::require(true);
+        $json = str_contains((string)($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json');
+        try {
+            $u = self::updater();
+            if (!$u->configured()) {
+                throw new RuntimeException('Güncelleme kaynağı ayarlanmamış.');
+            }
+            $entry = $u->check(!$json || !empty($_POST['force']));
+            if ($json) {
+                json_out(['available' => (bool)$entry, 'version' => $entry['version'] ?? null]);
+            }
+            flash('success', $entry ? 'Yeni sürüm bulundu: TemaCMS ' . $entry['version'] : 'TemaCMS güncel (' . APP_VERSION . ').');
+        } catch (Throwable $ex) {
+            if ($json) {
+                json_out(['available' => false, 'error' => $ex->getMessage()], 200);
+            }
+            flash('error', $ex->getMessage());
+        }
+        redirect(admin_url('update'));
+    }
+
+    private static function confirmPassword(): bool
+    {
+        $u = DB::one('SELECT password FROM {users} WHERE id = ?', [(int)Auth::user()['id']]);
+        if (!$u || !password_verify((string)($_POST['password'] ?? ''), $u['password'])) {
+            flash('error', 'Parola hatalı. İşlem yapılmadı.');
+            return false;
+        }
+        return true;
+    }
+
+    public static function updateInstall(): never
+    {
+        Auth::require(true);
+        if (self::confirmPassword()) {
+            try {
+                $u = self::updater();
+                $entry = $u->check();
+                if (!$entry) {
+                    throw new RuntimeException('Kurulacak yeni sürüm yok.');
+                }
+                $res = $u->install($entry);
+                if ($res['health'] === 'unverified') {
+                    flash('error', 'TemaCMS ' . $res['version'] . ' kuruldu, ancak sunucu kendi kendine bağlanamadığı için doğrulama yapılamadı. Siteyi kontrol edin; sorun varsa aşağıdaki yedekten geri alabilirsiniz.');
+                } else {
+                    flash('success', 'TemaCMS ' . $res['version'] . ' kuruldu. Önceki sürümün yedeği alındı.');
+                }
+            } catch (Throwable $ex) {
+                flash('error', $ex->getMessage());
+            }
+        }
+        redirect(admin_url('update'));
+    }
+
+    public static function updateRollback(string $id): never
+    {
+        Auth::require(true);
+        if (self::confirmPassword()) {
+            try {
+                self::updater()->rollback($id);
+                Settings::set('update_cache', null);
+                flash('success', 'Yedek geri yüklendi.');
+            } catch (Throwable $ex) {
+                flash('error', $ex->getMessage());
+            }
+        }
+        redirect(admin_url('update'));
+    }
+
+    /** Answers the post-install self check; no session needed, guarded by a one-time token. */
+    public static function updateHealth(): never
+    {
+        $f = STORAGE . '/update-health.json';
+        $d = json_decode((string)@file_get_contents($f), true);
+        $t = (string)($_GET['t'] ?? '');
+        if (!is_array($d) || $t === '' || time() > (int)($d['expires'] ?? 0) || !hash_equals((string)($d['token'] ?? ''), $t)) {
+            json_out(['ok' => false], 403);
+        }
+        @unlink($f);
+        json_out(['ok' => true, 'version' => APP_VERSION]);
+    }
+
     /* ---------- settings ---------- */
 
     public static function settingsFields(): array
@@ -762,6 +924,9 @@ final class Admin
                 ['name' => 'privacy_url', 'type' => 'url', 'label' => 'Aydınlatma metni sayfası', 'placeholder' => '/kvkk-aydinlatma-metni'],
                 ['name' => 'cookie_text', 'type' => 'textarea', 'label' => 'Pencere metni', 'wide' => true, 'placeholder' => 'Sitemizin düzgün çalışması için zorunlu çerezler, ziyaretleri anlamamız için ise izniniz olursa analiz çerezleri kullanıyoruz.'],
             ],
+            'Güncellemeler' => [
+                ['name' => 'update_channel', 'type' => 'select', 'label' => 'Güncelleme kanalı', 'options' => ['stable' => 'Kararlı (önerilen)', 'beta' => 'Beta — yeni özellikler önce gelir'], 'default' => 'stable', 'help' => 'Beta sürümler kararlıya geçmeden önce denemek içindir; müşteri sitelerinde Kararlı kalsın.'],
+            ],
             'Demo vitrini' => [
                 ['name' => 'showcase_visibility', 'type' => 'select', 'label' => 'Demo vitrini (/demolar)', 'options' => ['admin' => 'Yalnızca giriş yapmış yöneticiler', 'public' => 'Herkese açık', 'off' => 'Kapalı'], 'default' => 'admin', 'help' => 'Tüm demoları canlı önizlemeyle listeleyen sayfa. Kendi demo sunucunuzda “Herkese açık” yapın; müşteri sitelerinde kapalı veya yalnızca yönetici kalsın.'],
             ],
@@ -775,7 +940,7 @@ final class Admin
     }
 
     /** Groups only administrators may see and change. */
-    private const ADMIN_SETTINGS = ['Bakım modu', 'E-posta (SMTP)'];
+    private const ADMIN_SETTINGS = ['Bakım modu', 'E-posta (SMTP)', 'Güncellemeler'];
 
     public static function settingsKvkkPage(): never
     {
@@ -837,12 +1002,17 @@ final class Admin
     {
         $title = mb_substr(trim(strip_tags((string)($_POST['title'] ?? ''))), 0, 200);
         $sections = [];
-        foreach ((array)($_POST['sections'] ?? []) as $sec) {
-            $type = (string)($sec['type'] ?? '');
-            if (!isset($schemas[$type])) {
-                continue;
-            }
+        $seen = [];
+        $posted = array_values(array_filter((array)($_POST['sections'] ?? []), fn($sec) => is_array($sec) && isset($schemas[(string)($sec['type'] ?? '')])));
+        // legacy sections (no uid yet) take their demo section's uid before any random one is given
+        $posted = DemoSync::adoptUids(Theme::active(), slugify((string)($_POST['slug'] ?? '') ?: $title), $posted);
+        foreach ($posted as $sec) {
+            $type = (string)$sec['type'];
+            // keep the section's uid; a duplicated card arrives with its original's uid and gets a new one
+            $uid = valid_section_uid($sec['uid'] ?? null) && !isset($seen[$sec['uid']]) ? $sec['uid'] : section_uid();
+            $seen[$uid] = true;
             $sections[] = [
+                'uid' => $uid,
                 'type' => $type,
                 'hidden' => !empty($sec['hidden']),
                 'data' => Fields::sanitizeAll(self::sectionFields($schemas[$type]), $sec['data'] ?? []),

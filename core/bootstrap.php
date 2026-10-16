@@ -7,30 +7,12 @@ define('THEMES', ROOT . '/themes');
 define('UPLOADS', ROOT . '/uploads');
 define('STORAGE', ROOT . '/storage');
 define('CONFIG_FILE', ROOT . '/config.php');
-define('APP_VERSION', '1.5.0');
+define('APP_VERSION', '1.6.0');
 
 mb_internal_encoding('UTF-8');
 date_default_timezone_set('Europe/Istanbul');
 
-require CORE . '/helpers.php';
-require CORE . '/DB.php';
-require CORE . '/Settings.php';
-require CORE . '/Auth.php';
-require CORE . '/Theme.php';
-require CORE . '/Fields.php';
-require CORE . '/Media.php';
-require CORE . '/Mailer.php';
-require CORE . '/Importer.php';
-require CORE . '/Exporter.php';
-require CORE . '/Schema.php';
-require CORE . '/DemoPreview.php';
-require CORE . '/Seo.php';
-require CORE . '/SeoAnalyzer.php';
-require CORE . '/SeoAudit.php';
-require CORE . '/Privacy.php';
-require CORE . '/Revisions.php';
-require CORE . '/Redirects.php';
-require CORE . '/Sitemap.php';
+require CORE . '/load.php';
 
 $config = is_file(CONFIG_FILE) ? require CONFIG_FILE : null;
 define('INSTALLED', is_array($config) && is_file(STORAGE . '/installed.lock'));
@@ -64,6 +46,7 @@ ini_set('session.use_only_cookies', '1');
 session_start();
 
 if (INSTALLED) {
+    Updater::recover(ROOT); // an update that died midway: put the previous files back (cheap no-op otherwise)
     DB::connect($config['db']);
     Schema::upgrade($config['db']);
     define('ADMIN_PATH', trim($config['admin_path'] ?? 'yonetim', '/'));

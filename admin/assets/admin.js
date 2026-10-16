@@ -127,6 +127,7 @@
         $$('[name]', clone).forEach(i => i.name = i.name.replace(`sections[${oldKey}]`, `sections[${newKey}]`));
         $$('template', clone).forEach(tp => tp.innerHTML = tp.innerHTML.split(`sections[${oldKey}]`).join(`sections[${newKey}]`));
         freshIds(clone);
+        const cu = $('[data-section-uid]', clone); if (cu) cu.value = ''; // the copy is a new section
         card.after(clone); initAll(clone); markDirty(sections);
         return;
       }
@@ -607,4 +608,14 @@
     navigator.clipboard?.writeText(c.dataset.copy);
     const old = c.textContent; c.textContent = 'Kopyalandı ✓'; setTimeout(() => c.textContent = old, 1200);
   });
+
+  /* ---------- background update check (at most every 12 h, never blocks the page) ---------- */
+  const upd = document.body.dataset.updateCheck;
+  if (upd) {
+    const fd = new FormData(); fd.append('_csrf', CSRF);
+    fetch(upd, { method: 'POST', body: fd, headers: { Accept: 'application/json' } }).then(r => r.json()).then(d => {
+      const link = $('[data-update-link]');
+      if (d.available && link && !$('.count', link)) link.insertAdjacentHTML('beforeend', ' <span class="count">1</span>');
+    }).catch(() => {});
+  }
 })();

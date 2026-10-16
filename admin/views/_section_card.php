@@ -26,6 +26,7 @@ $prefix = "sections[$key]";
   </div>
   <div class="section-body">
     <input type="hidden" name="<?= e($prefix) ?>[type]" value="<?= e($schema['type']) ?>">
+    <input type="hidden" name="<?= e($prefix) ?>[uid]" value="<?= e(valid_section_uid($sec['uid'] ?? null) ? $sec['uid'] : '') ?>" data-section-uid>
     <?php if (!empty($schema['description'])): ?><p class="muted small"><?= e($schema['description']) ?></p><?php endif; ?>
     <div class="fields-grid"><?= Fields::renderAll(Admin::sectionFields($schema), $data, $prefix . '[data]') ?></div>
   </div>

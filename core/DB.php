@@ -27,6 +27,11 @@ final class DB
         return self::$pdo;
     }
 
+    public static function prefix(): string
+    {
+        return self::$prefix;
+    }
+
     /** Table name with prefix. */
     public static function t(string $table): string
     {

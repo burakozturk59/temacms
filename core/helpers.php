@@ -37,8 +37,8 @@ function url(string $path = ''): string
 
 function full_url(string $path = ''): string
 {
-    $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-    return $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . url($path);
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+    return ($https ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . url($path);
 }
 
 function admin_url(string $path = ''): string
@@ -119,6 +119,28 @@ function flashes(): array
 }
 
 /* ---------- Strings ---------- */
+/** Stable id for a page section (lets demo updates tell which demo sections a site already has). */
+function section_uid(): string
+{
+    return 's_' . bin2hex(random_bytes(5));
+}
+
+function valid_section_uid(mixed $v): bool
+{
+    return is_string($v) && (bool)preg_match('/^s_[a-f0-9]{10}$/', $v);
+}
+
+/** Gives every section a valid uid, keeping existing ones. */
+function with_section_uids(array $sections): array
+{
+    foreach ($sections as $i => $sec) {
+        if (is_array($sec) && !valid_section_uid($sec['uid'] ?? null)) {
+            $sections[$i] = ['uid' => section_uid()] + $sec;
+        }
+    }
+    return $sections;
+}
+
 function slugify(string $text): string
 {
     $map = ['ç' => 'c', 'Ç' => 'c', 'ğ' => 'g', 'Ğ' => 'g', 'ı' => 'i', 'I' => 'i', 'İ' => 'i', 'ö' => 'o', 'Ö' => 'o', 'ş' => 's', 'Ş' => 's', 'ü' => 'u', 'Ü' => 'u'];
@@ -279,6 +301,7 @@ function icon_list(): array
 function icon(string $name, int $size = 24): string
 {
     $p = [
+        'download' => '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>',
         'flower'   => '<circle cx="12" cy="12" r="3"/><path d="M12 9a3 3 0 1 1 3-3c0 1.7-3 3-3 3s-3-1.3-3-3a3 3 0 0 1 3-3"/><path d="M15 12a3 3 0 1 1 3 3c-1.7 0-3-3-3-3s1.3-3 3-3"/><path d="M12 15a3 3 0 1 1-3 3c0-1.7 3-3 3-3s3 1.3 3 3"/><path d="M9 12a3 3 0 1 1-3-3c1.7 0 3 3 3 3s-1.3 3-3 3"/>',
         'leaf'     => '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
         'gift'     => '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',

@@ -81,7 +81,7 @@ final class Importer
             DB::insert('pages', [
                 'title' => $p['title'], 'slug' => $slug, 'status' => $p['status'] ?? 'published',
                 'is_home' => !empty($p['is_home']) ? 1 : 0,
-                'sections' => json_encode($this->walk($p['sections'] ?? []), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                'sections' => json_encode($this->walk(with_section_uids($p['sections'] ?? [])), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
                 'meta_title' => $p['meta_title'] ?? null, 'meta_description' => $p['meta_description'] ?? null,
                 'seo' => !empty($p['seo']) ? json_encode($this->walk($p['seo']), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null,
                 'sort' => $i, 'updated_at' => $now, 'created_at' => $now,
@@ -110,6 +110,21 @@ final class Importer
             }
         }
         $this->log[] = "$n koleksiyon öğesi eklendi";
+        DemoSync::remember($this->slug, DemoSync::demoKeys($d));
+    }
+
+    /** Processes images in one piece of demo data (a page, section or item): remote ones are downloaded, demo-assets/ copied to the media library. */
+    public function prepare(array $data): array
+    {
+        if ($this->download) {
+            $remote = [];
+            $this->collect($data, $remote);
+            $remote = array_values(array_diff(array_unique($remote), array_keys($this->imageMap)));
+            if ($remote) {
+                $this->imageMap += Media::fetchMany($remote);
+            }
+        }
+        return $this->walk($data);
     }
 
     /** Gather remote image URLs under image-like keys. */

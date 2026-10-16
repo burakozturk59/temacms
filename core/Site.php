@@ -7,7 +7,7 @@ final class Site
     public static function dispatch(string $path): void
     {
         // Maintenance mode: visitors get the "coming soon" page; logged-in users see the site
-        if (self::maintenance() && !Auth::check()
+        if ((self::maintenance() || Updater::locked(ROOT)) && !Auth::check()
             && !in_array($path, ['robots.txt', 'manifest.webmanifest', 'sitemap.xml'], true) && !preg_match('#^app-icon-\d+\.png$#', $path)) {
             self::maintenancePage();
         }
@@ -72,7 +72,7 @@ final class Site
     private static function maintenancePage(): never
     {
         http_response_code(503);
-        header('Retry-After: 3600');
+        header('Retry-After: ' . (Updater::locked(ROOT) ? '300' : '3600'));
         header('Cache-Control: no-store');
         header('Content-Type: text/html; charset=utf-8');
         echo render_file(CORE . '/maintenance.php');

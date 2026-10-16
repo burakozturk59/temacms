@@ -1,7 +1,14 @@
 {
   "name": "Flora — Çiçekçi",
   "category": "Çiçekçi",
-  "version": "1.0.0",
+  "version": "1.1.0",
+  "changelog": [
+    {
+      "version": "1.1.0",
+      "date": "2026-10-16",
+      "notes": "Demo bölümlerine kalıcı kimlik eklendi; sonraki demo güncellemeleri “Demodan içerik al” ile alınabilir."
+    }
+  ],
   "description": "Zarif, romantik ve yumuşak tonlarda çiçekçi teması. Ürün kataloğu, WhatsApp sipariş ve galeri içerir.",
   "schema_type": "Florist",
   "options": {
