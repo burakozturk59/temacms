@@ -311,4 +311,15 @@ return [
         eq(true, Updater::healthResult(406, 'Not Acceptable')['network_error'], 'WAF doğrulanamaz');
         eq(true, Updater::healthResult(401, '')['network_error']);
     },
+    'first_update_rollback_keeps_files' => function () {
+        test_db();
+        $root = UpdFx::root();
+        unlink("$root/storage/installed-files.json"); // sites installed before 1.6 have no list
+        $u = UpdFx::updater($root);
+        $res = $u->install(UpdFx::publish(['core/a.php' => 'v2', 'core/new.php' => 'yeni']));
+        $u->rollback(basename($res['backup']));
+        eq('v1', file_get_contents("$root/core/a.php"));
+        ok(!is_file("$root/core/new.php"), 'güncellemenin eklediği dosya kaldırılmalı');
+        eq('eski', file_get_contents("$root/core/old.php"));
+    },
 ];

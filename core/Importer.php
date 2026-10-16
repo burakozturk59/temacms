@@ -110,6 +110,7 @@ final class Importer
             }
         }
         $this->log[] = "$n koleksiyon öğesi eklendi";
+        DemoSync::remember($this->slug, DemoSync::demoKeys($d));
     }
 
     /** Processes images in one piece of demo data (a page, section or item): remote ones are downloaded, demo-assets/ copied to the media library. */

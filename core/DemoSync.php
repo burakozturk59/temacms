@@ -5,6 +5,8 @@ declare(strict_types=1);
  * "Demodan içerik al": finds what the active theme's demo.json has that this site does not, and adds picked parts
  * without touching existing content. New pages and items arrive as drafts, new sections hidden.
  * Demo sections are matched by their uid; sections from installs older than uids are matched in order by type.
+ * Everything the site already received from the demo (at install or through apply) is remembered in a baseline,
+ * so content the owner deleted is not offered again.
  */
 final class DemoSync
 {
@@ -12,7 +14,7 @@ final class DemoSync
     public static function diff(string $slug): array
     {
         $demo = Importer::demoData($slug);
-        $dismissed = array_flip(self::dismissed($slug));
+        $dismissed = array_flip(array_merge(self::dismissed($slug), self::baseline($slug)));
         $schemas = Theme::sectionSchemas($slug);
         $collections = Theme::collections($slug);
 
@@ -129,6 +131,7 @@ final class DemoSync
         $imp = new Importer($slug, $downloadImages);
         $now = date('Y-m-d H:i:s');
         $log = [];
+        $added = [];
 
         $wantPages = array_intersect(array_column($diff['pages'], 'slug'), (array)($pick['pages'] ?? []));
         foreach ($demo['pages'] ?? [] as $dp) {
@@ -143,6 +146,7 @@ final class DemoSync
                 'seo' => !empty($dp['seo']) ? json_encode($imp->prepare($dp['seo']), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null,
                 'sort' => (int)DB::value('SELECT COALESCE(MAX(sort), 0) + 1 FROM {pages}'), 'updated_at' => $now, 'created_at' => $now,
             ]);
+            $added = array_merge($added, self::demoKeys(['pages' => [$dp]]));
             $log[] = '“' . $dp['title'] . '” sayfası taslak olarak eklendi';
         }
 
@@ -197,6 +201,7 @@ final class DemoSync
                     }
                 }
                 array_splice($sections, $pos, 0, [$new]);
+                $added[] = 'section:' . $s['uid'];
                 $log[] = '“' . $page['title'] . '” sayfasına “' . $s['label'] . '” bölümü gizli olarak eklendi';
             }
             DB::update('pages', ['sections' => json_encode($sections, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 'updated_at' => $now], ['id' => $page['id']]);
@@ -216,10 +221,88 @@ final class DemoSync
                     'status' => 'draft', 'sort' => (int)DB::value('SELECT COALESCE(MAX(sort), -1) + 1 FROM {items} WHERE collection = ?', [$coll]),
                     'updated_at' => $now, 'created_at' => $now,
                 ]);
+                $added[] = "item:$coll/$islug";
                 $log[] = '“' . $row['title'] . '” taslak olarak eklendi';
             }
         }
+        self::remember($slug, $added);
         return $log;
+    }
+
+    /** Keys (page:slug, section:uid, item:coll/slug) of everything in a demo (or part of one). */
+    public static function demoKeys(array $demo): array
+    {
+        $keys = [];
+        foreach ($demo['pages'] ?? [] as $dp) {
+            $keys[] = 'page:' . slugify((string)($dp['slug'] ?? $dp['title'] ?? ''));
+            foreach ($dp['sections'] ?? [] as $sec) {
+                if (valid_section_uid($sec['uid'] ?? null)) {
+                    $keys[] = 'section:' . $sec['uid'];
+                }
+            }
+        }
+        foreach ($demo['items'] ?? [] as $coll => $rows) {
+            foreach ($rows as $row) {
+                $keys[] = "item:$coll/" . slugify((string)($row['slug'] ?? $row['title'] ?? ''));
+            }
+        }
+        return $keys;
+    }
+
+    /** Records demo content the site has received, so it is never offered again (even after the owner deletes it). */
+    public static function remember(string $slug, array $keys): void
+    {
+        if ($keys) {
+            Settings::set('demo_baseline_' . $slug, array_values(array_unique(array_merge(self::baseline($slug), $keys))));
+        }
+    }
+
+    /**
+     * Gives uid-less sections (saved before uids existed) the uid of the demo section they match,
+     * so saving such a page in the editor keeps it recognisable for "Demodan içerik al".
+     */
+    public static function adoptUids(string $slug, string $pageSlug, array $sections): array
+    {
+        try {
+            $demo = Importer::demoData($slug);
+        } catch (Throwable) {
+            return $sections;
+        }
+        $demoSections = [];
+        foreach ($demo['pages'] ?? [] as $dp) {
+            if (slugify((string)($dp['slug'] ?? $dp['title'] ?? '')) === $pageSlug) {
+                $demoSections = $dp['sections'] ?? [];
+            }
+        }
+        if (!$demoSections) {
+            return $sections;
+        }
+        $used = [];
+        foreach (DB::all('SELECT slug, sections FROM {pages}') as $p) {
+            if ($p['slug'] === $pageSlug) {
+                continue;
+            }
+            foreach (json_decode((string)$p['sections'], true) ?: [] as $sec) {
+                if (valid_section_uid($sec['uid'] ?? null)) {
+                    $used[$sec['uid']] = true;
+                }
+            }
+        }
+        foreach ($sections as $sec) {
+            if (valid_section_uid($sec['uid'] ?? null)) {
+                $used[$sec['uid']] = true;
+            }
+        }
+        foreach (self::legacyMatches($sections, $demoSections, $used) as $i => $uid) {
+            $sections[$i]['uid'] = $uid;
+        }
+        return $sections;
+    }
+
+    /** @return list<string> */
+    private static function baseline(string $slug): array
+    {
+        return array_values(array_filter((array)Settings::get('demo_baseline_' . $slug, []), 'is_string'));
     }
 
     /** Hides demo content the site owner does not want ("Bir daha gösterme"). Keys: page:slug, section:uid, item:coll/slug */

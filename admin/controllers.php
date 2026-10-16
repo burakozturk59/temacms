@@ -736,7 +736,7 @@ final class Admin
 
     public static function themeSyncDismiss(): never
     {
-        DemoSync::dismiss(Theme::active(), (array)($_POST['keys'] ?? []));
+        DemoSync::dismiss(Theme::active(), (array)(!empty($_POST['dismiss_all']) ? ($_POST['all_keys'] ?? []) : ($_POST['keys'] ?? [])));
         flash('success', 'Bu içerik bir daha önerilmeyecek.');
         redirect(admin_url('themes/sync'));
     }
@@ -1003,11 +1003,11 @@ final class Admin
         $title = mb_substr(trim(strip_tags((string)($_POST['title'] ?? ''))), 0, 200);
         $sections = [];
         $seen = [];
-        foreach ((array)($_POST['sections'] ?? []) as $sec) {
-            $type = (string)($sec['type'] ?? '');
-            if (!isset($schemas[$type])) {
-                continue;
-            }
+        $posted = array_values(array_filter((array)($_POST['sections'] ?? []), fn($sec) => is_array($sec) && isset($schemas[(string)($sec['type'] ?? '')])));
+        // legacy sections (no uid yet) take their demo section's uid before any random one is given
+        $posted = DemoSync::adoptUids(Theme::active(), slugify((string)($_POST['slug'] ?? '') ?: $title), $posted);
+        foreach ($posted as $sec) {
+            $type = (string)$sec['type'];
             // keep the section's uid; a duplicated card arrives with its original's uid and gets a new one
             $uid = valid_section_uid($sec['uid'] ?? null) && !isset($seen[$sec['uid']]) ? $sec['uid'] : section_uid();
             $seen[$uid] = true;

@@ -48,6 +48,8 @@ $colls = Theme::collections($slug);
   </section>
   <?php endif; ?>
   <div class="sticky-save">
+    <?php foreach (array_merge(array_map(fn($p) => 'page:' . $p['slug'], $diff['pages']), array_map(fn($x) => 'section:' . $x['uid'], $diff['sections']), array_map(fn($i) => 'item:' . $i['collection'] . '/' . $i['slug'], $diff['items'])) as $k): ?><input type="hidden" name="all_keys[]" value="<?= e($k) ?>"><?php endforeach; ?>
+    <button class="btn btn-ghost" formaction="<?= e(admin_url('themes/sync-dismiss')) ?>" name="dismiss_all" value="1" data-confirm-click="Listelenen içeriklerin hiçbiri bir daha önerilmesin mi?">Tümünü gizle</button>
     <label class="check"><input type="checkbox" name="download_images" value="1" checked> Görselleri medya kütüphanesine indir</label>
     <button class="btn btn-primary" data-loading="Ekleniyor…">Seçilenleri ekle</button>
   </div>

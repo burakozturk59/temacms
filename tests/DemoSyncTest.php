@@ -110,11 +110,40 @@ return [
         eq(['s_000000000a', 's_00000000ff', 's_000000000b'], array_column(page_sections('ana'), 'uid'));
         eq([], DemoSync::diff($slug)['sections']);
     },
-    'deleted_by_customer_is_listed' => function () {
+    'deleted_by_customer_not_relisted' => function () {
         $slug = sync_setup();
         $s = page_sections('ana');
         DB::query("UPDATE {pages} SET sections = ? WHERE slug = 'ana'", [json_encode([$s[0]])]);
+        DB::query("DELETE FROM {items} WHERE slug = 'orkide'");
+        DB::query("DELETE FROM {pages} WHERE slug = 'hakkimizda'");
+        eq(empty_diff(), DemoSync::diff($slug), 'kurulumda gelip silinen içerik yeniden önerilmemeli');
+    },
+    'legacy_deleted_section_is_listed' => function () {
+        $slug = sync_setup();
+        Settings::set('demo_baseline_' . $slug, null); // installs from before the baseline existed
+        $s = page_sections('ana');
+        DB::query("UPDATE {pages} SET sections = ? WHERE slug = 'ana'", [json_encode([$s[0]])]);
         eq(['s_000000000b'], array_column(DemoSync::diff($slug)['sections'], 'uid'));
+    },
+    'applied_then_deleted_not_relisted' => function () {
+        $slug = sync_setup();
+        set_demo($slug, grown_demo());
+        DemoSync::apply($slug, ['items' => ['products/lale']], false);
+        DB::query("DELETE FROM {items} WHERE slug = 'lale'");
+        eq([], DemoSync::diff($slug)['items']);
+    },
+    'editor_save_adopts_legacy_uids' => function () {
+        $slug = sync_setup();
+        Settings::set('theme', $slug);
+        require_once ROOT . '/admin/controllers.php';
+        $posted = [];
+        foreach (page_sections('ana') as $i => $sec) {
+            $posted["k$i"] = ['type' => $sec['type'], 'uid' => '', 'data' => $sec['data']]; // legacy cards render an empty uid
+        }
+        $_POST = ['title' => 'Ana Sayfa', 'slug' => 'ana', 'sections' => $posted];
+        $row = (new ReflectionMethod('Admin', 'pageRowFromPost'))->invoke(null, Theme::sectionSchemas($slug), 0);
+        $_POST = [];
+        eq(['s_000000000a', 's_000000000b'], array_column(json_decode($row['sections'], true), 'uid'));
     },
     'dismissed_not_listed' => function () {
         $slug = sync_setup();

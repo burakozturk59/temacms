@@ -179,6 +179,23 @@ final class Backup
         $zip->close();
     }
 
+    /** @return list<string> project paths stored in a backup's files.zip */
+    public static function archiveFiles(string $dir): array
+    {
+        $zip = new ZipArchive();
+        $out = [];
+        if ($zip->open("$dir/files.zip") === true) {
+            for ($i = 0; $i < $zip->numFiles; $i++) {
+                $name = (string)$zip->getNameIndex($i);
+                if ($name !== '.temacms-empty' && !str_ends_with($name, '/')) {
+                    $out[] = $name;
+                }
+            }
+            $zip->close();
+        }
+        return $out;
+    }
+
     /** @return list<array{id:string, dir:string, version:string, created_at:string, installed:list<string>}> newest first, complete backups only */
     public static function list(string $root): array
     {

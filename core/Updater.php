@@ -224,8 +224,8 @@ final class Updater
             $current = $this->installedList();
             // throws before anything is touched when the archive is missing or broken
             Backup::restoreFiles($this->root, $b['dir']);
-            // files the update added: ours (in the current list) but not in the list from before the update
-            foreach (array_diff($current, $b['installed']) as $rel) {
+            // files the update added: ours now, but neither backed up nor listed before the update
+            foreach (array_diff($current, $b['installed'], Backup::archiveFiles($b['dir'])) as $rel) {
                 if (Release::safeEntry($rel) && $this->owned($rel) && is_file("$this->root/$rel")) {
                     @unlink("$this->root/$rel");
                 }
