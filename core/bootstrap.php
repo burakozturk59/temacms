@@ -7,7 +7,7 @@ define('THEMES', ROOT . '/themes');
 define('UPLOADS', ROOT . '/uploads');
 define('STORAGE', ROOT . '/storage');
 define('CONFIG_FILE', ROOT . '/config.php');
-define('APP_VERSION', '1.5.0');
+define('APP_VERSION', '1.6.0');
 
 mb_internal_encoding('UTF-8');
 date_default_timezone_set('Europe/Istanbul');

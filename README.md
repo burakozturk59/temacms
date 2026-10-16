@@ -32,12 +32,45 @@ Kurulum adımları: **Gereksinimler → Veritabanı → Demo seçimi → Site & 
 
 ## Güncelleme
 
-1. `core/bootstrap.php` içindeki `APP_VERSION` değerini artırın ve `./build.sh` çalıştırın.
-2. Önce canlı sitenin yedeğini alın (dosyalar + veritabanı).
-3. `temacms-<sürüm>-guncelleme.zip` dosyasını sitenin kök dizinine yükleyip **üzerine yazarak** açın.
-   - Bu pakette `install/`, `config.php`, `uploads/` ve `storage/` **yoktur**. Veritabanı ayarları, yüklenen görseller ve kurulum kilidi olduğu gibi kalır.
-   - Kök `.htaccess` dosyası pakettekiyle değişir. Sunucuya özel bir ekleme yaptıysanız tekrar ekleyin.
-4. Siteyi ve paneli kontrol edin. Tarayıcı önbelleği CSS/JS dosyalarında `?v=<sürüm>` ile otomatik yenilenir.
+Siteler kendilerini panelden, imzası doğrulanmış paketlerle günceller (**Sistem → Güncellemeler**).
+
+### Yeni sürüm yayınlama (sizin makinenizde)
+
+1. **Bir kez:** `php build.php --keygen`. İmza anahtarı `~/.temacms/update-signing.key` dosyasına yazılır, açık anahtar ekrana basılır ve `core/update-key.php` içindeki `UPDATE_PUBLIC_KEY` değerine konur. Bu dosyayı güvenli bir yere yedekleyin. Kaybolursa siteler yeni paketleri doğrulayamaz; o durumda yeni anahtarlı ilk sürüm elle (zip ile) kurulur.
+2. `core/bootstrap.php` içindeki `APP_VERSION` değerini artırın, testleri çalıştırın (`php tests/run.php`).
+3. Paketi ve beslemeyi üretin:
+   ```
+   php build.php --release=stable --notes="Yenilikler satır satır"
+   ```
+   Önce denemek isterseniz `--release=beta` kullanın; beta kanalındaki siteler önce alır.
+4. `dist/feed/` klasörünün içeriğini (`feed.json` + zip) güncelleme alan adınızdaki klasöre yükleyin. Bu klasörün adresi `core/update-key.php` içindeki `UPDATE_FEED_URL` değeridir, örneğin `https://guncelleme.alanadiniz.com/feed.json`. Paketler imzalı olduğu için barındırma yerinin ayrıca güvenilir olması gerekmez. Yalnızca https kabul edilir.
+
+### Müşteri sitesinde
+
+- Panel 12 saatte bir arka planda kontrol eder. Yeni sürüm varsa menüde rozet ve Genel bakış'ta bildirim çıkar.
+- **Güncellemeyi kur** (parola onayıyla) şunları yapar:
+  - paketin boyutunu, sha256 özetini ve Ed25519 imzasını doğrular, paketteki her dosyayı manifestle karşılaştırır;
+  - dosyaların ve veritabanının yedeğini `storage/backups/` altına alır (son 3 yedek saklanır);
+  - yeni dosyaları yazar, sürümden çıkarılan dosyaları siler;
+  - siteye kendi kendine istek atarak yeni kodun çalıştığını doğrular. Doğrulama başarısızsa otomatik olarak önceki sürüme döner.
+- Kurulum sırasında ziyaretçiler kısa bir bakım sayfası görür. Yarıda kalan bir kurulumun kilidi 15 dakika sonra kendiliğinden düşer.
+- `config.php`, `uploads/`, `storage/`, `install/` ve kök `.htaccess` güncellemeyle **asla** değişmez.
+- Yedekten geri dönmek için: **Güncellemeler → Yedekler → Geri yükle**.
+- Kanal ayarı **Ayarlar → Güncellemeler** altındadır (Kararlı / Beta). Yerel denemelerde `config.php` içinde `update_url` ve `update_public_key` ile başka bir besleme ve anahtar verilebilir. `debug => true` iken `http://localhost` adresi de kabul edilir.
+
+### Elle güncelleme (besleme ayarlı değilse)
+
+`php build.php` iki paket üretir. `temacms-<sürüm>-guncelleme.zip` dosyasını sitenin köküne **üzerine yazarak** açın. Pakette `install/`, `config.php`, `uploads/`, `storage/` ve kök `.htaccess` yoktur. Önce yedek alın.
+
+### Demo güncellemeleri ("Demodan içerik al")
+
+- Bir demoya yeni sayfa, bölüm veya ürün eklediğinizde bunlar sitelere kodla birlikte gider, ama mevcut içeriğin üzerine **yazılmaz**.
+- Müşteri **Temalar & Demolar → Demodan içerik al** ekranında (Genel bakış'ta da bildirim çıkar) yenileri görür, istediğini seçer:
+  - sayfalar ve öğeler **taslak** olarak eklenir;
+  - bölümler ilgili sayfaya demodaki yerine **gizli** olarak eklenir;
+  - istemediğini "Bir daha gösterme" ile gizler.
+- Bunun için demo bölümlerinin kalıcı bir `uid` değeri vardır. "Demo paketi olarak kaydet" ve içe aktarma bunu korur, elle demo.json düzenlerken mevcut `uid` değerlerini değiştirmeyin.
+- Temanın `theme.json` dosyasındaki `changelog` listesi Temalar ekranında sürüm notu olarak görünür.
 
 ## Klasör yapısı
 
@@ -48,7 +81,8 @@ install/         Kurulum sihirbazı
 themes/_base/    Ortak bölüm kütüphanesi + varsayılan şablonlar + base.css/js
 themes/<slug>/   Demo temaları (cicekci, tamirci, restoran)
 uploads/         Yüklenen medya (PHP çalıştırma kapalı)
-storage/         installed.lock, yedekler (web erişimine kapalı)
+storage/         installed.lock, güncelleme yedekleri (web erişimine kapalı)
+tests/           Test koşucusu ve testler (php tests/run.php; pakete girmez)
 ```
 
 ## Tema / demo yapısı
@@ -218,6 +252,7 @@ Sayfa ve ürün düzenleyicide **SEO ayarları**: SEO başlığı, açıklama (k
 - İletişim formunda honeypot, minimum doldurma süresi ve IP başına hız sınırı vardır.
 - SMTP şifresi panelde forma geri basılmaz. SMTP ve bakım modu ayarlarını yalnızca yöneticiler görür. TLS bağlantılarında sunucu sertifikası doğrulanır.
 - Kurulum tamamlandıktan sonra kilitlenir. `core/`, `storage/`, `config.php` ve tema PHP dosyaları web erişimine kapalıdır.
+- Güncellemeler Ed25519 ile imzalıdır; imzası, özeti veya dosya manifesti tutmayan paket hiçbir dosyaya dokunmadan reddedilir. Kurulum ve geri alma parola onayı ister.
 - Eklenti sistemi yoktur. Üçüncü taraf kod çalıştırılmaz, saldırı yüzeyi küçüktür.
 
 ## Yeniden kurulum (geliştirme)
