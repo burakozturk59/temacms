@@ -1,0 +1,37 @@
+name: Tema kontrolü ve testler
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  kontrol:
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: "1"
+          MARIADB_DATABASE: temacms_test
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: zip, sodium, pdo_mysql, gd, curl, mbstring
+          coverage: none
+      - name: Tema kontrolü
+        run: php tools/tema.php kontrol --hepsi
+      - name: Bölüm başvurusu güncel mi
+        run: |
+          php tools/tema.php sema
+          git diff --exit-code docs/tema-rehberi/bolumler.md || (echo "docs/tema-rehberi/bolumler.md eski: php tools/tema.php sema çalıştırıp commit edin." && exit 1)
+      - name: Testler
+        env:
+          TEMACMS_TEST_DB: "127.0.0.1:3306:temacms_test:root:"
+        run: php tests/run.php
