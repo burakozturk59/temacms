@@ -42,6 +42,15 @@ final class ThemeCheck
 
         $schemas = self::baseSchemas();
         self::checkTheme($theme, $schemas, $err, $warn);
+        // colours chosen in Görünüm travel in demo.json "options" and override theme.json on import
+        $demoColors = $demo['options']['colors'] ?? null;
+        if (is_array($demoColors) && $demoColors) {
+            $before = count($err);
+            self::contrast($demoColors + (array)($theme['options']['colors'] ?? []), 'açık', $err);
+            for ($i = $before; $i < count($err); $i++) {
+                $err[$i] = str_replace('theme.json:', 'demo.json (options):', $err[$i]);
+            }
+        }
         self::checkDemo($demo, $theme, $schemas, $dir, $err, $warn);
         return ['errors' => $err, 'warnings' => $warn];
     }

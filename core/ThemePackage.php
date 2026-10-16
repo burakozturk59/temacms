@@ -56,6 +56,24 @@ final class ThemePackage
         self::placeholderPreview("$dir/preview.jpg", (string)($t['options']['colors']['primary'] ?? '#888888'), THEMES . "/$from/preview.jpg");
     }
 
+    /** Copies colours and fonts chosen in Görünüm into theme.json, so the theme's defaults match its demo. */
+    public static function syncOptions(string $slug, array $options): void
+    {
+        $file = THEMES . "/$slug/theme.json";
+        $t = json_decode((string)@file_get_contents($file), true);
+        if (!is_array($t)) {
+            throw new RuntimeException("Tema bulunamadı: {$slug}");
+        }
+        foreach (['colors', 'fonts'] as $group) {
+            foreach ((array)($options[$group] ?? []) as $k => $v) {
+                if (isset($t['options'][$group][$k]) && is_string($v) && $v !== '') {
+                    $t['options'][$group][$k] = $v;
+                }
+            }
+        }
+        file_put_contents($file, json_encode($t, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n");
+    }
+
     /** Zips a theme (only allowed files) into dist/tema-<slug>-<version>.zip and returns the path. */
     public static function pack(string $slug): string
     {

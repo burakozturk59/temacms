@@ -58,4 +58,8 @@ return [
         exec('cp -R ' . escapeshellarg(THEMES . '/cicekci') . ' ' . escapeshellarg($dir));
         eq([], ThemeCheck::run('kuafor', $dir)['errors']);
     },
+    'demo_options_low_contrast' => fn() => check_fails('demo.json', null, function ($d) {
+        $d['options'] = ['colors' => ['text' => '#fafafa']];
+        return $d;
+    }),
 ];

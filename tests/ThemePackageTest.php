@@ -106,4 +106,13 @@ return [
         throws(fn() => ThemePackage::import(make_zip($entries)), RuntimeException::class);
         ok(!is_dir(THEMES . "/$slug"));
     },
+    'sync_options_into_theme_json' => function () {
+        $slug = clone_theme();
+        ThemePackage::syncOptions($slug, ['colors' => ['primary' => '#123456', 'hacker' => 'x'], 'fonts' => ['heading' => 'Inter'], 'baska' => 1]);
+        $t = json_decode((string)file_get_contents(THEMES . "/$slug/theme.json"), true);
+        eq('#123456', $t['options']['colors']['primary']);
+        eq('Inter', $t['options']['fonts']['heading']);
+        ok(isset($t['options']['colors']['bg']), 'diğer renkler korunmalı');
+        ok(!isset($t['options']['colors']['hacker']) && !isset($t['options']['baska']), 'tanımsız anahtarlar alınmamalı');
+    },
 ];
