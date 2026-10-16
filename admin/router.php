@@ -15,6 +15,9 @@ if (is_post()) {
 }
 
 $route = $seg[0] ?? '';
+if ($route === 'update' && ($seg[1] ?? '') === 'health') {
+    Admin::updateHealth();
+}
 if ($route === 'login') {
     Admin::login();
 }
@@ -71,6 +74,11 @@ match (true) {
     $route === 'seo' && $seg[1] === 'redirect' && is_post() => Admin::seoRedirectSave(),
     $route === 'seo' && $seg[1] === 'redirect-delete' && is_post() => Admin::seoRedirectDelete($id),
     $route === 'seo' && $seg[1] === '404-clear' && is_post() => Admin::seoNotFoundClear($id),
+
+    $route === 'update' && !isset($seg[1]) => Admin::update(),
+    $route === 'update' && $seg[1] === 'check' && is_post() => Admin::updateCheck(),
+    $route === 'update' && $seg[1] === 'install' && is_post() => Admin::updateInstall(),
+    $route === 'update' && $seg[1] === 'rollback' && isset($seg[2]) && is_post() => Admin::updateRollback((string)$seg[2]),
 
     $route === 'settings' && ($seg[1] ?? '') === 'test-mail' && is_post() => Admin::settingsTestMail(),
     $route === 'settings' && ($seg[1] ?? '') === 'kvkk-page' && is_post() => Admin::settingsKvkkPage(),

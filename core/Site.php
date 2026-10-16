@@ -7,7 +7,7 @@ final class Site
     public static function dispatch(string $path): void
     {
         // Maintenance mode: visitors get the "coming soon" page; logged-in users see the site
-        if (self::maintenance() && !Auth::check()
+        if ((self::maintenance() || Updater::locked(ROOT)) && !Auth::check()
             && !in_array($path, ['robots.txt', 'manifest.webmanifest', 'sitemap.xml'], true) && !preg_match('#^app-icon-\d+\.png$#', $path)) {
             self::maintenancePage();
         }
