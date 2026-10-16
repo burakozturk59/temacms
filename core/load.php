@@ -24,3 +24,4 @@ require CORE . '/Sitemap.php';
 require CORE . '/update-key.php';
 require CORE . '/Release.php';
 require CORE . '/Backup.php';
+require CORE . '/Updater.php';
