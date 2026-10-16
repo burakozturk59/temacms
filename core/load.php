@@ -21,3 +21,5 @@ require CORE . '/Privacy.php';
 require CORE . '/Revisions.php';
 require CORE . '/Redirects.php';
 require CORE . '/Sitemap.php';
+require CORE . '/update-key.php';
+require CORE . '/Release.php';
