@@ -88,3 +88,26 @@ function drop_test_tables(PDO $pdo): void
         $pdo->exec("DROP TABLE `$t`");
     }
 }
+
+/**
+ * Temporary theme under themes/ (removed at shutdown) built from the florist theme.json plus the given demo data.
+ * Returns its slug.
+ */
+function test_theme(array $demo): string
+{
+    $slug = 'zz-test-' . bin2hex(random_bytes(3));
+    $dir = THEMES . "/$slug";
+    mkdir($dir);
+    copy(THEMES . '/cicekci/theme.json', "$dir/theme.json");
+    file_put_contents("$dir/demo.json", json_encode($demo, JSON_UNESCAPED_UNICODE));
+    register_shutdown_function(fn() => rrmdir($dir));
+    return $slug;
+}
+
+/** Rewrites a test theme's demo.json (clearing the stat cache so mtime-based caches notice). */
+function set_demo(string $slug, array $demo): void
+{
+    file_put_contents(THEMES . "/$slug/demo.json", json_encode($demo, JSON_UNESCAPED_UNICODE));
+    touch(THEMES . "/$slug/demo.json", time() + 1);
+    clearstatcache();
+}

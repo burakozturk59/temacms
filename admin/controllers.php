@@ -287,7 +287,8 @@ final class Admin
             json_out(['error' => 'Hazır bölüm bulunamadı.'], 404);
         }
         $sec['data'] = Fields::sanitizeAll(self::sectionFields($schemas[$sec['type']]), $sec['data'] ?? []);
-        json_out(['html' => self::sectionCard('p' . bin2hex(random_bytes(4)), $schemas[$sec['type']], ['data' => $sec['data']], true)]);
+        // a demo preset keeps the demo section's uid, so "Demodan içerik al" knows the site already has it
+        json_out(['html' => self::sectionCard('p' . bin2hex(random_bytes(4)), $schemas[$sec['type']], ['data' => $sec['data'], 'uid' => $sec['uid'] ?? null], true)]);
     }
 
     public static function presetSave(): never
@@ -960,12 +961,17 @@ final class Admin
     {
         $title = mb_substr(trim(strip_tags((string)($_POST['title'] ?? ''))), 0, 200);
         $sections = [];
+        $seen = [];
         foreach ((array)($_POST['sections'] ?? []) as $sec) {
             $type = (string)($sec['type'] ?? '');
             if (!isset($schemas[$type])) {
                 continue;
             }
+            // keep the section's uid; a duplicated card arrives with its original's uid and gets a new one
+            $uid = valid_section_uid($sec['uid'] ?? null) && !isset($seen[$sec['uid']]) ? $sec['uid'] : section_uid();
+            $seen[$uid] = true;
             $sections[] = [
+                'uid' => $uid,
                 'type' => $type,
                 'hidden' => !empty($sec['hidden']),
                 'data' => Fields::sanitizeAll(self::sectionFields($schemas[$type]), $sec['data'] ?? []),

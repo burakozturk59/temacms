@@ -82,6 +82,7 @@
       "is_home": true,
       "sections": [
         {
+          "uid": "s_f781a19376",
           "type": "hero",
           "data": {
             "eyebrow": "Alsancak · İzmir",
@@ -97,6 +98,7 @@
           }
         },
         {
+          "uid": "s_59c6c65b5d",
           "type": "about",
           "data": {
             "eyebrow": "Hikâyemiz",
@@ -123,6 +125,7 @@
           }
         },
         {
+          "uid": "s_a04caa58a7",
           "type": "scroll_story",
           "data": {
             "eyebrow": "Tarladan tabağa",
@@ -161,6 +164,7 @@
           }
         },
         {
+          "uid": "s_88256e51ec",
           "type": "price_list",
           "data": {
             "eyebrow": "Menü",
@@ -174,6 +178,7 @@
           }
         },
         {
+          "uid": "s_308e1432a8",
           "type": "features",
           "data": {
             "style": "plain",
@@ -198,6 +203,7 @@
           }
         },
         {
+          "uid": "s_fb57cae8f9",
           "type": "scroll_gallery",
           "data": {
             "eyebrow": "Şefin seçkisi",
@@ -247,6 +253,7 @@
           }
         },
         {
+          "uid": "s_8bca9d0033",
           "type": "marquee",
           "data": {
             "style": "large",
@@ -275,6 +282,7 @@
           }
         },
         {
+          "uid": "s_39d3486817",
           "type": "gallery",
           "data": {
             "anchor": "galeri",
@@ -312,6 +320,7 @@
           }
         },
         {
+          "uid": "s_cc81bf4fd5",
           "type": "testimonials",
           "data": {
             "eyebrow": "Misafirlerimiz",
@@ -352,6 +361,7 @@
           }
         },
         {
+          "uid": "s_15709c158b",
           "type": "hours",
           "data": {
             "eyebrow": "Ziyaret",
@@ -376,6 +386,7 @@
           }
         },
         {
+          "uid": "s_feebc91932",
           "type": "cta",
           "data": {
             "title": "Bu akşam bize katılın",
@@ -393,6 +404,7 @@
       "slug": "menu",
       "sections": [
         {
+          "uid": "s_c9c24b9c6f",
           "type": "page_header",
           "data": {
             "title": "Menümüz",
@@ -401,6 +413,7 @@
           }
         },
         {
+          "uid": "s_7129697611",
           "type": "price_list",
           "data": {
             "collection": "menu",
@@ -410,6 +423,7 @@
           }
         },
         {
+          "uid": "s_cb594b4aa4",
           "type": "cta",
           "data": {
             "title": "Özel bir davetiniz mi var?",
@@ -426,6 +440,7 @@
       "slug": "hakkimizda",
       "sections": [
         {
+          "uid": "s_ac7173c382",
           "type": "page_header",
           "data": {
             "title": "Hakkımızda",
@@ -434,6 +449,7 @@
           }
         },
         {
+          "uid": "s_a64c26b149",
           "type": "about",
           "data": {
             "eyebrow": "Şefimiz",
@@ -444,6 +460,7 @@
           }
         },
         {
+          "uid": "s_2ffa184113",
           "type": "stats",
           "data": {
             "background": "primary",
@@ -468,6 +485,7 @@
           }
         },
         {
+          "uid": "s_ea5b031e49",
           "type": "team",
           "data": {
             "eyebrow": "Ekip",
@@ -503,6 +521,7 @@
       "slug": "rezervasyon",
       "sections": [
         {
+          "uid": "s_40a16fe117",
           "type": "page_header",
           "data": {
             "title": "Rezervasyon",
@@ -510,6 +529,7 @@
           }
         },
         {
+          "uid": "s_4aac4e4c6b",
           "type": "contact",
           "data": {
             "form_title": "Rezervasyon talebi",
@@ -522,6 +542,7 @@
           }
         },
         {
+          "uid": "s_50853a03df",
           "type": "faq",
           "data": {
             "eyebrow": "SSS",

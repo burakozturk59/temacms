@@ -28,7 +28,7 @@ final class Exporter
         }
         $pages = [];
         foreach (DB::all('SELECT * FROM {pages} ORDER BY sort, id') as $p) {
-            $sections = json_decode($p['sections'], true) ?: [];
+            $sections = with_section_uids(json_decode($p['sections'], true) ?: []);
             $pages[] = array_filter([
                 'title' => $p['title'], 'slug' => $p['slug'], 'is_home' => (bool)$p['is_home'],
                 'status' => $p['status'], 'meta_title' => $p['meta_title'], 'meta_description' => $p['meta_description'],

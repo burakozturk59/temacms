@@ -72,6 +72,7 @@
       "is_home": true,
       "sections": [
         {
+          "uid": "s_ff0cdc52cd",
           "type": "hero",
           "data": {
             "eyebrow": "Aynı gün teslimat",
@@ -104,6 +105,7 @@
           }
         },
         {
+          "uid": "s_f44208c4d7",
           "type": "marquee",
           "data": {
             "style": "normal",
@@ -137,6 +139,7 @@
           }
         },
         {
+          "uid": "s_66d135e3de",
           "type": "features",
           "data": {
             "style": "inline",
@@ -167,6 +170,7 @@
           }
         },
         {
+          "uid": "s_81751b93eb",
           "type": "collection_grid",
           "data": {
             "eyebrow": "Koleksiyon",
@@ -182,6 +186,7 @@
           }
         },
         {
+          "uid": "s_6d8101dedb",
           "type": "scroll_story",
           "data": {
             "eyebrow": "Bir buketin yolculuğu",
@@ -220,6 +225,7 @@
           }
         },
         {
+          "uid": "s_40e78d79db",
           "type": "about",
           "data": {
             "eyebrow": "Hikâyemiz",
@@ -246,6 +252,7 @@
           }
         },
         {
+          "uid": "s_baecae5961",
           "type": "scroll_text",
           "data": {
             "eyebrow": "Felsefemiz",
@@ -256,6 +263,7 @@
           }
         },
         {
+          "uid": "s_42915e5589",
           "type": "gallery",
           "data": {
             "eyebrow": "@floracicek",
@@ -292,6 +300,7 @@
           }
         },
         {
+          "uid": "s_6f1531b3b2",
           "type": "testimonials",
           "data": {
             "eyebrow": "Yorumlar",
@@ -337,6 +346,7 @@
           }
         },
         {
+          "uid": "s_85eaff27ef",
           "type": "cta",
           "data": {
             "title": "Özel bir gün mü *yaklaşıyor?*",
@@ -353,6 +363,7 @@
       "slug": "urunlerimiz",
       "sections": [
         {
+          "uid": "s_94ff76f2ca",
           "type": "page_header",
           "data": {
             "title": "Ürünlerimiz",
@@ -361,6 +372,7 @@
           }
         },
         {
+          "uid": "s_39f4ec6f9e",
           "type": "collection_grid",
           "data": {
             "collection": "products",
@@ -371,6 +383,7 @@
           }
         },
         {
+          "uid": "s_c1a6301b3b",
           "type": "cta",
           "data": {
             "title": "Aradığınızı bulamadınız mı?",
@@ -387,6 +400,7 @@
       "slug": "hakkimizda",
       "sections": [
         {
+          "uid": "s_60dab4d35a",
           "type": "page_header",
           "data": {
             "title": "Hakkımızda",
@@ -394,6 +408,7 @@
           }
         },
         {
+          "uid": "s_51a3c4bdde",
           "type": "about",
           "data": {
             "eyebrow": "Biz kimiz?",
@@ -415,6 +430,7 @@
           }
         },
         {
+          "uid": "s_90e05f5a8e",
           "type": "stats",
           "data": {
             "background": "primary",
@@ -439,6 +455,7 @@
           }
         },
         {
+          "uid": "s_a763980422",
           "type": "steps",
           "data": {
             "eyebrow": "Nasıl çalışır?",
@@ -460,6 +477,7 @@
           }
         },
         {
+          "uid": "s_255656d43b",
           "type": "faq",
           "data": {
             "anchor": "sss",
@@ -493,6 +511,7 @@
       "slug": "iletisim",
       "sections": [
         {
+          "uid": "s_5242c1c40d",
           "type": "page_header",
           "data": {
             "title": "İletişim",
@@ -500,6 +519,7 @@
           }
         },
         {
+          "uid": "s_e651711ef4",
           "type": "contact",
           "data": {
             "title": "",

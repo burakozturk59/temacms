@@ -127,6 +127,7 @@
         $$('[name]', clone).forEach(i => i.name = i.name.replace(`sections[${oldKey}]`, `sections[${newKey}]`));
         $$('template', clone).forEach(tp => tp.innerHTML = tp.innerHTML.split(`sections[${oldKey}]`).join(`sections[${newKey}]`));
         freshIds(clone);
+        const cu = $('[data-section-uid]', clone); if (cu) cu.value = ''; // the copy is a new section
         card.after(clone); initAll(clone); markDirty(sections);
         return;
       }

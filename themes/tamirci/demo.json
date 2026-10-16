@@ -77,6 +77,7 @@
       "is_home": true,
       "sections": [
         {
+          "uid": "s_2276e9c11a",
           "type": "hero",
           "data": {
             "eyebrow": "Tüm marka araçlara garantili servis",
@@ -106,6 +107,7 @@
           }
         },
         {
+          "uid": "s_a055f44e32",
           "type": "features",
           "data": {
             "style": "bento",
@@ -140,6 +142,7 @@
           }
         },
         {
+          "uid": "s_3b7abc39f3",
           "type": "marquee",
           "data": {
             "style": "large",
@@ -180,6 +183,7 @@
           }
         },
         {
+          "uid": "s_8e10673375",
           "type": "scroll_text",
           "data": {
             "eyebrow": "Söz veriyoruz",
@@ -192,6 +196,7 @@
           }
         },
         {
+          "uid": "s_c5462b1e94",
           "type": "collection_grid",
           "data": {
             "eyebrow": "Hizmetler",
@@ -207,6 +212,7 @@
           }
         },
         {
+          "uid": "s_fb61197709",
           "type": "about",
           "data": {
             "eyebrow": "Neden Motor Usta?",
@@ -233,6 +239,7 @@
           }
         },
         {
+          "uid": "s_5694c9cb02",
           "type": "scroll_gallery",
           "data": {
             "eyebrow": "Uzmanlık alanlarımız",
@@ -289,6 +296,7 @@
           }
         },
         {
+          "uid": "s_d4ddddbe6d",
           "type": "stats",
           "data": {
             "background": "dark",
@@ -313,6 +321,7 @@
           }
         },
         {
+          "uid": "s_8c287b9bb1",
           "type": "steps",
           "data": {
             "eyebrow": "Süreç",
@@ -338,6 +347,7 @@
           }
         },
         {
+          "uid": "s_2d00bd1eb2",
           "type": "testimonials",
           "data": {
             "eyebrow": "Yorumlar",
@@ -369,6 +379,7 @@
           }
         },
         {
+          "uid": "s_14f703e09c",
           "type": "cta",
           "data": {
             "title": "Aracınızda bir sorun mu var?",
@@ -386,6 +397,7 @@
       "slug": "hizmetlerimiz",
       "sections": [
         {
+          "uid": "s_cf2a66cb3c",
           "type": "page_header",
           "data": {
             "title": "Hizmetlerimiz",
@@ -394,6 +406,7 @@
           }
         },
         {
+          "uid": "s_41b1786ddf",
           "type": "collection_grid",
           "data": {
             "collection": "services",
@@ -403,6 +416,7 @@
           }
         },
         {
+          "uid": "s_18b0d94494",
           "type": "pricing",
           "data": {
             "eyebrow": "Bakım paketleri",
@@ -438,6 +452,7 @@
           }
         },
         {
+          "uid": "s_649cfbd675",
           "type": "cta",
           "data": {
             "title": "Hangi hizmete ihtiyacınız olduğundan emin değil misiniz?",
@@ -454,6 +469,7 @@
       "slug": "hakkimizda",
       "sections": [
         {
+          "uid": "s_5761e291d4",
           "type": "page_header",
           "data": {
             "title": "Hakkımızda",
@@ -462,6 +478,7 @@
           }
         },
         {
+          "uid": "s_f4e882eda6",
           "type": "about",
           "data": {
             "eyebrow": "Hikâyemiz",
@@ -483,6 +500,7 @@
           }
         },
         {
+          "uid": "s_d6add1d99b",
           "type": "team",
           "data": {
             "eyebrow": "Ekibimiz",
@@ -513,6 +531,7 @@
           }
         },
         {
+          "uid": "s_88a2fd32cc",
           "type": "faq",
           "data": {
             "eyebrow": "SSS",
@@ -544,6 +563,7 @@
       "slug": "iletisim",
       "sections": [
         {
+          "uid": "s_9d2ddbb900",
           "type": "page_header",
           "data": {
             "title": "Randevu & İletişim",
@@ -551,6 +571,7 @@
           }
         },
         {
+          "uid": "s_4b54d8a4d5",
           "type": "contact",
           "data": {
             "form_title": "Randevu talebi",
@@ -562,6 +583,7 @@
           }
         },
         {
+          "uid": "s_0af082761f",
           "type": "hours",
           "data": {
             "eyebrow": "Çalışma saatleri",

@@ -119,6 +119,28 @@ function flashes(): array
 }
 
 /* ---------- Strings ---------- */
+/** Stable id for a page section (lets demo updates tell which demo sections a site already has). */
+function section_uid(): string
+{
+    return 's_' . bin2hex(random_bytes(5));
+}
+
+function valid_section_uid(mixed $v): bool
+{
+    return is_string($v) && (bool)preg_match('/^s_[a-f0-9]{10}$/', $v);
+}
+
+/** Gives every section a valid uid, keeping existing ones. */
+function with_section_uids(array $sections): array
+{
+    foreach ($sections as $i => $sec) {
+        if (is_array($sec) && !valid_section_uid($sec['uid'] ?? null)) {
+            $sections[$i] = ['uid' => section_uid()] + $sec;
+        }
+    }
+    return $sections;
+}
+
 function slugify(string $text): string
 {
     $map = ['ç' => 'c', 'Ç' => 'c', 'ğ' => 'g', 'Ğ' => 'g', 'ı' => 'i', 'I' => 'i', 'İ' => 'i', 'ö' => 'o', 'Ö' => 'o', 'ş' => 's', 'Ş' => 's', 'ü' => 'u', 'Ü' => 'u'];
