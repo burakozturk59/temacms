@@ -32,7 +32,7 @@ return [
         ok(in_array('core/bootstrap.php', $files, true), 'core/bootstrap.php yok');
         foreach ($files as $f) {
             ok(Release::safeEntry($f), "pakete girmemeli: $f");
-            ok(!preg_match('#^(tests|docs|dist|\.superpowers|\.claude|\.git)/|^(build\.php|build\.sh|router\.php|\.gitignore)$#', $f), "pakete girmemeli: $f");
+            ok(!preg_match('#^(tests|docs|dist|tools|\.github|\.superpowers|\.claude|\.git)/|^(build\.php|build\.sh|router\.php|\.gitignore)$#', $f), "pakete girmemeli: $f");
         }
     },
     'full_files_include_install' => function () {
