@@ -1,0 +1,10 @@
+/* Makas — Kuaför: zarif serif başlıklar, yumuşak köşeler, bakır vurgular. Ortak stiller: themes/_base/assets/base.css */
+.theme-kuafor {
+  --radius: 18px;
+  --radius-sm: 12px;
+  --hl-color: var(--c-accent);
+}
+.theme-kuafor h1, .theme-kuafor h2, .theme-kuafor h3 { letter-spacing: -.01em; }
+.theme-kuafor .hl { font-style: italic; }
+.theme-kuafor .eyebrow { letter-spacing: .14em; text-transform: uppercase; font-size: .78rem; }
+.theme-kuafor .btn { border-radius: 999px; }
