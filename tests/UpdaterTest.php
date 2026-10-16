@@ -229,4 +229,86 @@ return [
         ok(isset($r['blocked']) && str_contains($r['blocked'], '99.0'), 'blocked bekleniyordu');
         throws(fn() => UpdFx::updater(UpdFx::root())->install($r), RuntimeException::class);
     },
+    'rollback_then_update_keeps_customer_files' => function () {
+        test_db();
+        $root = UpdFx::root();
+        mkdir("$root/themes/musteri", 0755, true);
+        file_put_contents("$root/themes/musteri/style.css", 'ajans');
+        $u = UpdFx::updater($root);
+        $res = $u->install(UpdFx::publish(['core/a.php' => 'v2', 'core/new.php' => 'yeni']));
+        $u->rollback(basename($res['backup']));
+        ok(!is_file("$root/core/new.php"), 'güncellemenin eklediği dosya geri alınmalı');
+        eq(['core/a.php', 'core/old.php'], json_decode(file_get_contents("$root/storage/installed-files.json"), true));
+        UpdFx::updater($root, ['health' => fn() => ['ok' => true, 'network_error' => false, 'version' => '1.6.1']])
+            ->install(UpdFx::publish(['core/a.php' => 'v3'], '1.6.1'));
+        eq('v3', file_get_contents("$root/core/a.php"));
+        eq('ajans', file_get_contents("$root/themes/musteri/style.css"));
+    },
+    'backup_excludes_unrelated_files' => function () {
+        test_db();
+        $root = UpdFx::root();
+        mkdir("$root/blog");
+        file_put_contents("$root/blog/wp.php", 'wp');
+        $res = UpdFx::updater($root)->install(UpdFx::publish(['core/a.php' => 'v2']));
+        $zip = new ZipArchive();
+        $zip->open($res['backup'] . '/files.zip');
+        $names = [];
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            $names[] = $zip->getNameIndex($i);
+        }
+        sort($names);
+        eq(['core/a.php', 'core/old.php'], $names);
+    },
+    'failed_copy_restores_by_rename' => function () {
+        test_db();
+        $root = UpdFx::root();
+        mkdir("$root/core/b.php");
+        file_put_contents("$root/core/b.php/engel", 'x');
+        $inode = fileinode("$root/core/a.php");
+        throws(fn() => UpdFx::updater($root)->install(UpdFx::publish(['core/a.php' => 'v2', 'core/b.php' => 'b'])), RuntimeException::class);
+        clearstatcache();
+        eq($inode, fileinode("$root/core/a.php"), 'orijinal dosya yeniden yazılmadan geri konmalı');
+        eq([], glob("$root/core/*.bak-*") ?: [], 'yedek kopyalar kalmamalı');
+        ok(!is_file("$root/storage/update-pending.json"), 'günlük silinmeli');
+    },
+    'bootstrap_written_last' => function () {
+        test_db();
+        $root = UpdFx::root();
+        $order = [];
+        UpdFx::updater($root, ['progress' => function (string $rel) use (&$order) { $order[] = $rel; }])
+            ->install(UpdFx::publish(['index.php' => 'i', 'core/load.php' => 'l', 'core/bootstrap.php' => 'b', 'core/z.php' => 'z', 'admin/a.php' => 'a']));
+        eq(['core/load.php', 'core/bootstrap.php', 'index.php'], array_slice($order, -3));
+    },
+    'interrupted_install_recovered' => function () {
+        test_db();
+        $root = UpdFx::root();
+        $crash = tmpdir();
+        $n = 0;
+        UpdFx::updater($root, ['progress' => function () use ($root, $crash, &$n) {
+            if (++$n === 2) {
+                exec('cp -R ' . escapeshellarg($root) . '/. ' . escapeshellarg($crash)); // disk state if the process died here
+            }
+        }])->install(UpdFx::publish(['core/a.php' => 'v2', 'core/new.php' => 'yeni', 'core/z.php' => 'z']));
+        ok(is_file("$crash/storage/update-pending.json"), 'kurulum sırasında günlük olmalı');
+        file_put_contents("$crash/storage/update.lock", (string)time());
+        ok(!Updater::recover($crash), 'taze kilit varken dokunulmamalı');
+        file_put_contents("$crash/storage/update.lock", (string)(time() - 1200));
+        ok(Updater::recover($crash), 'bayat kilitle kurtarılmalı');
+        eq('v1', file_get_contents("$crash/core/a.php"));
+        eq('eski', file_get_contents("$crash/core/old.php"));
+        ok(!is_file("$crash/core/new.php") && !is_file("$crash/core/z.php"), 'yeni dosyalar kaldırılmalı');
+        eq([], glob("$crash/core/*.bak-*") ?: []);
+        ok(!is_file("$crash/storage/update-pending.json"), 'günlük silinmeli');
+        eq(['core/a.php', 'core/old.php'], json_decode(file_get_contents("$crash/storage/installed-files.json"), true));
+    },
+    'health_classification' => function () {
+        eq(['ok' => true, 'network_error' => false, 'version' => '1.6.0'], Updater::healthResult(200, '{"ok":true,"version":"1.6.0"}'));
+        eq(false, Updater::healthResult(500, 'Fatal error')['ok']);
+        eq(false, Updater::healthResult(500, 'Fatal error')['network_error'], '5xx geri alınır');
+        eq(false, Updater::healthResult(403, '{"ok":false}')['network_error'], 'bizim uç noktamızın reddi');
+        eq(true, Updater::healthResult(0, false)['network_error']);
+        eq(true, Updater::healthResult(301, '<html>Moved</html>')['network_error'], 'yönlendirme doğrulanamaz');
+        eq(true, Updater::healthResult(406, 'Not Acceptable')['network_error'], 'WAF doğrulanamaz');
+        eq(true, Updater::healthResult(401, '')['network_error']);
+    },
 ];

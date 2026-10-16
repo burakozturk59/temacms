@@ -23,6 +23,9 @@ mb_internal_encoding('UTF-8');
 date_default_timezone_set('Europe/Istanbul');
 error_reporting(E_ALL);
 set_error_handler(function (int $no, string $str, string $file, int $line) {
+    if (!(error_reporting() & $no)) {
+        return false; // silenced with @
+    }
     throw new ErrorException($str, 0, $no, $file, $line);
 });
 

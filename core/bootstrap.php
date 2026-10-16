@@ -46,6 +46,7 @@ ini_set('session.use_only_cookies', '1');
 session_start();
 
 if (INSTALLED) {
+    Updater::recover(ROOT); // an update that died midway: put the previous files back (cheap no-op otherwise)
     DB::connect($config['db']);
     Schema::upgrade($config['db']);
     define('ADMIN_PATH', trim($config['admin_path'] ?? 'yonetim', '/'));

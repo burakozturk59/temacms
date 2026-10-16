@@ -72,7 +72,7 @@ final class Site
     private static function maintenancePage(): never
     {
         http_response_code(503);
-        header('Retry-After: 3600');
+        header('Retry-After: ' . (Updater::locked(ROOT) ? '300' : '3600'));
         header('Cache-Control: no-store');
         header('Content-Type: text/html; charset=utf-8');
         echo render_file(CORE . '/maintenance.php');

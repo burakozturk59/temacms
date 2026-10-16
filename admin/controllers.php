@@ -748,6 +748,16 @@ final class Admin
         return Updater::fromConfig($GLOBALS['config'] ?? []);
     }
 
+    /** Whether the panel should ask for an update check in the background (feed configured, cache older than 12 h). */
+    public static function updateCheckDue(): bool
+    {
+        if (!Auth::isAdmin() || !self::updater()->configured()) {
+            return false;
+        }
+        $uc = Settings::get('update_cache');
+        return !is_array($uc) || time() - (int)($uc['checked_at'] ?? 0) > 43200;
+    }
+
     /** Cached update state for the sidebar badge and dashboard card; never hits the network. */
     public static function updateState(): ?array
     {

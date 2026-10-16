@@ -5,8 +5,9 @@ declare(strict_types=1);
  * One-click updates from a signed feed (see build.php --release).
  *
  * install(): lock → download → verify size, sha256 and Ed25519 signature → verify every zip entry against the
- * package manifest → back up code + database → write files → delete files dropped from the release →
- * HTTP health check against the new code → roll back automatically when the new code does not answer correctly.
+ * package manifest → back up the affected files + database → journal → swap files in (originals renamed to .bak)
+ * → HTTP health check against the new code → rename the originals back when the new code does not answer correctly.
+ * A journal left by a process that died midway is replayed by recover() on the next request.
  */
 final class Updater
 {
@@ -26,6 +27,10 @@ final class Updater
     private $fetch;
     /** @var callable(): array{ok:bool, network_error:bool, version:?string} */
     private $health;
+    /** @var callable(string): void called after each file is written */
+    private $progress;
+    /** @var resource|null */
+    private $lockHandle = null;
 
     public function __construct(string $root, array $opts = [])
     {
@@ -37,6 +42,8 @@ final class Updater
         $this->allowHttp = !empty($opts['allow_http']);
         $this->fetch = $opts['fetch'] ?? [self::class, 'httpFetch'];
         $this->health = $opts['health'] ?? fn() => $this->selfCheck();
+        $this->progress = $opts['progress'] ?? static function (string $rel): void {
+        };
     }
 
     public static function fromConfig(array $config): self
@@ -129,6 +136,7 @@ final class Updater
     public function install(array $entry): array
     {
         @set_time_limit(300);
+        ignore_user_abort(true);
         $entry = $this->normalize($entry);
         $this->lock();
         try {
@@ -136,45 +144,70 @@ final class Updater
             $files = $this->readPackage($zipFile, $entry['version']);
             $oldList = $this->installedList();
             $oldDbVersion = (int)Settings::get('db_version', 1);
-            $backup = Backup::create($this->root, $this->current);
+            $delete = array_values(array_filter(array_diff($oldList, array_keys($files)),
+                fn($f) => Release::safeEntry($f) && $this->owned($f) && is_file("$this->root/$f")));
+            $backup = Backup::create($this->root, $this->current, array_merge(array_keys($files), $delete), $oldList);
 
-            $created = [];
-            try {
-                foreach ($files as $rel => $body) {
-                    $target = "$this->root/$rel";
-                    if (!is_file($target)) {
-                        $created[] = $rel;
-                    }
-                    $this->writeFile($target, $body);
+            // Journal first: if the process dies while files are being swapped, recover() puts the originals back.
+            $id = bin2hex(random_bytes(8));
+            $journal = [
+                'id' => $id, 'backup' => $backup, 'old_list' => $oldList, 'delete' => $delete,
+                'write' => self::writeOrder(array_keys($files)),
+                'created' => array_values(array_filter(array_keys($files), fn($f) => !file_exists("$this->root/$f"))),
+            ];
+            if (file_put_contents($this->journalFile(), json_encode($journal, JSON_UNESCAPED_SLASHES)) === false) {
+                throw new RuntimeException('Güncelleme günlüğü yazılamadı (disk dolu olabilir).');
+            }
+            $writing = true;
+            $root = $this->root;
+            register_shutdown_function(function () use (&$writing, $root) {
+                if ($writing) {
+                    self::recover($root, true); // fatal error or timeout mid-swap
                 }
-                foreach (array_diff($oldList, array_keys($files)) as $gone) {
-                    if (Release::safeEntry($gone) && $this->owned($gone) && is_file("$this->root/$gone")) {
-                        unlink("$this->root/$gone");
+            });
+            try {
+                foreach ($journal['write'] as $rel) {
+                    $this->swapIn($rel, $files[$rel], $id);
+                    ($this->progress)($rel);
+                }
+                foreach ($delete as $rel) {
+                    if (!rename("$this->root/$rel", "$this->root/$rel.bak-$id")) {
+                        throw new RuntimeException('Silinemedi: ' . $rel);
                     }
                 }
                 $this->writeInstalledList(array_keys($files));
             } catch (Throwable $ex) {
-                $this->restore($backup, $created, $oldList, false);
+                $writing = false;
+                self::recover($this->root, true);
                 throw new RuntimeException('Dosyalar yazılamadı, önceki sürüme dönüldü: ' . $ex->getMessage());
             }
+            $writing = false;
             if (function_exists('opcache_reset')) {
                 @opcache_reset();
             }
 
-            $h = ($this->health)();
+            try {
+                $h = ($this->health)();
+            } catch (Throwable) {
+                $h = ['ok' => false, 'network_error' => true, 'version' => null];
+            }
             if (!empty($h['network_error'])) {
                 $health = 'unverified';
             } elseif (!empty($h['ok']) && ($h['version'] ?? null) === $entry['version']) {
                 $health = 'ok';
             } else {
+                self::recover($this->root, true);
                 Settings::flush();
-                $this->restore($backup, $created, $oldList, (int)Settings::get('db_version', 1) !== $oldDbVersion);
+                if ((int)Settings::get('db_version', 1) !== $oldDbVersion) {
+                    Backup::restoreDb("$backup/db.sql");
+                }
                 throw new RuntimeException('Güncelleme doğrulanamadı, önceki sürüme dönüldü.');
             }
-            Backup::prune($this->root, 3);
+            $this->finish($journal);
             return ['version' => $entry['version'], 'backup' => $backup, 'health' => $health];
         } finally {
             $this->cleanup();
+            Backup::prune($this->root, 3);
             $this->unlock();
         }
     }
@@ -184,11 +217,26 @@ final class Updater
     {
         $b = Backup::find($this->root, $backupId);
         if (!$b) {
-            throw new RuntimeException('Yedek bulunamadı.');
+            throw new RuntimeException('Yedek bulunamadı veya eksik.');
         }
         $this->lock();
         try {
-            $this->restore($b['dir'], [], null, true);
+            $current = $this->installedList();
+            // throws before anything is touched when the archive is missing or broken
+            Backup::restoreFiles($this->root, $b['dir']);
+            // files the update added: ours (in the current list) but not in the list from before the update
+            foreach (array_diff($current, $b['installed']) as $rel) {
+                if (Release::safeEntry($rel) && $this->owned($rel) && is_file("$this->root/$rel")) {
+                    @unlink("$this->root/$rel");
+                }
+            }
+            $this->writeInstalledList($b['installed']);
+            if (is_file($b['dir'] . '/db.sql')) {
+                Backup::restoreDb($b['dir'] . '/db.sql');
+            }
+            if (function_exists('opcache_reset')) {
+                @opcache_reset();
+            }
         } finally {
             $this->unlock();
         }
@@ -200,33 +248,105 @@ final class Updater
         return is_file($f) && time() - (int)@file_get_contents($f) < self::LOCK_TTL;
     }
 
-    /* ---------- internals ---------- */
-
-    /** @param list<string> $created files the update added; null $oldList = derive from the backup */
-    private function restore(string $backupDir, array $created, ?array $oldList, bool $withDb): void
+    /**
+     * Puts the pre-update files back from an unfinished install's journal (.bak copies are renamed back, so this
+     * needs no free disk space). Runs after a failed swap and on boot when an install died; skipped while
+     * another install holds a fresh lock unless $force.
+     */
+    public static function recover(string $root, bool $force = false): bool
     {
-        $zip = new ZipArchive();
-        $backupFiles = [];
-        if ($zip->open("$backupDir/files.zip") === true) {
-            for ($i = 0; $i < $zip->numFiles; $i++) {
-                $backupFiles[] = (string)$zip->getNameIndex($i);
+        $root = rtrim($root, '/');
+        $file = "$root/storage/update-pending.json";
+        if (!is_file($file) || (!$force && self::locked($root))) {
+            return false;
+        }
+        $j = json_decode((string)@file_get_contents($file), true);
+        $id = is_array($j) ? (string)($j['id'] ?? '') : '';
+        if (!preg_match('/^[a-f0-9]{16}$/', $id)) {
+            @unlink($file);
+            return false;
+        }
+        $created = array_flip(array_filter((array)($j['created'] ?? []), 'is_string'));
+        foreach (array_merge((array)($j['write'] ?? []), (array)($j['delete'] ?? [])) as $rel) {
+            if (!is_string($rel) || !Release::safeEntry($rel)) {
+                continue;
             }
-            $zip->close();
-        }
-        // Files the update introduced do not exist in the backup: remove them
-        foreach (array_unique(array_merge($created, array_diff($this->installedList(), $backupFiles))) as $rel) {
-            if (Release::safeEntry($rel) && $this->owned($rel) && !in_array($rel, $backupFiles, true) && is_file("$this->root/$rel")) {
-                @unlink("$this->root/$rel");
+            $path = "$root/$rel";
+            if (is_file("$path.bak-$id")) {
+                @rename("$path.bak-$id", $path);
+            } elseif (isset($created[$rel]) && is_file($path)) {
+                @unlink($path);
             }
+            @unlink("$path.tmp-$id");
         }
-        Backup::restoreFiles($this->root, $backupDir);
-        $this->writeInstalledList($oldList ?? $backupFiles);
-        if ($withDb && is_file("$backupDir/db.sql")) {
-            Backup::restoreDb("$backupDir/db.sql");
-        }
+        $old = array_values(array_filter((array)($j['old_list'] ?? []), 'is_string'));
+        sort($old);
+        file_put_contents("$root/storage/installed-files.json", json_encode($old, JSON_UNESCAPED_SLASHES));
+        @unlink($file);
         if (function_exists('opcache_reset')) {
             @opcache_reset();
         }
+        return true;
+    }
+
+    /** Health answer → verdict. Only our own endpoint's JSON or a server error (5xx) can trigger a rollback. */
+    public static function healthResult(int $code, string|false $body): array
+    {
+        if ($body === false || $code === 0) {
+            return ['ok' => false, 'network_error' => true, 'version' => null];
+        }
+        $j = json_decode($body, true);
+        if (is_array($j) && array_key_exists('ok', $j)) {
+            return ['ok' => $code === 200 && $j['ok'] === true, 'network_error' => false, 'version' => isset($j['version']) ? (string)$j['version'] : null];
+        }
+        // a fatal error in the new code rolls back; redirects, WAF or basic-auth pages cannot be verified
+        return ['ok' => false, 'network_error' => $code < 500, 'version' => null];
+    }
+
+    /* ---------- internals ---------- */
+
+    /** Entry points last, so the classes they require already exist if the process dies midway. */
+    private static function writeOrder(array $files): array
+    {
+        $last = ['core/load.php', 'core/bootstrap.php', 'index.php'];
+        $rest = array_values(array_diff($files, $last));
+        sort($rest);
+        return array_merge($rest, array_values(array_intersect($last, $files)));
+    }
+
+    /** Moves the original aside (.bak) and puts the new file in place; a rollback is then a rename. */
+    private function swapIn(string $rel, string $body, string $id): void
+    {
+        $target = "$this->root/$rel";
+        $dir = dirname($target);
+        if (!is_dir($dir) && !mkdir($dir, 0755, true)) {
+            throw new RuntimeException('Klasör oluşturulamadı: ' . $dir);
+        }
+        if (is_dir($target)) {
+            throw new RuntimeException('Dosyanın yerinde klasör var: ' . $rel);
+        }
+        if (is_file($target) && !rename($target, "$target.bak-$id")) {
+            throw new RuntimeException('Yedeklenemedi: ' . $rel);
+        }
+        $tmp = "$target.tmp-$id";
+        if (file_put_contents($tmp, $body) === false || !rename($tmp, $target)) {
+            @unlink($tmp);
+            throw new RuntimeException('Yazılamadı: ' . $rel);
+        }
+    }
+
+    /** The update stays: drop the .bak copies and the journal. */
+    private function finish(array $journal): void
+    {
+        foreach (array_merge($journal['write'], $journal['delete']) as $rel) {
+            @unlink("$this->root/$rel.bak-" . $journal['id']);
+        }
+        @unlink($this->journalFile());
+    }
+
+    private function journalFile(): string
+    {
+        return "$this->root/storage/update-pending.json";
     }
 
     /**
@@ -269,22 +389,6 @@ final class Updater
         }
     }
 
-    private function writeFile(string $target, string $body): void
-    {
-        $dir = dirname($target);
-        if (!is_dir($dir) && !mkdir($dir, 0755, true)) {
-            throw new RuntimeException('Klasör oluşturulamadı: ' . $dir);
-        }
-        if (is_dir($target)) {
-            throw new RuntimeException('Dosyanın yerinde klasör var: ' . $target);
-        }
-        $tmp = $target . '.tmp-' . bin2hex(random_bytes(3));
-        if (file_put_contents($tmp, $body) === false || !rename($tmp, $target)) {
-            @unlink($tmp);
-            throw new RuntimeException('Yazılamadı: ' . $target);
-        }
-    }
-
     private function owned(string $rel): bool
     {
         foreach (self::OWNED as $p) {
@@ -311,23 +415,29 @@ final class Updater
 
     private function lock(): void
     {
-        if (self::locked($this->root)) {
-            throw new RuntimeException('Başka bir güncelleme sürüyor. Birkaç dakika sonra tekrar deneyin.');
-        }
         $f = "$this->root/storage/update.lock";
-        $h = fopen($f, 'c');
-        if (!$h || !flock($h, LOCK_EX | LOCK_NB)) {
+        // flock is held for the whole install; the timestamp lets other requests spot a lock left by a dead process
+        $h = @fopen($f, 'c+');
+        if (!$h || !flock($h, LOCK_EX | LOCK_NB) || self::locked($this->root)) {
+            if ($h) {
+                fclose($h);
+            }
             throw new RuntimeException('Başka bir güncelleme sürüyor. Birkaç dakika sonra tekrar deneyin.');
         }
         ftruncate($h, 0);
         fwrite($h, (string)time());
-        flock($h, LOCK_UN);
-        fclose($h);
+        fflush($h);
+        $this->lockHandle = $h;
     }
 
     private function unlock(): void
     {
         @unlink("$this->root/storage/update.lock");
+        if ($this->lockHandle) {
+            flock($this->lockHandle, LOCK_UN);
+            fclose($this->lockHandle);
+            $this->lockHandle = null;
+        }
     }
 
     private function cleanup(): void
@@ -398,15 +508,16 @@ final class Updater
         $token = bin2hex(random_bytes(16));
         file_put_contents("$this->root/storage/update-health.json", json_encode(['token' => $token, 'expires' => time() + 300]));
         $ch = curl_init(full_url(ADMIN_PATH . '/update/health') . '?t=' . $token);
-        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 30, CURLOPT_CONNECTTIMEOUT => 10, CURLOPT_FOLLOWLOCATION => false]);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 30, CURLOPT_CONNECTTIMEOUT => 10,
+            CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 3, CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTPS | CURLPROTO_HTTP,
+            CURLOPT_USERAGENT => 'Mozilla/5.0 (compatible; TemaCMS/' . APP_VERSION . ' health check)',
+            CURLOPT_HTTPHEADER => ['Accept: application/json'],
+        ]);
         $body = curl_exec($ch);
         $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
         curl_close($ch);
         @unlink("$this->root/storage/update-health.json");
-        if ($body === false || $code === 0) {
-            return ['ok' => false, 'network_error' => true, 'version' => null];
-        }
-        $j = json_decode((string)$body, true);
-        return ['ok' => $code === 200 && !empty($j['ok']), 'network_error' => false, 'version' => is_array($j) ? ($j['version'] ?? null) : null];
+        return self::healthResult($code, is_string($body) ? $body : false);
     }
 }

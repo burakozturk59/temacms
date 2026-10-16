@@ -15,7 +15,7 @@ $theme = Theme::meta();
 <title><?= e($title) ?> — <?= e(setting('site_title', 'TemaCMS')) ?></title>
 <link rel="stylesheet" href="<?= e(url('admin/assets/admin.css')) ?>?v=<?= APP_VERSION ?>">
 </head>
-<body data-admin="<?= e(admin_url()) ?>"<?php if (Auth::isAdmin()): $uc = Settings::get('update_cache'); if (!is_array($uc) || time() - (int)($uc['checked_at'] ?? 0) > 43200): ?> data-update-check="<?= e(admin_url('update/check')) ?>"<?php endif; endif; ?>>
+<body data-admin="<?= e(admin_url()) ?>"<?php if (Admin::updateCheckDue()): ?> data-update-check="<?= e(admin_url('update/check')) ?>"<?php endif; ?>>
 <div class="app">
   <aside class="sidebar" id="sidebar">
     <a class="brand" href="<?= e(admin_url()) ?>"><span class="logo-mark">T</span><span><?= e(setting('site_title', 'TemaCMS')) ?><small><?= e($theme['name']) ?></small></span></a>
