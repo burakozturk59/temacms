@@ -113,7 +113,6 @@ try {
 /** Markdown reference of every section type and its fields, generated from themes/_base/sections. */
 function section_reference(): string
 {
-    $themes = Theme::all();
     $md = "# Bölüm başvurusu\n\n"
         . "> Bu dosya `php tools/tema.php sema` ile üretilir; elle düzenlemeyin.\n\n"
         . "demo.json içindeki her bölüm şu biçimdedir:\n\n"
@@ -126,9 +125,7 @@ function section_reference(): string
         . "`number` sayı · `toggle` \"1\"/\"0\" · `select` seçeneklerden biri · `icon` simge adı · `color` #rrggbb · `collection` koleksiyon anahtarı · `repeater` öğe listesi.\n\n"
         . 'Simgeler: ' . implode(', ', array_map(fn($k) => "`$k`", array_keys(icon_list()))) . "\n\n";
     foreach (ThemeCheck::baseSchemas() as $type => $s) {
-        $in = array_column(array_filter($themes, fn($t) => in_array($type, $t['sections'] ?? [], true)), 'slug');
         $md .= "## `$type` — " . ($s['label'] ?? $type) . "\n\n" . (!empty($s['description']) ? $s['description'] . "\n\n" : '')
-            . 'Kullanan temalar: ' . ($in ? implode(', ', $in) : '—') . "\n\n"
             . "| Alan | Tip | Etiket | Not |\n|---|---|---|---|\n" . field_rows((array)($s['fields'] ?? []), '') . "\n";
     }
     return $md;

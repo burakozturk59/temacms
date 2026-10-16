@@ -770,12 +770,13 @@ final class Admin
             $meta = Theme::meta($slug);
             self::view('theme_check', compact('result', 'slug', 'meta') + ['blocked' => true], 'Tema kontrolü');
         }
-        $file = ThemePackage::pack($slug);
+        ignore_user_abort(true); // so the temporary zip is always removed
+        $file = ThemePackage::pack($slug, STORAGE . '/tmp-paket-' . bin2hex(random_bytes(6)));
+        register_shutdown_function(fn() => Backup::rmdir(dirname($file)));
         header('Content-Type: application/zip');
         header('Content-Disposition: attachment; filename="' . basename($file) . '"');
         header('Content-Length: ' . filesize($file));
         readfile($file);
-        @unlink($file);
         exit;
     }
 

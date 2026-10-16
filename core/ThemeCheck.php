@@ -12,6 +12,10 @@ final class ThemeCheck
     /** Fields every section gets besides its own schema (see Admin::commonSectionFields). */
     private const COMMON_FIELDS = ['background', 'head_layout', 'anchor'];
     private const MIN_CONTRAST = 4.5;
+    /** Same rule as ThemePackage: no dots in the name (no x.php.jpg), raster formats only. */
+    public const IMAGE_NAME = '/^[A-Za-z0-9_\-]+\.(jpg|jpeg|png|webp|gif)$/';
+    private const URL_SETTINGS = ['header_cta_url', 'social_instagram', 'social_facebook', 'social_twitter', 'social_youtube'];
+    private const MAX_TITLE = 200;
 
     /** @return array{errors: list<string>, warnings: list<string>} */
     public static function run(string $slug, ?string $dir = null): array
@@ -88,7 +92,9 @@ final class ThemeCheck
             $err[] = 'theme.json: “sections” listesi boş.';
         } else {
             foreach ($t['sections'] as $type) {
-                if (!isset($schemas[$type])) {
+                if (!is_string($type)) {
+                    $err[] = 'theme.json: “sections” listesi yalnızca bölüm tipi adları (metin) içermeli.';
+                } elseif (!isset($schemas[$type])) {
                     $err[] = "theme.json: “{$type}” diye bir bölüm tipi yok.";
                 }
             }
@@ -116,7 +122,7 @@ final class ThemeCheck
 
     private static function checkDemo(array $d, array $t, array $schemas, string $dir, array &$err, array &$warn): void
     {
-        $allowed = array_flip((array)($t['sections'] ?? []));
+        $allowed = array_flip(array_filter((array)($t['sections'] ?? []), 'is_string'));
         $pages = (array)($d['pages'] ?? []);
         if (!$pages) {
             $err[] = 'demo.json: hiç sayfa yok.';
@@ -133,6 +139,9 @@ final class ThemeCheck
             }
             if (isset($slugs[$slug])) {
                 $err[] = "demo.json: “{$slug}” sayfa adresi birden fazla sayfada kullanılmış.";
+            }
+            if (mb_strlen($title) > self::MAX_TITLE) {
+                $err[] = "demo.json: “{$slug}” sayfasının başlığı " . self::MAX_TITLE . ' karakterden uzun.';
             }
             $slugs[$slug] = true;
             $homes += !empty($p['is_home']) ? 1 : 0;
@@ -154,6 +163,7 @@ final class ThemeCheck
                 } else {
                     $uids[$uid] = true;
                 }
+                self::checkContent((array)($schemas[$type]['fields'] ?? []), (array)($sec['data'] ?? []), $at, $err);
                 $known = array_merge(array_column((array)($schemas[$type]['fields'] ?? []), 'name'), self::COMMON_FIELDS);
                 foreach (array_keys((array)($sec['data'] ?? [])) as $k) {
                     if (!in_array($k, $known, true)) {
@@ -169,28 +179,116 @@ final class ThemeCheck
         $collections = (array)($t['collections'] ?? []);
         $collSlugs = [];
         foreach ($collections as $key => $c) {
-            $collSlugs[(string)($c['slug'] ?? $key)] = true;
+            $cs = (string)($c['slug'] ?? $key);
+            $collSlugs[$cs] = (string)$key;
+            if (isset($slugs[$cs])) {
+                $err[] = "demo.json: “{$cs}” sayfa adresi “{$key}” koleksiyonunun adresiyle çakışıyor.";
+            }
         }
+        $itemSlugs = [];
         foreach ((array)($d['items'] ?? []) as $coll => $rows) {
             if (!isset($collections[$coll])) {
                 $err[] = "demo.json: “{$coll}” koleksiyonu theme.json'da tanımlı değil.";
+                continue;
+            }
+            foreach ((array)$rows as $i => $row) {
+                $at = "“{$coll}” koleksiyonu, " . ((int)$i + 1) . '. öğe';
+                if (!is_array($row)) {
+                    $err[] = "demo.json: {$at} bir nesne olmalı.";
+                    continue;
+                }
+                $title = $row['title'] ?? null;
+                if (!is_string($title) || trim($title) === '') {
+                    $err[] = "demo.json: {$at}: başlık (title) eksik.";
+                    continue;
+                }
+                if (mb_strlen($title) > self::MAX_TITLE) {
+                    $err[] = "demo.json: {$at}: başlık " . self::MAX_TITLE . ' karakterden uzun.';
+                }
+                if (isset($row['data']) && !is_array($row['data'])) {
+                    $err[] = "demo.json: {$at}: data bir nesne olmalı.";
+                }
+                $islug = slugify((string)($row['slug'] ?? $title));
+                if (isset($itemSlugs[$coll][$islug])) {
+                    $err[] = "demo.json: “{$coll}” koleksiyonunda “{$islug}” adresi birden fazla öğede kullanılmış.";
+                }
+                $itemSlugs[$coll][$islug] = true;
+                self::checkContent((array)($collections[$coll]['fields'] ?? []), (array)($row['data'] ?? []), $at, $err);
             }
         }
 
         foreach ((array)($d['menus'] ?? []) as $loc => $items) {
             foreach ((array)$items as $m) {
                 $url = (string)($m['url'] ?? '');
-                if (!str_starts_with($url, '/')) {
+                if (!self::safeUrl($url)) {
+                    $err[] = "demo.json: “{$loc}” menüsündeki “{$url}” bağlantısına izin verilmiyor.";
+                    continue;
+                }
+                if (!str_starts_with($url, '/') || str_starts_with($url, '//')) {
                     continue; // external, tel:, mailto:, #anchor
                 }
-                $first = explode('/', trim((string)strtok($url, '#?'), '/'))[0];
-                if ($first !== '' && !isset($slugs[$first]) && !isset($collSlugs[$first])) {
+                $parts = array_values(array_filter(explode('/', (string)strtok($url, '#?')), 'strlen'));
+                $ok = match (count($parts)) {
+                    0 => true,
+                    1 => isset($slugs[$parts[0]]) || isset($collSlugs[$parts[0]]),
+                    2 => isset($collSlugs[$parts[0]]) && isset($itemSlugs[$collSlugs[$parts[0]]][$parts[1]]),
+                    default => false,
+                };
+                if (!$ok) {
                     $err[] = "demo.json: “{$loc}” menüsündeki “{$url}” bağlantısı hiçbir sayfaya gitmiyor.";
                 }
             }
         }
 
+        $settings = (array)($d['settings'] ?? []);
+        foreach (self::URL_SETTINGS as $k) {
+            if (isset($settings[$k]) && !self::safeUrl((string)$settings[$k])) {
+                $err[] = "demo.json: settings.{$k} bağlantısına izin verilmiyor (/sayfa, https://, tel: veya mailto: olmalı).";
+            }
+        }
+        $map = (string)($settings['map_embed'] ?? '');
+        if ($map !== '' && !preg_match('#^https://(www\.)?google\.[a-z.]+/maps/#', $map)) {
+            $err[] = 'demo.json: settings.map_embed yalnızca Google Haritalar yerleştirme adresi (https://www.google.com/maps/…) olabilir.';
+        }
+        if (str_contains((string)($settings['custom_css'] ?? ''), '<')) {
+            $err[] = 'demo.json: settings.custom_css içinde “<” karakteri kullanılamaz.';
+        }
+
         self::checkImagesAll($d, $t, $schemas, $dir, $err);
+        self::checkImageFiles($dir, $err);
+    }
+
+    /** richtext must already be clean HTML; url fields only allow safe schemes. Recurses into repeaters. */
+    private static function checkContent(array $fields, array $data, string $at, array &$err): void
+    {
+        foreach ($fields as $f) {
+            $name = (string)($f['name'] ?? '');
+            $v = $data[$name] ?? null;
+            $type = $f['type'] ?? '';
+            if ($type === 'repeater' && is_array($v)) {
+                foreach ($v as $row) {
+                    self::checkContent((array)($f['fields'] ?? []), (array)$row, $at, $err);
+                }
+            } elseif ($type === 'richtext' && is_string($v) && self::unsafeHtml($v)) {
+                $err[] = "demo.json: {$at}: “{$name}” alanında izin verilmeyen HTML var (script, olay özniteliği, style ya da javascript: bağlantısı).";
+            } elseif ($type === 'url' && is_string($v) && !self::safeUrl($v)) {
+                $err[] = "demo.json: {$at}: “{$name}” bağlantısına izin verilmiyor: “{$v}” (/sayfa, https://, tel: veya mailto: olmalı; javascript: ve data: kullanılamaz).";
+            }
+        }
+    }
+
+    private static function unsafeHtml(string $v): bool
+    {
+        return clean_html($v) !== $v || (bool)preg_match('/(javascript|vbscript|data)\s*:/i', html_entity_decode($v, ENT_QUOTES | ENT_HTML5));
+    }
+
+    public static function safeUrl(string $v): bool
+    {
+        $v = trim($v);
+        if (preg_match('/^([a-z][a-z0-9+.\-]*):/i', $v, $m)) {
+            return in_array(strtolower($m[1]), ['http', 'https', 'tel', 'mailto'], true);
+        }
+        return !preg_match('/[\x00-\x1f<>"]/', $v);
     }
 
     /** Image values (fields of type image, logo/icon settings, SEO images) must be a file under demo-assets/ or an https address. */
@@ -232,13 +330,42 @@ final class ThemeCheck
         if (!is_string($v) || $v === '' || str_starts_with($v, 'https://')) {
             return;
         }
-        if (str_starts_with($v, 'demo-assets/') && !str_contains($v, '..')) {
-            if (!is_file("$dir/$v")) {
+        if (str_starts_with($v, 'demo-assets/')) {
+            if (!preg_match(self::IMAGE_NAME, substr($v, 12))) {
+                $err[] = "demo.json: “{$v}” görsel adı geçersiz (yalnızca harf, rakam, tire; jpg, png, webp veya gif; SVG ve çift uzantı kullanılamaz).";
+            } elseif (!is_file("$dir/$v")) {
                 $err[] = "demo.json: “{$v}” görseli temada yok.";
             }
             return;
         }
         $err[] = "demo.json: “{$v}” görsel değeri demo-assets/… ya da https:// ile başlamalı (http:// ve uploads/ taşınamaz).";
+    }
+
+    /** Every file in demo-assets/ and the preview must be a real raster image with an allowed name. */
+    private static function checkImageFiles(string $dir, array &$err): void
+    {
+        foreach (glob("$dir/preview.{jpg,jpeg,png,webp}", GLOB_BRACE) ?: [] as $f) {
+            if (!self::isImage($f)) {
+                $err[] = 'Önizleme görseli (' . basename($f) . ') geçerli bir görsel değil.';
+            }
+        }
+        foreach (is_dir("$dir/demo-assets") ? (scandir("$dir/demo-assets") ?: []) : [] as $name) {
+            if ($name === '.' || $name === '..') {
+                continue;
+            }
+            $f = "$dir/demo-assets/$name";
+            if (is_dir($f) || !preg_match(self::IMAGE_NAME, $name)) {
+                $err[] = "demo-assets/{$name}: bu klasörde yalnızca jpg, png, webp veya gif görseller olabilir (çift uzantı yok).";
+            } elseif (!self::isImage($f)) {
+                $err[] = "demo-assets/{$name} geçerli bir görsel değil.";
+            }
+        }
+    }
+
+    private static function isImage(string $file): bool
+    {
+        $info = @getimagesize($file);
+        return is_array($info) && in_array($info[2] ?? 0, [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_GIF, IMAGETYPE_WEBP], true);
     }
 
     private static function contrast(array $c, string $palette, array &$err): void

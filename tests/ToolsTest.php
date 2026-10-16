@@ -34,6 +34,7 @@ return [
             ok(str_contains($md, "## `$type`"), "eksik: $type");
         }
         ok(str_contains($md, 'repeater') && str_contains($md, 'uid'), 'alan tipleri ve uid kuralı anlatılmalı');
+        ok(!str_contains($md, 'Kullanan temalar'), 'çıktı tema listesine bağlı olmamalı (her yeni temada CI kırılırdı)');
     },
     'unknown_command_shows_help' => function () {
         [$code, $out] = tema('uydurma');

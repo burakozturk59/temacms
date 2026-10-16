@@ -52,7 +52,7 @@ return [
     'pack_import_roundtrip' => function () {
         $slug = clone_theme();
         mkdir(THEMES . "/$slug/demo-assets");
-        file_put_contents(THEMES . "/$slug/demo-assets/a.jpg", 'jpgdata');
+        copy(THEMES . '/cicekci/preview.jpg', THEMES . "/$slug/demo-assets/a.jpg");
         $before = ['theme.json', 'demo.json', 'assets/style.css', 'preview.jpg', 'demo-assets/a.jpg'];
         $hashes = array_map(fn($f) => hash_file('sha256', THEMES . "/$slug/$f"), $before);
         $zip = ThemePackage::pack($slug);
@@ -62,7 +62,7 @@ return [
         eq($hashes, array_map(fn($f) => hash_file('sha256', THEMES . "/$slug/$f"), $before));
     },
     'dangerous_entries_rejected' => function () {
-        foreach (['assets/x.php' => '<?php', 'assets/app.js' => 'alert(1)', 'demo-assets/x.svg' => '<svg/>', 'sections/hero/view.php' => '<?php', '../evil.css' => 'x', 'notlar.txt' => 'x'] as $bad => $body) {
+        foreach (['demo-assets/x.php.jpg' => 'x', 'assets/x.php' => '<?php', 'assets/app.js' => 'alert(1)', 'demo-assets/x.svg' => '<svg/>', 'sections/hero/view.php' => '<?php', '../evil.css' => 'x', 'notlar.txt' => 'x'] as $bad => $body) {
             $slug = new_slug();
             $entries = theme_entries($slug);
             $entries[str_starts_with($bad, '../') ? $bad : "$slug/$bad"] = $body;
@@ -114,5 +114,11 @@ return [
         eq('Inter', $t['options']['fonts']['heading']);
         ok(isset($t['options']['colors']['bg']), 'diğer renkler korunmalı');
         ok(!isset($t['options']['colors']['hacker']) && !isset($t['options']['baska']), 'tanımsız anahtarlar alınmamalı');
+    },
+    'pack_into_given_dir' => function () {
+        $dir = tmpdir();
+        $zip = ThemePackage::pack('cicekci', $dir);
+        eq($dir, dirname($zip));
+        ok(is_file($zip));
     },
 ];

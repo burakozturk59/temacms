@@ -21,8 +21,6 @@ Simgeler: `flower`, `leaf`, `gift`, `heart`, `truck`, `clock`, `phone`, `mail`, 
 
 Hakkımızda gibi yanında görsel olan metin alanı.
 
-Kullanan temalar: cicekci, restoran, tamirci
-
 | Alan | Tip | Etiket | Not |
 |---|---|---|---|
 | `eyebrow` | text | Üst etiket |  |
@@ -42,8 +40,6 @@ Kullanan temalar: cicekci, restoran, tamirci
 
 Ürünler, hizmetler gibi koleksiyon öğelerini kart olarak listeler.
 
-Kullanan temalar: cicekci, restoran, tamirci
-
 | Alan | Tip | Etiket | Not |
 |---|---|---|---|
 | `eyebrow` | text | Üst etiket |  |
@@ -62,8 +58,6 @@ Kullanan temalar: cicekci, restoran, tamirci
 
 İletişim bilgileri, form ve harita. Bilgiler Ayarlar > İletişim'den gelir.
 
-Kullanan temalar: cicekci, restoran, tamirci
-
 | Alan | Tip | Etiket | Not |
 |---|---|---|---|
 | `eyebrow` | text | Üst etiket |  |
@@ -80,8 +74,6 @@ Kullanan temalar: cicekci, restoran, tamirci
 
 Dikkat çekici başlık ve buton içeren bant.
 
-Kullanan temalar: cicekci, restoran, tamirci
-
 | Alan | Tip | Etiket | Not |
 |---|---|---|---|
 | `title` | text | Başlık |  |
@@ -95,8 +87,6 @@ Kullanan temalar: cicekci, restoran, tamirci
 
 Açılır kapanır soru-cevap listesi.
 
-Kullanan temalar: cicekci, restoran, tamirci
-
 | Alan | Tip | Etiket | Not |
 |---|---|---|---|
 | `eyebrow` | text | Üst etiket |  |
@@ -109,8 +99,6 @@ Kullanan temalar: cicekci, restoran, tamirci
 ## `features` — Özellikler / Hizmet kutuları
 
 İkonlu kutular halinde avantajlar veya hizmetler.
-
-Kullanan temalar: cicekci, restoran, tamirci
 
 | Alan | Tip | Etiket | Not |
 |---|---|---|---|
@@ -130,8 +118,6 @@ Kullanan temalar: cicekci, restoran, tamirci
 
 Görsel galerisi, tıklayınca büyür.
 
-Kullanan temalar: cicekci, restoran, tamirci
-
 | Alan | Tip | Etiket | Not |
 |---|---|---|---|
 | `eyebrow` | text | Üst etiket |  |
@@ -146,8 +132,6 @@ Kullanan temalar: cicekci, restoran, tamirci
 ## `hero` — Hero (Karşılama)
 
 Büyük başlık, görsel ve butonlar içeren giriş alanı.
-
-Kullanan temalar: cicekci, restoran, tamirci
 
 | Alan | Tip | Etiket | Not |
 |---|---|---|---|
@@ -172,8 +156,6 @@ Kullanan temalar: cicekci, restoran, tamirci
 
 Gün gün açılış saatleri tablosu ve yanında görsel.
 
-Kullanan temalar: cicekci, restoran, tamirci
-
 | Alan | Tip | Etiket | Not |
 |---|---|---|---|
 | `eyebrow` | text | Üst etiket |  |
@@ -188,8 +170,6 @@ Kullanan temalar: cicekci, restoran, tamirci
 
 Yavaşça kayan anahtar kelimeler, markalar veya avantajlar bandı.
 
-Kullanan temalar: cicekci, restoran, tamirci
-
 | Alan | Tip | Etiket | Not |
 |---|---|---|---|
 | `style` | select | Boyut | seçenekler: `normal`, `large` · varsayılan: `normal` |
@@ -203,8 +183,6 @@ Kullanan temalar: cicekci, restoran, tamirci
 
 İç sayfalar için başlık bandı.
 
-Kullanan temalar: cicekci, restoran, tamirci
-
 | Alan | Tip | Etiket | Not |
 |---|---|---|---|
 | `title` | text | Başlık |  |
@@ -215,8 +193,6 @@ Kullanan temalar: cicekci, restoran, tamirci
 ## `price_list` — Fiyat listesi / Menü
 
 Koleksiyon öğelerini kategoriye göre gruplu, fiyatlı liste olarak gösterir (restoran menüsü, hizmet fiyatları).
-
-Kullanan temalar: restoran
 
 | Alan | Tip | Etiket | Not |
 |---|---|---|---|
@@ -231,8 +207,6 @@ Kullanan temalar: restoran
 ## `pricing` — Paketler
 
 Fiyat paketleri karşılaştırması.
-
-Kullanan temalar: cicekci, tamirci
 
 | Alan | Tip | Etiket | Not |
 |---|---|---|---|
@@ -251,8 +225,6 @@ Kullanan temalar: cicekci, tamirci
 ## `scroll_gallery` — Yatay kaydırmalı galeri
 
 Bölüm ekrana sabitlenir; aşağı kaydırdıkça kartlar yatayda akar. Mobilde kartlar alt alta sıralanır.
-
-Kullanan temalar: cicekci, restoran, tamirci
 
 | Alan | Tip | Etiket | Not |
 |---|---|---|---|
@@ -273,8 +245,6 @@ Kullanan temalar: cicekci, restoran, tamirci
 
 Görsel ekranda sabit kalır, yanındaki metin adımları kaydırdıkça değişir. Mobilde adımlar görselleriyle alt alta sıralanır.
 
-Kullanan temalar: cicekci, restoran, tamirci
-
 | Alan | Tip | Etiket | Not |
 |---|---|---|---|
 | `eyebrow` | text | Üst etiket |  |
@@ -294,8 +264,6 @@ Kullanan temalar: cicekci, restoran, tamirci
 
 Büyük bir cümle; sayfa kaydırıldıkça kelime kelime soluk renkten tam renge geçer.
 
-Kullanan temalar: cicekci, restoran, tamirci
-
 | Alan | Tip | Etiket | Not |
 |---|---|---|---|
 | `eyebrow` | text | Üst etiket |  |
@@ -310,8 +278,6 @@ Kullanan temalar: cicekci, restoran, tamirci
 
 Rakamlarla başarılar (ör. 10.000+ mutlu müşteri).
 
-Kullanan temalar: cicekci, restoran, tamirci
-
 | Alan | Tip | Etiket | Not |
 |---|---|---|---|
 | `title` | text | Başlık (isteğe bağlı) |  |
@@ -322,8 +288,6 @@ Kullanan temalar: cicekci, restoran, tamirci
 ## `steps` — Adımlar / Süreç
 
 Numaralı çalışma süreci.
-
-Kullanan temalar: cicekci, restoran, tamirci
 
 | Alan | Tip | Etiket | Not |
 |---|---|---|---|
@@ -338,8 +302,6 @@ Kullanan temalar: cicekci, restoran, tamirci
 
 Ekip üyeleri fotoğraf ve unvanlarıyla.
 
-Kullanan temalar: cicekci, restoran, tamirci
-
 | Alan | Tip | Etiket | Not |
 |---|---|---|---|
 | `eyebrow` | text | Üst etiket |  |
@@ -353,8 +315,6 @@ Kullanan temalar: cicekci, restoran, tamirci
 ## `testimonials` — Müşteri yorumları
 
 Puanlı müşteri yorumları.
-
-Kullanan temalar: cicekci, restoran, tamirci
 
 | Alan | Tip | Etiket | Not |
 |---|---|---|---|
@@ -372,8 +332,6 @@ Kullanan temalar: cicekci, restoran, tamirci
 ## `text` — Metin içeriği
 
 Serbest biçimli zengin metin (KVKK, hakkımızda yazısı vb.).
-
-Kullanan temalar: cicekci, restoran, tamirci
 
 | Alan | Tip | Etiket | Not |
 |---|---|---|---|

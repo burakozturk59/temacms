@@ -62,4 +62,93 @@ return [
         $d['options'] = ['colors' => ['text' => '#fafafa']];
         return $d;
     }),
+    // --- content safety (demo.json reaches every customer site) ---
+    'richtext_script_rejected' => fn() => check_fails('HTML', function ($t) { return $t; }, function ($d) {
+        $d['pages'][2]['sections'][1]['data']['text'] = '<p>a</p><script>alert(1)</script>';
+        return $d;
+    }),
+    'richtext_event_handler_rejected' => fn() => check_fails('HTML', null, function ($d) {
+        $d['pages'][2]['sections'][1]['data']['text'] = '<p>a<img src=x onerror=alert(1)></p>';
+        return $d;
+    }),
+    'richtext_js_link_rejected' => fn() => check_fails('HTML', null, function ($d) {
+        $d['pages'][2]['sections'][1]['data']['text'] = '<p><a href=javascript:alert(1)>x</a></p>';
+        return $d;
+    }),
+    'item_richtext_rejected' => fn() => check_fails('HTML', null, function ($d) {
+        $d['items']['products'][0]['data']['description'] = '<p onclick="x()">a</p>';
+        return $d;
+    }),
+    'url_field_scheme_rejected' => fn() => check_fails('javascript:', null, function ($d) {
+        $d['pages'][0]['sections'][0]['data']['button_url'] = 'javascript:alert(1)';
+        return $d;
+    }),
+    'settings_url_scheme_rejected' => fn() => check_fails('header_cta_url', null, function ($d) {
+        $d['settings']['header_cta_url'] = 'JavaScript:alert(1)';
+        return $d;
+    }),
+    'map_embed_rejected' => function () {
+        foreach (['javascript:alert(1)', 'https://kotu.example/maps/'] as $v) {
+            check_fails('map_embed', null, function ($d) use ($v) { $d['settings']['map_embed'] = $v; return $d; });
+        }
+    },
+    'custom_css_breakout_rejected' => fn() => check_fails('custom_css', null, function ($d) {
+        $d['settings']['custom_css'] = '.a{}</</stylestyle><script>alert(1)</script>';
+        return $d;
+    }),
+    'safe_content_passes' => function () {
+        $r = ThemeCheck::run(clone_theme('cicekci', null, function ($d) {
+            $d['pages'][2]['sections'][1]['data']['text'] = '<p>Merhaba <strong>dünya</strong> <a href="/iletisim">yazın</a></p>';
+            $d['settings']['header_cta_url'] = 'tel:+902125550000';
+            $d['settings']['map_embed'] = 'https://www.google.com/maps/embed?pb=1';
+            $d['settings']['custom_css'] = '.btn{border-radius:999px}';
+            return $d;
+        }));
+        eq([], $r['errors']);
+    },
+    // --- images ---
+    'double_extension_image_rejected' => function () {
+        $slug = clone_theme('cicekci', null, function ($d) { $d['pages'][0]['sections'][0]['data']['image'] = 'demo-assets/x.php.jpg'; return $d; });
+        mkdir(THEMES . "/$slug/demo-assets");
+        copy(THEMES . '/cicekci/preview.jpg', THEMES . "/$slug/demo-assets/x.php.jpg");
+        ok(has_msg(ThemeCheck::run($slug)['errors'], 'x.php.jpg'));
+    },
+    'svg_image_rejected' => function () {
+        $slug = clone_theme('cicekci', null, function ($d) { $d['settings']['logo'] = 'demo-assets/logo.svg'; return $d; });
+        mkdir(THEMES . "/$slug/demo-assets");
+        file_put_contents(THEMES . "/$slug/demo-assets/logo.svg", '<svg xmlns="http://www.w3.org/2000/svg"/>');
+        ok(has_msg(ThemeCheck::run($slug)['errors'], 'logo.svg'));
+    },
+    'fake_image_bytes_rejected' => function () {
+        $slug = clone_theme('cicekci', null, function ($d) { $d['pages'][0]['sections'][0]['data']['image'] = 'demo-assets/a.jpg'; return $d; });
+        mkdir(THEMES . "/$slug/demo-assets");
+        file_put_contents(THEMES . "/$slug/demo-assets/a.jpg", '<?php echo 1;');
+        file_put_contents(THEMES . "/$slug/preview.jpg", 'resim değil');
+        $e = ThemeCheck::run($slug)['errors'];
+        ok(has_msg($e, 'a.jpg') && has_msg($e, 'preview'), implode(' | ', $e));
+    },
+    'stray_file_in_demo_assets_rejected' => function () {
+        $slug = clone_theme();
+        mkdir(THEMES . "/$slug/demo-assets");
+        file_put_contents(THEMES . "/$slug/demo-assets/kabuk.php", '<?php');
+        ok(has_msg(ThemeCheck::run($slug)['errors'], 'kabuk.php'));
+    },
+    // --- data that would break an install ---
+    'item_without_title' => fn() => check_fails('başlık', null, function ($d) { unset($d['items']['products'][0]['title']); return $d; }),
+    'item_row_not_array' => fn() => check_fails('products', null, function ($d) { $d['items']['products'][] = 'metin'; return $d; }),
+    'duplicate_item_slug' => fn() => check_fails('birden fazla öğe', null, function ($d) {
+        $d['items']['products'][1]['slug'] = $d['items']['products'][0]['slug'] = 'ayni';
+        return $d;
+    }),
+    'title_too_long' => fn() => check_fails('200', null, function ($d) { $d['pages'][1]['title'] = str_repeat('a', 201); return $d; }),
+    'menu_item_link_checked' => function () {
+        check_fails('/urunler/yok-boyle-urun', null, function ($d) { $d['menus']['header'][] = ['label' => 'X', 'url' => '/urunler/yok-boyle-urun']; return $d; });
+        $r = ThemeCheck::run(clone_theme('cicekci', null, function ($d) {
+            $d['menus']['header'][] = ['label' => 'X', 'url' => '/urunler/' . slugify($d['items']['products'][0]['slug'] ?? $d['items']['products'][0]['title'])];
+            return $d;
+        }));
+        eq([], $r['errors']);
+    },
+    'page_slug_collides_with_collection' => fn() => check_fails('çakışıyor', null, function ($d) { $d['pages'][1]['slug'] = 'urunler'; return $d; }),
+    'non_string_section_type_is_error' => fn() => check_fails('sections', function ($t) { $t['sections'][] = ['x']; return $t; }),
 ];

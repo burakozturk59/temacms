@@ -18,7 +18,7 @@ final class ThemeCheckFailed extends RuntimeException
 final class ThemePackage
 {
     /** Every file a theme package may contain (path inside the theme folder). */
-    private const ALLOWED = '#^(theme\.json|demo\.json|assets/[a-z0-9_\-]+\.css|preview\.(jpg|jpeg|png|webp)|demo-assets/[A-Za-z0-9_\-.]+\.(jpg|jpeg|png|webp|gif))$#';
+    private const ALLOWED = '#^(theme\.json|demo\.json|assets/[a-z0-9_\-]+\.css|preview\.(jpg|jpeg|png|webp)|demo-assets/[A-Za-z0-9_\-]+\.(jpg|jpeg|png|webp|gif))$#';
     private const MAX_FILE = 8 * 1024 * 1024;
     private const MAX_TOTAL = 40 * 1024 * 1024;
     private const MAX_FILES = 400;
@@ -50,10 +50,18 @@ final class ThemePackage
         if (!mkdir("$dir/assets", 0755, true)) {
             throw new RuntimeException('Tema klasörü oluşturulamadı.');
         }
-        file_put_contents("$dir/theme.json", json_encode($t, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n");
-        file_put_contents("$dir/demo.json", json_encode($demo, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n");
-        file_put_contents("$dir/assets/style.css", "/* {$t['name']} — temaya özel stiller. Ortak stiller: themes/_base/assets/base.css */\n");
-        self::placeholderPreview("$dir/preview.jpg", (string)($t['options']['colors']['primary'] ?? '#888888'), THEMES . "/$from/preview.jpg");
+        try {
+            $ok = file_put_contents("$dir/theme.json", json_encode($t, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n")
+                && file_put_contents("$dir/demo.json", json_encode($demo, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n")
+                && file_put_contents("$dir/assets/style.css", "/* {$t['name']} — temaya özel stiller. Ortak stiller: themes/_base/assets/base.css */\n")
+                && self::placeholderPreview("$dir/preview.jpg", (string)($t['options']['colors']['primary'] ?? '#888888'), THEMES . "/$from/preview.jpg");
+            if (!$ok) {
+                throw new RuntimeException('Tema dosyaları yazılamadı (disk dolu ya da izin yok).');
+            }
+        } catch (Throwable $ex) {
+            Backup::rmdir($dir); // no half-made theme blocking a retry
+            throw $ex;
+        }
     }
 
     /** Copies colours and fonts chosen in Görünüm into theme.json, so the theme's defaults match its demo. */
@@ -74,17 +82,17 @@ final class ThemePackage
         file_put_contents($file, json_encode($t, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n");
     }
 
-    /** Zips a theme (only allowed files) into dist/tema-<slug>-<version>.zip and returns the path. */
-    public static function pack(string $slug): string
+    /** Zips a theme (only allowed files) into <dir>/tema-<slug>-<version>.zip (default dist/) and returns the path. */
+    public static function pack(string $slug, ?string $dir = null): string
     {
         if (!Theme::exists($slug)) {
             throw new RuntimeException("Tema bulunamadı: {$slug}");
         }
-        $dir = THEMES . "/$slug";
-        $version = (string)(json_decode((string)file_get_contents("$dir/theme.json"), true)['version'] ?? '0.0.0');
-        $dist = ROOT . '/dist';
+        $src = THEMES . "/$slug";
+        $version = (string)(json_decode((string)file_get_contents("$src/theme.json"), true)['version'] ?? '0.0.0');
+        $dist = rtrim($dir ?? ROOT . '/dist', '/');
         if (!is_dir($dist) && !mkdir($dist, 0755, true)) {
-            throw new RuntimeException('dist/ klasörü oluşturulamadı.');
+            throw new RuntimeException("{$dist} klasörü oluşturulamadı.");
         }
         $file = "$dist/tema-$slug-$version.zip";
         @unlink($file);
@@ -92,9 +100,9 @@ final class ThemePackage
         if ($zip->open($file, ZipArchive::CREATE | ZipArchive::EXCL) !== true) {
             throw new RuntimeException('Paket oluşturulamadı.');
         }
-        $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS));
+        $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($src, FilesystemIterator::SKIP_DOTS));
         foreach ($it as $f) {
-            $rel = ltrim(str_replace('\\', '/', substr($f->getPathname(), strlen($dir))), '/');
+            $rel = ltrim(str_replace('\\', '/', substr($f->getPathname(), strlen($src))), '/');
             if ($f->isFile() && !$f->isLink() && preg_match(self::ALLOWED, $rel)) {
                 $zip->addFile($f->getPathname(), "$slug/$rel");
             }
@@ -151,7 +159,8 @@ final class ThemePackage
                 if (!is_dir(dirname($target)) && !mkdir(dirname($target), 0755, true)) {
                     throw new RuntimeException('Geçici klasör oluşturulamadı.');
                 }
-                if (file_put_contents($target, (string)$zip->getFromIndex($i)) === false) {
+                $body = $zip->getFromIndex($i);
+                if ($body === false || file_put_contents($target, $body) === false) {
                     throw new RuntimeException('Dosya açılamadı: ' . $rel);
                 }
             }
@@ -174,11 +183,15 @@ final class ThemePackage
                 if (!is_dir($backups)) {
                     mkdir($backups, 0755, true);
                 }
-                if (!rename($dest, "$backups/tema-$slug-v$old-" . date('Ymd-His') . '-' . bin2hex(random_bytes(3)))) {
+                $backup = "$backups/tema-$slug-v$old-" . date('Ymd-His') . '-' . bin2hex(random_bytes(3));
+                if (!rename($dest, $backup)) {
                     throw new RuntimeException('Mevcut tema yedeklenemedi.');
                 }
             }
             if (!rename($staging, $dest)) {
+                if (isset($backup)) {
+                    @rename($backup, $dest); // put the previous version back
+                }
                 throw new RuntimeException('Tema yerine konamadı.');
             }
             return $slug;
@@ -198,15 +211,15 @@ final class ThemePackage
     }
 
     /** A plain preview in the theme's main colour until a real screenshot replaces it. */
-    private static function placeholderPreview(string $file, string $hex, string $fallback): void
+    private static function placeholderPreview(string $file, string $hex, string $fallback): bool
     {
         if (function_exists('imagecreatetruecolor') && preg_match('/^#?([0-9a-f]{6})$/i', $hex, $m)) {
             $im = imagecreatetruecolor(1200, 800);
             imagefill($im, 0, 0, (int)imagecolorallocate($im, hexdec(substr($m[1], 0, 2)), hexdec(substr($m[1], 2, 2)), hexdec(substr($m[1], 4, 2))));
-            imagejpeg($im, $file, 80);
+            $ok = imagejpeg($im, $file, 80);
             imagedestroy($im);
-            return;
+            return $ok;
         }
-        copy($fallback, $file);
+        return copy($fallback, $file);
     }
 }
