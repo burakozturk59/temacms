@@ -8,7 +8,7 @@ declare(strict_types=1);
 final class Release
 {
     /** Never shipped in any package. */
-    private const SKIP = ['.git', '.claude', '.superpowers', 'dist', 'tests', 'docs', 'config.php', 'router.php', 'build.php', 'build.sh', '.gitignore'];
+    private const SKIP = ['.git', '.github', '.claude', '.superpowers', 'dist', 'tests', 'docs', 'tools', 'CLAUDE.md', 'config.php', 'router.php', 'build.php', 'build.sh', '.gitignore'];
     private const JUNK = ['.DS_Store', 'Thumbs.db'];
 
     /**

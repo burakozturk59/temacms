@@ -3,6 +3,29 @@
   <strong>Etkinleştir</strong>: tasarımı değiştirir, mevcut sayfa ve içerikleriniz korunur.
   <strong>Demoyu kur</strong>: demonun tüm sayfalarını, menülerini ve örnek içeriklerini yükler (mevcut içerik silinir).
 </div>
+<?php if (Admin::studio() && Auth::isAdmin()): ?>
+<section class="card studio-card">
+  <div class="card-head"><h2>Tema stüdyosu</h2><span class="badge">Yalnızca stüdyo</span></div>
+  <p class="muted small">Yeni tema açın → başlangıç içeriğini kurun → sayfaları, renkleri (Görünüm) ve görselleri panelden hazırlayın → <strong>Demo paketi olarak kaydet</strong> → <strong>Paketi indir</strong>. Paket yalnızca veri, CSS ve görsel içerir; ekibe gönderilir ve PR ile projeye eklenir.</p>
+  <div class="studio-grid">
+    <form method="post" action="<?= e(admin_url('themes/new')) ?>" class="studio-form"><?= csrf_field() ?>
+      <h3>Yeni tema</h3>
+      <label class="field"><span>Tema adı</span><input name="name" required maxlength="80" placeholder="Kuaför"></label>
+      <label class="field"><span>Kategori</span><input name="category" maxlength="60" placeholder="Kuaför / Güzellik"></label>
+      <label class="field"><span>Klasör adı (isteğe bağlı)</span><input name="slug" maxlength="40" pattern="[a-z0-9\-]+" placeholder="kuafor"></label>
+      <label class="field"><span>Başlangıç teması</span><select name="from"><?php foreach ($themes as $t): ?><option value="<?= e($t['slug']) ?>"><?= e($t['name']) ?></option><?php endforeach; ?></select></label>
+      <button class="btn btn-primary">Tema oluştur</button>
+    </form>
+    <form method="post" action="<?= e(admin_url('themes/upload')) ?>" enctype="multipart/form-data" class="studio-form"><?= csrf_field() ?>
+      <h3>Tema paketi yükle</h3>
+      <p class="help">Ekipten gelen .zip paketi. Önce otomatik kontrol edilir; hata varsa hiçbir şey yazılmaz.</p>
+      <label class="field"><span>Paket (.zip)</span><input type="file" name="package" accept=".zip,application/zip" required></label>
+      <label class="check"><input type="checkbox" name="overwrite" value="1"> Aynı adlı temanın üzerine yaz (sürüm daha yüksek olmalı)</label>
+      <button class="btn" data-loading="Kontrol ediliyor…">Yükle ve kontrol et</button>
+    </form>
+  </div>
+</section>
+<?php endif; ?>
 <div class="demo-grid admin-demos">
   <?php foreach ($themes as $t): $prev = Theme::previewUrl($t['slug']); $c = $t['options']['colors'] ?? []; $isActive = $t['slug'] === $active; ?>
     <div class="demo-card<?= $isActive ? ' is-active' : '' ?>">
@@ -23,6 +46,10 @@
           <?php endif; ?>
           <a class="btn btn-sm btn-ghost" href="<?= e(url('demolar/' . $t['slug'])) ?>" target="_blank">Canlı önizle ↗</a>
           <button type="button" class="btn btn-sm btn-primary" data-open="#import-<?= e($t['slug']) ?>">Demoyu kur</button>
+          <?php if (Admin::studio() && Auth::isAdmin()): ?>
+            <a class="btn btn-sm btn-ghost" href="<?= e(admin_url('themes/check/' . $t['slug'])) ?>">Kontrol</a>
+            <form method="post" action="<?= e(admin_url('themes/pack/' . $t['slug'])) ?>" class="inline"><?= csrf_field() ?><button class="btn btn-sm btn-ghost">Paketi indir</button></form>
+          <?php endif; ?>
           <?php if ($isActive): $pending = DemoSync::pendingCount($t['slug']); ?>
             <a class="btn btn-sm <?= $pending ? 'btn-primary' : 'btn-ghost' ?>" href="<?= e(admin_url('themes/sync')) ?>">Demodan içerik al<?= $pending ? ' (' . $pending . ' yeni)' : '' ?></a>
           <?php endif; ?>

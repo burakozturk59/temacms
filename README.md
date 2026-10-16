@@ -83,6 +83,8 @@ themes/<slug>/   Demo temaları (cicekci, tamirci, restoran)
 uploads/         Yüklenen medya (PHP çalıştırma kapalı)
 storage/         installed.lock, güncelleme yedekleri (web erişimine kapalı)
 tests/           Test koşucusu ve testler (php tests/run.php; pakete girmez)
+tools/           Ekip araçları: tools/tema.php (pakete girmez)
+docs/            Tema rehberi, taslak şablonu, taslaklar (pakete girmez)
 ```
 
 ## Tema / demo yapısı
@@ -134,13 +136,26 @@ Sabitleme yalnızca 861 px ve üzeri ekranlarda çalışır. Telefon ve tablette
 
 **Temaya özel karakter:** Her tema hareketini `assets/style.css` içinde `--m-*` değişkenleriyle tanımlar: eğri (`--m-ease`, `--m-scroll-ease`), süre (`--m-dur`), perde şekli (`--m-clip-from` / `--m-clip-to`), hero uzaklaşması (`--m-hero-zoom`, `--m-hero-lift`, `--m-hero-range`), galeri temposu (`--m-hs-pace`) vb. Flora yumuşak ve süzülen (kemer biçimli perde, uzun eğriler); Motor Usta keskin silme ve kayma (logodaki eğik çizgiyle aynı açıda perde, kısa ve sert eğriler, adımlar yandan kayar); Lezzet yavaş ve sinematik (ortadan açılan sinema perdesi, uzun giriş-çıkış eğrileri, yavaş yakınlaşan görseller).
 
-## Yeni demo üretme süreci
+## Yeni tema / demo geliştirme (ekip)
 
-1. Mevcut bir temanın klasörünü kopyalayın (örn. `themes/cicekci` → `themes/kuafor`), ardından `theme.json` içindeki ad, renkler ve koleksiyonları düzenleyin.
-2. `assets/style.css` dosyasında temanın karakterini oluşturun.
-3. Panelde **Temalar & Demolar** sayfasından temayı etkinleştirin, sonra sayfaları ve içerikleri panelden hazırlayın.
-4. **"Demo paketi olarak kaydet"** butonuna basın. Site, `themes/kuafor/demo.json` dosyasına yazılır ve görseller `demo-assets/` klasörüne kopyalanır. Önceki dosya `storage/backups` altına yedeklenir.
-5. Bundan sonra yapılan her yeni kurulumda bu demo seçilebilir.
+Ayrıntılı rehber: [docs/tema-rehberi/README.md](docs/tema-rehberi/README.md). Kısaca:
+
+1. **Taslak:** [docs/tema-taslak-sablonu.md](docs/tema-taslak-sablonu.md) → `docs/taslaklar/<slug>.md` (örnek: [cicekci.md](docs/taslaklar/cicekci.md)).
+2. **Üretim, iki yol:**
+   - **Claude Code ile:** "yeni-demo skill'iyle docs/taslaklar/<slug>.md taslağından temayı üret". Skill `.claude/skills/yeni-demo` içinde, depoyla gelir.
+   - **Demo stüdyosu (panel):** `config.php` içinde `'theme_studio' => true` olan bir kurulumda **Temalar & Demolar → Tema stüdyosu**: Yeni tema → panelden hazırla → Demo paketi olarak kaydet → Paketi indir (.zip). Paket `php tools/tema.php ice-aktar paket.zip` ile projeye alınır.
+3. **Kontrol:** `php tools/tema.php kontrol <slug>`: renk kontrastı, bölüm uid'leri, izinli bölümler, görseller ve menü bağlantıları. Tema yalnızca veri, CSS ve görsel içerir; PHP / JS içeren paket reddedilir.
+4. **PR:** `tema/<slug>` dalı. GitHub kontrolü tema kontrolünü ve testleri çalıştırır, inceleme sonrası birleştirilir ve sürümle yayınlanır.
+
+Araçlar:
+
+```
+php tools/tema.php yeni <slug> --ad="…" --kategori="…" [--kaynak=cicekci]
+php tools/tema.php kontrol <slug>... | --hepsi
+php tools/tema.php paketle <slug>
+php tools/tema.php ice-aktar <paket.zip> [--uzerine-yaz]
+php tools/tema.php sema        # docs/tema-rehberi/bolumler.md (bölüm tipleri ve alanları)
+```
 
 ## SEO
 

@@ -703,7 +703,96 @@ final class Admin
                 exit;
             }
             $file = $exp->writeToTheme();
+            if (self::studio()) {
+                // the studio's Görünüm choices become the theme's own defaults
+                ThemePackage::syncOptions(Theme::active(), (array)Settings::get('theme_options_' . Theme::active(), []));
+            }
             flash('success', 'Demo paketi kaydedildi: ' . str_replace(ROOT . '/', '', $file) . ' (görseller demo-assets/ klasörüne kopyalandı)');
+        } catch (Throwable $ex) {
+            flash('error', $ex->getMessage());
+        }
+        redirect(admin_url('themes'));
+    }
+
+    /* ---------- theme studio (config.php: 'theme_studio' => true) ---------- */
+
+    /** Studio tools are for the team's demo studio and dev sites only; customer sites answer 404. */
+    public static function studio(): bool
+    {
+        return !empty($GLOBALS['config']['theme_studio']);
+    }
+
+    private static function requireStudio(): void
+    {
+        Auth::require(true);
+        if (!self::studio()) {
+            self::notFound();
+        }
+    }
+
+    public static function themeNew(): never
+    {
+        self::requireStudio();
+        $name = mb_substr(trim(strip_tags((string)($_POST['name'] ?? ''))), 0, 80);
+        $slug = slugify((string)($_POST['slug'] ?? '') ?: $name);
+        try {
+            if ($name === '') {
+                throw new RuntimeException('Tema adı gerekli.');
+            }
+            ThemePackage::scaffold($slug, $name, mb_substr(trim(strip_tags((string)($_POST['category'] ?? ''))), 0, 60) ?: $name, (string)($_POST['from'] ?? 'cicekci'));
+            flash('success', "“{$name}” teması oluşturuldu (themes/{$slug}). Başlangıç içeriğini kurup panelden düzenleyin, bitince “Demo paketi olarak kaydet” ve “Paketi indir”.");
+            redirect(admin_url('themes') . '?import=' . rawurlencode($slug));
+        } catch (Throwable $ex) {
+            flash('error', $ex->getMessage());
+            redirect(admin_url('themes'));
+        }
+    }
+
+    public static function themeCheck(string $slug): never
+    {
+        self::requireStudio();
+        if (!Theme::exists($slug)) {
+            self::notFound();
+        }
+        $result = ThemeCheck::run($slug);
+        $meta = Theme::meta($slug);
+        self::view('theme_check', compact('result', 'slug', 'meta'), 'Tema kontrolü');
+    }
+
+    public static function themePack(string $slug): never
+    {
+        self::requireStudio();
+        if (!Theme::exists($slug)) {
+            self::notFound();
+        }
+        $result = ThemeCheck::run($slug);
+        if ($result['errors']) {
+            $meta = Theme::meta($slug);
+            self::view('theme_check', compact('result', 'slug', 'meta') + ['blocked' => true], 'Tema kontrolü');
+        }
+        ignore_user_abort(true); // so the temporary zip is always removed
+        $file = ThemePackage::pack($slug, STORAGE . '/tmp-paket-' . bin2hex(random_bytes(6)));
+        register_shutdown_function(fn() => Backup::rmdir(dirname($file)));
+        header('Content-Type: application/zip');
+        header('Content-Disposition: attachment; filename="' . basename($file) . '"');
+        header('Content-Length: ' . filesize($file));
+        readfile($file);
+        exit;
+    }
+
+    public static function themeUpload(): never
+    {
+        self::requireStudio();
+        $f = $_FILES['package'] ?? null;
+        try {
+            if (!$f || ($f['error'] ?? 1) !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name'])) {
+                throw new RuntimeException('Paket yüklenemedi. Dosya seçip tekrar deneyin (en fazla ' . ini_get('upload_max_filesize') . ').');
+            }
+            $slug = ThemePackage::import($f['tmp_name'], !empty($_POST['overwrite']));
+            flash('success', "“{$slug}” teması içe aktarıldı ve kontrolden geçti.");
+        } catch (ThemeCheckFailed $ex) {
+            $result = ['errors' => $ex->errors, 'warnings' => []];
+            self::view('theme_check', ['result' => $result, 'slug' => '', 'meta' => ['name' => (string)($f['name'] ?? 'Paket')], 'blocked' => true], 'Tema kontrolü');
         } catch (Throwable $ex) {
             flash('error', $ex->getMessage());
         }
