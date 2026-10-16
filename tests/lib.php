@@ -111,3 +111,33 @@ function set_demo(string $slug, array $demo): void
     touch(THEMES . "/$slug/demo.json", time() + 1);
     clearstatcache();
 }
+
+/**
+ * Full copy of an existing theme under themes/ (removed at shutdown); the callbacks may change theme.json / demo.json.
+ * Returns its slug.
+ */
+function clone_theme(string $from = 'cicekci', ?callable $theme = null, ?callable $demo = null): string
+{
+    $slug = 'zz-test-' . bin2hex(random_bytes(3));
+    $dir = THEMES . "/$slug";
+    exec('cp -R ' . escapeshellarg(THEMES . "/$from") . ' ' . escapeshellarg($dir));
+    register_shutdown_function(fn() => rrmdir($dir));
+    foreach (['theme' => $theme, 'demo' => $demo] as $file => $fn) {
+        if ($fn) {
+            $data = json_decode((string)file_get_contents("$dir/$file.json"), true);
+            file_put_contents("$dir/$file.json", json_encode($fn($data), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        }
+    }
+    return $slug;
+}
+
+/** True when one of the messages contains $needle. */
+function has_msg(array $messages, string $needle): bool
+{
+    foreach ($messages as $m) {
+        if (str_contains($m, $needle)) {
+            return true;
+        }
+    }
+    return false;
+}
