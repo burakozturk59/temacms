@@ -151,4 +151,10 @@ return [
     },
     'page_slug_collides_with_collection' => fn() => check_fails('çakışıyor', null, function ($d) { $d['pages'][1]['slug'] = 'urunler'; return $d; }),
     'non_string_section_type_is_error' => fn() => check_fails('sections', function ($t) { $t['sections'][] = ['x']; return $t; }),
+    'scheme_and_motion_settings_validated' => function () {
+        check_fails('color_scheme', null, function ($d) { $d['settings']['color_scheme'] = 'pembe'; return $d; });
+        check_fails('motion_level', null, function ($d) { $d['settings']['motion_level'] = 'cok'; return $d; });
+        $r = ThemeCheck::run(clone_theme('cicekci', null, function ($d) { $d['settings']['color_scheme'] = 'toggle'; $d['settings']['motion_level'] = 'rich'; return $d; }));
+        eq([], $r['errors']);
+    },
 ];
