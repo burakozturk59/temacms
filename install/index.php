@@ -101,6 +101,8 @@ if (is_post()) {
             Settings::set('notify_email', $email);
 
             file_put_contents(STORAGE . '/installed.lock', date('c'));
+            // the files this install shipped with, so the first update can also remove files a release dropped
+            file_put_contents(STORAGE . '/installed-files.json', json_encode(Release::installedList(ROOT), JSON_UNESCAPED_SLASHES));
             $S['log'] = $imp->log;
             redirect('?step=5');
         }

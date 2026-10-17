@@ -67,7 +67,7 @@ final class Importer
 
         foreach (array_merge($d['settings'] ?? [], $overrides) as $k => $v) {
             if (in_array($k, self::SETTING_KEYS, true)) {
-                Settings::set($k, in_array($k, ['logo', 'favicon', 'app_icon', 'seo_default_image'], true) ? $this->image((string)$v) : $v);
+                Settings::set($k, in_array($k, ['logo', 'favicon', 'app_icon', 'seo_default_image'], true) ? $this->image((string)$v) : self::sanitizeSetting($k, $v));
             }
         }
         if (!empty($d['options']) && is_array($d['options'])) {
@@ -82,7 +82,7 @@ final class Importer
             DB::insert('pages', [
                 'title' => $p['title'], 'slug' => $slug, 'status' => $p['status'] ?? 'published',
                 'is_home' => !empty($p['is_home']) ? 1 : 0,
-                'sections' => json_encode($this->walk(with_section_uids($p['sections'] ?? [])), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                'sections' => json_encode(array_map([$this, 'sanitizeSection'], $this->walk(with_section_uids($p['sections'] ?? []))), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
                 'meta_title' => $p['meta_title'] ?? null, 'meta_description' => $p['meta_description'] ?? null,
                 'seo' => !empty($p['seo']) ? json_encode($this->walk($p['seo']), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null,
                 'sort' => $i, 'updated_at' => $now, 'created_at' => $now,
@@ -103,7 +103,7 @@ final class Importer
                 }
                 DB::insert('items', [
                     'collection' => $coll, 'title' => $row['title'], 'slug' => $slug,
-                    'data' => json_encode($this->walk($row['data'] ?? []), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                    'data' => json_encode($this->sanitizeItem((string)$coll, $this->walk($row['data'] ?? [])), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
                     'seo' => !empty($row['seo']) ? json_encode($this->walk($row['seo']), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null,
                     'status' => $row['status'] ?? 'published', 'sort' => $i, 'updated_at' => $now, 'created_at' => $now,
                 ]);
@@ -126,6 +126,64 @@ final class Importer
             }
         }
         return $this->walk($data);
+    }
+
+    /**
+     * Demo content is not trusted blindly: richtext is cleaned, unsafe links dropped (same rules the admin panel
+     * applies on save), so a bad demo.json cannot put script on a customer site even if it slipped past ThemeCheck.
+     */
+    public function sanitizeSection(array $sec): array
+    {
+        $fields = Theme::sectionSchemas($this->slug)[$sec['type'] ?? '']['fields'] ?? [];
+        $sec['data'] = self::sanitizeFields($fields, (array)($sec['data'] ?? []));
+        return $sec;
+    }
+
+    public function sanitizeItem(string $collection, array $data): array
+    {
+        return self::sanitizeFields(Theme::collections($this->slug)[$collection]['fields'] ?? [], $data);
+    }
+
+    private static function sanitizeFields(array $fields, array $data): array
+    {
+        foreach ($fields as $f) {
+            $k = (string)($f['name'] ?? '');
+            if (!isset($data[$k])) {
+                continue;
+            }
+            $type = $f['type'] ?? '';
+            if ($type === 'repeater' && is_array($data[$k])) {
+                $data[$k] = array_map(fn($row) => is_array($row) ? self::sanitizeFields((array)($f['fields'] ?? []), $row) : [], $data[$k]);
+            } elseif ($type === 'richtext' && is_string($data[$k])) {
+                $data[$k] = self::cleanRichtext($data[$k]);
+            } elseif ($type === 'url' && is_string($data[$k]) && !ThemeCheck::safeUrl($data[$k])) {
+                $data[$k] = '';
+            }
+        }
+        return $data;
+    }
+
+    public static function cleanRichtext(string $html): string
+    {
+        $html = clean_html($html);
+        if (ThemeCheck::unsafeHtml($html)) {
+            $html = strip_tags($html, '<p><br><strong><b><em><i><u><ul><ol><li><h2><h3><h4><blockquote>'); // drop links and spans that still carry a scheme
+            $html = (string)preg_replace('/\s+[a-z\-]+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $html);
+        }
+        return $html;
+    }
+
+    private static function sanitizeSetting(string $key, mixed $v): mixed
+    {
+        if (!is_string($v)) {
+            return $v;
+        }
+        return match (true) {
+            $key === 'map_embed' => preg_match('#^https://(www\.)?google\.[a-z.]+/maps/#', $v) ? $v : '',
+            $key === 'custom_css' => str_replace('<', '', $v),
+            in_array($key, ['header_cta_url', 'social_instagram', 'social_facebook', 'social_twitter', 'social_youtube'], true) => ThemeCheck::safeUrl($v) ? $v : '',
+            default => $v,
+        };
     }
 
     /** Gather remote image URLs under image-like keys. */

@@ -212,4 +212,26 @@ return [
         set_demo($slug, $d);
         eq([], DemoSync::diff($slug)['items']);
     },
+    'picked_sections_keep_demo_order' => function () {
+        $slug = sync_setup();
+        $d = sync_demo();
+        array_splice($d['pages'][0]['sections'], 1, 0, [
+            ['uid' => 's_00000000c1', 'type' => 'stats', 'data' => []],
+            ['uid' => 's_00000000c2', 'type' => 'cta', 'data' => []],
+        ]);
+        set_demo($slug, $d);
+        DemoSync::apply($slug, ['sections' => ['s_00000000c1', 's_00000000c2']], false);
+        eq(['s_000000000a', 's_00000000c1', 's_00000000c2', 's_000000000b'], array_column(page_sections('ana'), 'uid'));
+    },
+    'anchor_falls_back_to_nearest_present' => function () {
+        $slug = sync_setup();
+        $d = sync_demo();
+        array_splice($d['pages'][0]['sections'], 1, 0, [
+            ['uid' => 's_00000000d1', 'type' => 'stats', 'data' => []],
+            ['uid' => 's_00000000d2', 'type' => 'cta', 'data' => []],
+        ]);
+        set_demo($slug, $d);
+        DemoSync::apply($slug, ['sections' => ['s_00000000d2']], false); // d1 not picked: d2 still goes right after a
+        eq(['s_000000000a', 's_00000000d2', 's_000000000b'], array_column(page_sections('ana'), 'uid'));
+    },
 ];
