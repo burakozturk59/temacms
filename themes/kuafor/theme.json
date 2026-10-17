@@ -1,0 +1,131 @@
+{
+  "name": "Makas — Kuaför",
+  "category": "Kuaför / Güzellik",
+  "version": "1.0.0",
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-10-17",
+      "notes": "İlk sürüm."
+    }
+  ],
+  "description": "Modern ve sıcak kuaför teması; hizmet ve fiyat listesi, ekip ve online randevu formu içerir.",
+  "schema_type": "HairSalon",
+  "options": {
+    "colors": {
+      "primary": "#6d2e46",
+      "secondary": "#1f1a1c",
+      "accent": "#b8875f",
+      "bg": "#fbf8f6",
+      "surface": "#f3ece8",
+      "text": "#231c1f",
+      "muted": "#6b5f63",
+      "dark": "#1a1416",
+      "border": "#e8dcd6"
+    },
+    "fonts": {
+      "heading": "Playfair Display",
+      "body": "Manrope"
+    },
+    "dark": {
+      "primary": "#d99ab2",
+      "secondary": "#e7d3c5",
+      "accent": "#d9b48f",
+      "bg": "#151012",
+      "surface": "#1f181b",
+      "text": "#f3ece8",
+      "muted": "#b5a7ac",
+      "dark": "#0d0a0b",
+      "border": "#3a2d32",
+      "on-primary": "#2a0f1a"
+    }
+  },
+  "menus": {
+    "header": "Üst menü",
+    "footer": "Alt menü"
+  },
+  "collections": {
+    "services": {
+      "label": "Hizmetler",
+      "singular": "Hizmet",
+      "slug": "hizmetler",
+      "icon": "sparkles",
+      "detail": true,
+      "cta_text": "Randevu al",
+      "link_text": "Detaylar",
+      "fields": [
+        {
+          "name": "category",
+          "type": "text",
+          "label": "Kategori",
+          "placeholder": "Kadın, Erkek, Renk, Bakım..."
+        },
+        {
+          "name": "price",
+          "type": "text",
+          "label": "Fiyat",
+          "placeholder": "₺750'den başlayan"
+        },
+        {
+          "name": "duration",
+          "type": "text",
+          "label": "Süre",
+          "placeholder": "45 dk"
+        },
+        {
+          "name": "image",
+          "type": "image",
+          "label": "Görsel"
+        },
+        {
+          "name": "summary",
+          "type": "textarea",
+          "label": "Kısa açıklama",
+          "wide": true
+        },
+        {
+          "name": "description",
+          "type": "richtext",
+          "label": "Detaylı açıklama"
+        },
+        {
+          "name": "features",
+          "type": "repeater",
+          "label": "Neler dahil?",
+          "item_label": "Madde",
+          "fields": [
+            {
+              "name": "text",
+              "type": "text",
+              "label": "Metin"
+            }
+          ]
+        }
+      ],
+      "schema": "Service",
+      "description": "Salon hizmetleriniz. Kategori alanı sitedeki filtrede kullanılır."
+    }
+  },
+  "sections": [
+    "hero",
+    "marquee",
+    "page_header",
+    "features",
+    "collection_grid",
+    "about",
+    "stats",
+    "steps",
+    "testimonials",
+    "team",
+    "pricing",
+    "cta",
+    "faq",
+    "hours",
+    "contact",
+    "gallery",
+    "text",
+    "scroll_story",
+    "scroll_gallery",
+    "scroll_text"
+  ]
+}

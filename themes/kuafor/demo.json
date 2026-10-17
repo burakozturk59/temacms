@@ -1,0 +1,610 @@
+{
+  "settings": {
+    "site_title": "Makas Saç Tasarım",
+    "tagline": "Saçınıza iyi bakın",
+    "phone": "0212 555 48 21",
+    "whatsapp": "0532 555 48 21",
+    "email": "merhaba@makassac.example",
+    "address": "Teşvikiye Caddesi No: 42\nNişantaşı / İstanbul",
+    "working_hours": "Salı – Pazar 10:00 – 20:00",
+    "meta_description": "Nişantaşı’nda kişiye özel kesim, saç boyama, balyaj ve keratin bakım. Online randevu alın.",
+    "footer_text": "Kişiye özel kesim, renk ve bakım. Online randevu ile beklemeden hizmet.",
+    "social_instagram": "https://instagram.com/",
+    "header_cta_text": "Randevu al",
+    "header_cta_url": "/iletisim",
+    "app_name": "Makas",
+    "mobile_action": "whatsapp",
+    "biz_city": "İstanbul",
+    "biz_district": "Şişli",
+    "biz_price_range": "₺₺",
+    "biz_hours": "Tu-Su 10:00-20:00"
+  },
+  "options": {},
+  "menus": {
+    "header": [
+      {
+        "label": "Ana Sayfa",
+        "url": "/"
+      },
+      {
+        "label": "Hizmetler",
+        "url": "/hizmetlerimiz"
+      },
+      {
+        "label": "Hakkımızda",
+        "url": "/hakkimizda"
+      },
+      {
+        "label": "İletişim",
+        "url": "/iletisim"
+      }
+    ],
+    "footer": [
+      {
+        "label": "Hizmetler",
+        "url": "/hizmetlerimiz"
+      },
+      {
+        "label": "Fiyatlar",
+        "url": "/hizmetlerimiz#fiyatlar"
+      },
+      {
+        "label": "Hakkımızda",
+        "url": "/hakkimizda"
+      },
+      {
+        "label": "Randevu",
+        "url": "/iletisim"
+      }
+    ]
+  },
+  "pages": [
+    {
+      "title": "Ana Sayfa",
+      "slug": "ana-sayfa",
+      "is_home": true,
+      "meta_title": "Makas Saç Tasarım — Nişantaşı kuaför",
+      "sections": [
+        {
+          "uid": "s_ff312a6031",
+          "type": "hero",
+          "data": {
+            "eyebrow": "Nişantaşı · Online randevu",
+            "title": "Saçınıza *iyi* bakın",
+            "text": "Kişiye özel kesim, renk ve bakım. Randevunuzu iki dakikada alın, beklemeden koltuğa oturun.",
+            "image": "https://images.unsplash.com/photo-1562322140-8baeececf3df?w=1800&q=80&auto=format&fit=crop",
+            "layout": "split",
+            "height": "tall",
+            "button_text": "Randevu al",
+            "button_url": "/iletisim",
+            "button2_text": "Hizmetler",
+            "button2_url": "/hizmetlerimiz",
+            "card_title": "Bugün boş saat var",
+            "card_text": "14:30 ve 17:00",
+            "card_icon": "calendar",
+            "badges": [
+              {
+                "icon": "star",
+                "text": "4,9 Google puanı"
+              },
+              {
+                "icon": "clock",
+                "text": "Beklemeden hizmet"
+              },
+              {
+                "icon": "award",
+                "text": "12 yıllık deneyim"
+              }
+            ]
+          }
+        },
+        {
+          "uid": "s_c3d96a5da5",
+          "type": "features",
+          "data": {
+            "eyebrow": "Neden Makas?",
+            "title": "Koltuğa oturmadan *önce* bilmeniz gerekenler",
+            "style": "cards",
+            "columns": "4",
+            "items": [
+              {
+                "icon": "calendar",
+                "title": "Online randevu",
+                "text": "Size uyan saati seçin; geldiğinizde koltuğunuz hazır."
+              },
+              {
+                "icon": "user",
+                "title": "Kişiye özel danışmanlık",
+                "text": "Kesim ve renk kararını yüz hatlarınıza göre birlikte veririz."
+              },
+              {
+                "icon": "leaf",
+                "title": "Saç dostu ürünler",
+                "text": "Amonyaksız boyalar ve bağ koruyucu bakımlar kullanıyoruz."
+              },
+              {
+                "icon": "shield",
+                "title": "Hijyen önce gelir",
+                "text": "Her müşteride steril edilen aletler ve tek kullanımlık havlular."
+              }
+            ]
+          }
+        },
+        {
+          "uid": "s_3adc6bc5e3",
+          "type": "collection_grid",
+          "data": {
+            "eyebrow": "Hizmetlerimiz",
+            "title": "En çok tercih edilenler",
+            "collection": "services",
+            "limit": 6,
+            "columns": "3",
+            "mobile_layout": "carousel",
+            "button_text": "Tüm hizmetler",
+            "button_url": "/hizmetlerimiz"
+          }
+        },
+        {
+          "uid": "s_1686e64638",
+          "type": "about",
+          "data": {
+            "eyebrow": "Hakkımızda",
+            "title": "12 yıldır aynı *özenle*",
+            "text": "<p>Makas, küçük bir mahalle salonu olarak başladı; bugün beş kişilik ekibiyle her müşteriye aynı ilgiyi gösteriyor.</p><p>Moda değil size yakışanı öneriyor, saçınızın sağlığını her zaman ilk sıraya koyuyoruz.</p>",
+            "image": "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=1400&q=80&auto=format&fit=crop",
+            "image2": "https://images.unsplash.com/photo-1580618672591-eb180b1a973f?w=900&q=80&auto=format&fit=crop",
+            "image_position": "left",
+            "badge_value": "12+",
+            "badge_label": "yıllık deneyim",
+            "bullets": [
+              {
+                "text": "Uluslararası eğitimli stilistler"
+              },
+              {
+                "text": "Profesyonel ve vegan ürün seçenekleri"
+              },
+              {
+                "text": "Çocuk ve erkek müşterilere özel koltuklar"
+              }
+            ],
+            "button_text": "Ekibi tanıyın",
+            "button_url": "/hakkimizda"
+          }
+        },
+        {
+          "uid": "s_a2e7868d27",
+          "type": "stats",
+          "data": {
+            "items": [
+              {
+                "value": "12+",
+                "label": "Yıllık deneyim"
+              },
+              {
+                "value": "8.000+",
+                "label": "Mutlu müşteri"
+              },
+              {
+                "value": "4,9",
+                "label": "Google puanı"
+              },
+              {
+                "value": "5",
+                "label": "Uzman stilist"
+              }
+            ]
+          }
+        },
+        {
+          "uid": "s_e613c0d54f",
+          "type": "testimonials",
+          "data": {
+            "eyebrow": "Yorumlar",
+            "title": "Müşterilerimiz ne diyor?",
+            "layout": "grid",
+            "items": [
+              {
+                "name": "Elif K.",
+                "role": "Balyaj",
+                "text": "Yıllardır aradığım doğal balyajı sonunda buldum. Saçım hiç yıpranmadı.",
+                "rating": "5",
+                "avatar": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&q=80&auto=format&fit=crop"
+              },
+              {
+                "name": "Murat A.",
+                "role": "Erkek kesim",
+                "text": "Randevu saatinde koltuktaydım, sıcak havlulu sakal tıraşı efsane.",
+                "rating": "5",
+                "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&q=80&auto=format&fit=crop"
+              },
+              {
+                "name": "Zeynep T.",
+                "role": "Keratin bakım",
+                "text": "Elektriklenme bitti, sabahları saçımı iki dakikada tarıyorum.",
+                "rating": "5",
+                "avatar": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&q=80&auto=format&fit=crop"
+              }
+            ]
+          }
+        },
+        {
+          "uid": "s_8793fa3f95",
+          "type": "cta",
+          "data": {
+            "title": "Yeni bir görünüme *hazır* mısınız?",
+            "text": "Randevunuzu online alın ya da WhatsApp’tan yazın; size en uygun saati ayarlayalım.",
+            "image": "https://images.unsplash.com/photo-1633681926022-84c23e8cb2d6?w=1600&q=80&auto=format&fit=crop",
+            "button_text": "Randevu al",
+            "button_url": "/iletisim",
+            "show_phone": "1"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Hizmetlerimiz",
+      "slug": "hizmetlerimiz",
+      "sections": [
+        {
+          "uid": "s_340098b5ed",
+          "type": "page_header",
+          "data": {
+            "title": "Hizmetlerimiz",
+            "text": "Kesimden renge, bakımdan özel gün hazırlığına kadar.",
+            "image": "https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?w=1800&q=80&auto=format&fit=crop",
+            "show_breadcrumb": "1"
+          }
+        },
+        {
+          "uid": "s_a82f9f7728",
+          "type": "collection_grid",
+          "data": {
+            "title": "Tüm hizmetler",
+            "collection": "services",
+            "limit": 24,
+            "columns": "3",
+            "mobile_layout": "list",
+            "show_filter": "1"
+          }
+        },
+        {
+          "uid": "s_fa130ead3f",
+          "type": "pricing",
+          "data": {
+            "eyebrow": "Paketler",
+            "title": "Fiyatlar",
+            "subtitle": "Fiyatlar saç uzunluğu ve yoğunluğuna göre değişebilir; kesin fiyatı danışma sırasında söyleriz.",
+            "anchor": "fiyatlar",
+            "plans": [
+              {
+                "name": "Erkek bakım",
+                "price": "₺950",
+                "period": "kesim + sakal",
+                "featured": "0",
+                "features": "Kesim ve yıkama\nSıcak havlu ile sakal tıraşı\nŞekillendirme",
+                "button_text": "Randevu al",
+                "button_url": "/iletisim"
+              },
+              {
+                "name": "Yenilenme",
+                "price": "₺2.400",
+                "period": "kesim + boya",
+                "featured": "1",
+                "features": "Renk danışmanlığı\nAmonyaksız boya\nKesim ve fön",
+                "button_text": "Randevu al",
+                "button_url": "/iletisim"
+              },
+              {
+                "name": "Gelin paketi",
+                "price": "₺6.500",
+                "period": "prova dahil",
+                "featured": "0",
+                "features": "Ön prova\nGelin saçı ve makyaj\nGün boyu dayanıklı ürünler",
+                "button_text": "Bilgi al",
+                "button_url": "/iletisim"
+              }
+            ]
+          }
+        },
+        {
+          "uid": "s_10edc95e25",
+          "type": "cta",
+          "data": {
+            "title": "Hangi hizmetin size uygun olduğundan emin değil misiniz?",
+            "text": "Ücretsiz 10 dakikalık danışma için uğrayın ya da yazın.",
+            "button_text": "Bize yazın",
+            "button_url": "/iletisim",
+            "show_phone": "1"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Hakkımızda",
+      "slug": "hakkimizda",
+      "sections": [
+        {
+          "uid": "s_709cded420",
+          "type": "page_header",
+          "data": {
+            "title": "Hakkımızda",
+            "text": "Küçük bir mahalle salonundan beş kişilik bir ekibe.",
+            "image": "https://images.unsplash.com/photo-1600948836101-f9ffda59d250?w=1800&q=80&auto=format&fit=crop",
+            "show_breadcrumb": "1"
+          }
+        },
+        {
+          "uid": "s_b279c896bf",
+          "type": "about",
+          "data": {
+            "eyebrow": "Hikâyemiz",
+            "title": "Size yakışanı *birlikte* buluruz",
+            "text": "<p>2014’te tek koltukla başladık. Bugün de ilk günkü gibi her müşteriyi dinleyerek, saç tipini anlayarak çalışıyoruz.</p>",
+            "image": "https://images.unsplash.com/photo-1559599101-f09722fb4948?w=1400&q=80&auto=format&fit=crop",
+            "image_position": "right",
+            "bullets": [
+              {
+                "text": "Yılda iki kez yurt dışı eğitim"
+              },
+              {
+                "text": "Saç sağlığına öncelik"
+              }
+            ]
+          }
+        },
+        {
+          "uid": "s_0def9ee0e6",
+          "type": "team",
+          "data": {
+            "eyebrow": "Ekibimiz",
+            "title": "Stilistlerimiz",
+            "items": [
+              {
+                "name": "Selin Aydın",
+                "role": "Kurucu · Renk uzmanı",
+                "photo": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=600&q=80&auto=format&fit=crop"
+              },
+              {
+                "name": "Can Demir",
+                "role": "Erkek kesim ve sakal",
+                "photo": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&q=80&auto=format&fit=crop"
+              },
+              {
+                "name": "Ece Yıldız",
+                "role": "Gelin saçı ve makyaj",
+                "photo": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=600&q=80&auto=format&fit=crop"
+              }
+            ]
+          }
+        },
+        {
+          "uid": "s_974476ff5d",
+          "type": "faq",
+          "data": {
+            "eyebrow": "SSS",
+            "title": "Sıkça sorulanlar",
+            "items": [
+              {
+                "question": "Randevusuz gelebilir miyim?",
+                "answer": "Boş koltuk varsa elbette; ancak beklememek için online randevu almanızı öneririz."
+              },
+              {
+                "question": "Boya öncesi saçımı yıkamalı mıyım?",
+                "answer": "Hayır, boyadan bir gün önce yıkamanız yeterli; doğal yağ saç derisini korur."
+              },
+              {
+                "question": "Randevumu nasıl iptal ederim?",
+                "answer": "En az 3 saat önce telefon ya da WhatsApp ile haber vermeniz yeterli."
+              },
+              {
+                "question": "Kartla ödeme yapabilir miyim?",
+                "answer": "Evet, tüm kredi ve banka kartlarını kabul ediyoruz."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "İletişim",
+      "slug": "iletisim",
+      "sections": [
+        {
+          "uid": "s_01d1694502",
+          "type": "page_header",
+          "data": {
+            "title": "Randevu & İletişim",
+            "text": "Size uyan günü ve saati seçin, onay için sizi arayalım.",
+            "image": "https://images.unsplash.com/photo-1527799820374-dcf8d9d4a388?w=1800&q=80&auto=format&fit=crop",
+            "show_breadcrumb": "1"
+          }
+        },
+        {
+          "uid": "s_8c67899a66",
+          "type": "contact",
+          "data": {
+            "eyebrow": "Randevu",
+            "title": "Randevu alın",
+            "subtitle": "Formu doldurun; uygunluğu kontrol edip kısa sürede dönüş yapalım.",
+            "show_form": "1",
+            "show_map": "1",
+            "booking": "appointment",
+            "form_title": "Randevu talebi",
+            "subject_options": "Kadın kesim\nErkek kesim\nBoya / balyaj\nBakım\nGelin saçı",
+            "button_text": "Randevu iste"
+          }
+        },
+        {
+          "uid": "s_82081858de",
+          "type": "hours",
+          "data": {
+            "eyebrow": "Çalışma saatleri",
+            "title": "Ne zaman açığız?",
+            "text": "Resmî tatillerde saatler değişebilir.",
+            "image": "https://images.unsplash.com/photo-1633681926022-84c23e8cb2d6?w=1200&q=80&auto=format&fit=crop",
+            "rows": [
+              {
+                "day": "Pazartesi",
+                "hours": "Kapalı"
+              },
+              {
+                "day": "Salı – Cuma",
+                "hours": "10:00 – 20:00"
+              },
+              {
+                "day": "Cumartesi",
+                "hours": "09:00 – 20:00"
+              },
+              {
+                "day": "Pazar",
+                "hours": "11:00 – 18:00"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "items": {
+    "services": [
+      {
+        "title": "Kadın Kesim & Fön",
+        "slug": "kadin-kesim-fon",
+        "data": {
+          "category": "Kadın",
+          "price": "₺900'den başlayan",
+          "duration": "60 dk",
+          "image": "https://images.unsplash.com/photo-1562322140-8baeececf3df?w=1200&q=80&auto=format&fit=crop",
+          "summary": "Yüz hatlarınıza ve yaşam tarzınıza uygun kesim, ardından şekillendirici fön.",
+          "description": "<p>Yüz hatlarınıza ve yaşam tarzınıza uygun kesim, ardından şekillendirici fön.</p><p>Randevu öncesinde saçınızı birlikte değerlendirir, size en uygun uygulamayı planlarız.</p>",
+          "features": [
+            {
+              "text": "Saç analizi ve danışmanlık"
+            },
+            {
+              "text": "Yıkama ve bakım kremi"
+            },
+            {
+              "text": "Kesim ve fön"
+            }
+          ]
+        }
+      },
+      {
+        "title": "Erkek Kesim & Sakal",
+        "slug": "erkek-kesim-sakal",
+        "data": {
+          "category": "Erkek",
+          "price": "₺600'den başlayan",
+          "duration": "45 dk",
+          "image": "https://images.unsplash.com/photo-1622286342621-4bd786c2447c?w=1200&q=80&auto=format&fit=crop",
+          "summary": "Klasik ya da modern kesim, sıcak havlu eşliğinde sakal tıraşı ve şekillendirme.",
+          "description": "<p>Klasik ya da modern kesim, sıcak havlu eşliğinde sakal tıraşı ve şekillendirme.</p><p>Randevu öncesinde saçınızı birlikte değerlendirir, size en uygun uygulamayı planlarız.</p>",
+          "features": [
+            {
+              "text": "Kesim ve yıkama"
+            },
+            {
+              "text": "Sıcak havlu ile sakal tıraşı"
+            },
+            {
+              "text": "Şekillendirici ürün"
+            }
+          ]
+        }
+      },
+      {
+        "title": "Saç Boyama",
+        "slug": "sac-boyama",
+        "data": {
+          "category": "Renk",
+          "price": "₺1.800'den başlayan",
+          "duration": "2 saat",
+          "image": "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=1200&q=80&auto=format&fit=crop",
+          "summary": "Ten renginize uygun ton seçimi ve saçı yıpratmayan amonyaksız boyalarla tek renk uygulama.",
+          "description": "<p>Ten renginize uygun ton seçimi ve saçı yıpratmayan amonyaksız boyalarla tek renk uygulama.</p><p>Randevu öncesinde saçınızı birlikte değerlendirir, size en uygun uygulamayı planlarız.</p>",
+          "features": [
+            {
+              "text": "Renk danışmanlığı"
+            },
+            {
+              "text": "Amonyaksız boya"
+            },
+            {
+              "text": "Renk koruyucu bakım"
+            }
+          ]
+        }
+      },
+      {
+        "title": "Röfle & Balyaj",
+        "slug": "rofle-balyaj",
+        "data": {
+          "category": "Renk",
+          "price": "₺3.200'den başlayan",
+          "duration": "3-4 saat",
+          "image": "https://images.unsplash.com/photo-1580618672591-eb180b1a973f?w=1200&q=80&auto=format&fit=crop",
+          "summary": "Doğal geçişli balyaj ve ışıltılı röfle; bağ koruyucu (bond) bakım dahil.",
+          "description": "<p>Doğal geçişli balyaj ve ışıltılı röfle; bağ koruyucu (bond) bakım dahil.</p><p>Randevu öncesinde saçınızı birlikte değerlendirir, size en uygun uygulamayı planlarız.</p>",
+          "features": [
+            {
+              "text": "Bağ koruyucu uygulama"
+            },
+            {
+              "text": "Tonlama"
+            },
+            {
+              "text": "Fön ve şekillendirme"
+            }
+          ]
+        }
+      },
+      {
+        "title": "Keratin Bakım",
+        "slug": "keratin-bakim",
+        "data": {
+          "category": "Bakım",
+          "price": "₺2.500'den başlayan",
+          "duration": "2,5 saat",
+          "image": "https://images.unsplash.com/photo-1595476108010-b4d1f102b1b1?w=1200&q=80&auto=format&fit=crop",
+          "summary": "Elektriklenmeyi azaltan, parlaklık ve kolay tarama sağlayan keratin bakımı.",
+          "description": "<p>Elektriklenmeyi azaltan, parlaklık ve kolay tarama sağlayan keratin bakımı.</p><p>Randevu öncesinde saçınızı birlikte değerlendirir, size en uygun uygulamayı planlarız.</p>",
+          "features": [
+            {
+              "text": "Derin temizleyici şampuan"
+            },
+            {
+              "text": "Keratin uygulaması"
+            },
+            {
+              "text": "Ev bakım önerileri"
+            }
+          ]
+        }
+      },
+      {
+        "title": "Gelin Saçı & Makyaj",
+        "slug": "gelin-saci-makyaj",
+        "data": {
+          "category": "Özel gün",
+          "price": "₺6.500'den başlayan",
+          "duration": "4 saat",
+          "image": "https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=1200&q=80&auto=format&fit=crop",
+          "summary": "Prova dahil gelin saçı ve kalıcı makyaj; düğün günü salonda ya da adresinizde.",
+          "description": "<p>Prova dahil gelin saçı ve kalıcı makyaj; düğün günü salonda ya da adresinizde.</p><p>Randevu öncesinde saçınızı birlikte değerlendirir, size en uygun uygulamayı planlarız.</p>",
+          "features": [
+            {
+              "text": "Ön prova"
+            },
+            {
+              "text": "Saç tasarımı ve makyaj"
+            },
+            {
+              "text": "Gün boyu dayanıklı ürünler"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
