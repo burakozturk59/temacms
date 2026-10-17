@@ -207,6 +207,31 @@
       if (first && form.elements[first]) form.elements[first].focus({ preventScroll: false });
     };
     form.addEventListener('input', e => { if (e.target.name && e.target.getAttribute('aria-invalid') === 'true') setErr(e.target.name, validate()[e.target.name]); });
+
+    // booking: the time field lists only the free slots of the chosen day (plain time input without JS)
+    const slotsUrl = form.dataset.slots;
+    if (slotsUrl && form.elements.date && form.elements.time && window.fetch) {
+      const loadSlots = () => {
+        const date = form.elements.date.value;
+        const cur = form.elements.time;
+        if (!date) return;
+        fetch(slotsUrl + (slotsUrl.includes('?') ? '&' : '?') + 'date=' + encodeURIComponent(date), { headers: { 'Accept': 'application/json' } })
+          .then(r => r.json()).then(d => {
+            if (!d.managed) return;
+            const sel = document.createElement('select');
+            sel.id = cur.id; sel.name = 'time'; sel.required = true;
+            sel.setAttribute('aria-describedby', cur.getAttribute('aria-describedby') || '');
+            const free = (d.slots || []).filter(s => s.available);
+            sel.innerHTML = '<option value="">' + (free.length ? 'Saat seçin' : (d.slots && d.slots.length ? 'Bu gün dolu' : 'Bu gün kapalı')) + '</option>'
+              + (d.slots || []).map(s => '<option value="' + s.time + '"' + (s.available ? '' : ' disabled') + '>' + s.time + (s.available ? '' : ' · dolu') + '</option>').join('');
+            if (cur.value && free.some(s => s.time === cur.value)) sel.value = cur.value;
+            cur.replaceWith(sel);
+            setErr('time', free.length ? '' : 'Bu tarihte boş saat yok, başka bir gün seçin.');
+          }).catch(() => {});
+      };
+      form.elements.date.addEventListener('change', loadSlots);
+      if (form.elements.date.value) loadSlots();
+    }
     form.addEventListener('submit', e => {
       if (!window.fetch) return;
       e.preventDefault();

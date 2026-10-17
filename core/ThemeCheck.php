@@ -260,6 +260,21 @@ final class ThemeCheck
                 $err[] = "demo.json: settings.{$k} şunlardan biri olmalı: " . implode(', ', $allowed) . '.';
             }
         }
+        foreach (['booking_open', 'booking_close'] as $k) {
+            if (isset($settings[$k]) && !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', (string)$settings[$k])) {
+                $err[] = "demo.json: settings.{$k} SS:DD biçiminde olmalı (ör. 09:30).";
+            }
+        }
+        foreach (['booking_slot' => [10, 240], 'booking_capacity' => [1, 50], 'booking_notice' => [0, 168], 'booking_max_days' => [1, 365]] as $k => [$min, $max]) {
+            if (isset($settings[$k]) && (!ctype_digit((string)$settings[$k]) || (int)$settings[$k] < $min || (int)$settings[$k] > $max)) {
+                $err[] = "demo.json: settings.{$k} {$min}–{$max} arasında bir sayı olmalı.";
+            }
+        }
+        for ($i = 1; $i <= 7; $i++) {
+            if (isset($settings["booking_day_$i"]) && !in_array($settings["booking_day_$i"], ['0', '1'], true)) {
+                $err[] = "demo.json: settings.booking_day_{$i} \"0\" ya da \"1\" olmalı.";
+            }
+        }
         if (($settings['color_scheme'] ?? 'light') !== 'light' && empty($t['options']['dark'])) {
             $err[] = 'demo.json: settings.color_scheme koyu mod istiyor ama theme.json içinde options.dark paleti yok.';
         }

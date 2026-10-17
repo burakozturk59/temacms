@@ -28,6 +28,16 @@
 <div class="alert alert-info update-banner"><span><strong>Temanızın demosunda <?= $syncCount ?> yeni içerik var.</strong> Yeni sayfa, bölüm veya öğeleri mevcut içeriğinizi değiştirmeden ekleyebilirsiniz.</span><a class="btn btn-sm btn-primary" href="<?= e(admin_url('themes/sync')) ?>">İncele</a></div>
 <?php endif; ?>
 
+<?php $today = DB::all("SELECT time, name, service, status FROM {bookings} WHERE date = ? AND status <> 'cancelled' ORDER BY time", [date('Y-m-d')]); $waiting = Booking::pendingCount(); ?>
+<?php if ($today || $waiting): ?>
+<section class="card booking-today">
+  <div class="card-head"><h2>Bugünkü randevular<?= $today ? ' (' . count($today) . ')' : '' ?></h2><a href="<?= e(admin_url('bookings')) ?>"><?= $waiting ? $waiting . ' onay bekliyor →' : 'Tümü →' ?></a></div>
+  <?php if (!$today): ?><p class="muted">Bugün randevu yok.</p><?php else: ?>
+  <ul class="list"><?php foreach ($today as $b): ?><li><span><strong><?= e($b['time']) ?></strong> <?= e($b['name']) ?><?= $b['service'] ? ' <span class="muted">· ' . e($b['service']) . '</span>' : '' ?></span><?php if ($b['status'] === 'pending'): ?><span class="badge">Onay bekliyor</span><?php endif; ?></li><?php endforeach; ?></ul>
+  <?php endif; ?>
+</section>
+<?php endif; ?>
+
 <div class="stats">
   <a class="stat" href="<?= e(admin_url('pages')) ?>"><span><?= $stats['pages'] ?></span>Sayfa</a>
   <a class="stat" href="<?= e(admin_url('items/' . array_key_first(Theme::collections() ?: ['x' => 1]))) ?>"><span><?= $stats['items'] ?></span>Koleksiyon öğesi</a>

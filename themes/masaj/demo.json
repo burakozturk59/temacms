@@ -19,7 +19,19 @@
     "biz_price_range": "₺₺₺",
     "biz_hours": "Mo-Su 10:00-22:00",
     "color_scheme": "toggle",
-    "motion_level": "rich"
+    "motion_level": "rich",
+    "booking_open": "10:00",
+    "booking_close": "22:00",
+    "booking_slot": "60",
+    "booking_capacity": "3",
+    "booking_notice": "2",
+    "booking_day_1": "1",
+    "booking_day_2": "1",
+    "booking_day_3": "1",
+    "booking_day_4": "1",
+    "booking_day_5": "1",
+    "booking_day_6": "1",
+    "booking_day_7": "1"
   },
   "options": {},
   "menus": {

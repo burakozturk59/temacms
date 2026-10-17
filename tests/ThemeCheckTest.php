@@ -157,4 +157,8 @@ return [
         $r = ThemeCheck::run(clone_theme('cicekci', null, function ($d) { $d['settings']['color_scheme'] = 'toggle'; $d['settings']['motion_level'] = 'rich'; return $d; }));
         eq([], $r['errors']);
     },
+    'theme_check_validates_booking_settings' => function () {
+        check_fails('booking_open', null, function ($d) { $d['settings']['booking_open'] = '25:00'; return $d; });
+        check_fails('booking_capacity', null, function ($d) { $d['settings']['booking_capacity'] = 'çok'; return $d; });
+    },
 ];

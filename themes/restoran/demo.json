@@ -35,7 +35,19 @@
         "opens": "11:00",
         "closes": "23:00"
       }
-    ]
+    ],
+    "booking_open": "12:00",
+    "booking_close": "23:00",
+    "booking_slot": "30",
+    "booking_capacity": "6",
+    "booking_notice": "2",
+    "booking_day_1": "1",
+    "booking_day_2": "1",
+    "booking_day_3": "1",
+    "booking_day_4": "1",
+    "booking_day_5": "1",
+    "booking_day_6": "1",
+    "booking_day_7": "1"
   },
   "menus": {
     "header": [

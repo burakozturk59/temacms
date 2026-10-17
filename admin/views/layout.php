@@ -27,6 +27,8 @@ $theme = Theme::meta();
         <a href="<?= e(admin_url('items/' . $key)) ?>"<?= $active('items/' . $key) ?>><?= icon($c['icon'] ?? 'tag', 18) ?> <?= e($c['label']) ?></a>
       <?php endforeach; ?>
       <a href="<?= e(admin_url('media')) ?>"<?= $active('media') ?>><?= icon('gift', 18) ?> Medya</a>
+      <?php $pendingBookings = Booking::pendingCount(); ?>
+      <a href="<?= e(admin_url('bookings')) ?>"<?= $active('bookings') ?>><?= icon('calendar', 18) ?> Randevular <?php if ($pendingBookings): ?><span class="count"><?= $pendingBookings ?></span><?php endif; ?></a>
       <a href="<?= e(admin_url('messages')) ?>"<?= $active('messages') ?>><?= icon('mail', 18) ?> Mesajlar <?php if ($unread): ?><span class="count"><?= $unread ?></span><?php endif; ?></a>
       <div class="nav-label">Tasarım</div>
       <a href="<?= e(admin_url('menus')) ?>"<?= $active('menus') ?>><?= icon('menu', 18) ?> Menüler</a>
