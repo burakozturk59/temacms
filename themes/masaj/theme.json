@@ -1,0 +1,131 @@
+{
+  "name": "Nefes — Masaj Salonu",
+  "category": "Masaj / Spa",
+  "version": "1.0.0",
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-10-17",
+      "notes": "İlk sürüm."
+    }
+  ],
+  "description": "Sakin ve zarif masaj salonu teması: çakıl taşı biçimli görseller, serin taş tonları, ritüel listesi, paketler ve randevu formu.",
+  "schema_type": "DaySpa",
+  "options": {
+    "colors": {
+      "primary": "#3d5a4f",
+      "secondary": "#26352f",
+      "accent": "#94724f",
+      "bg": "#f1f2ee",
+      "surface": "#e5e8e1",
+      "text": "#1f2723",
+      "muted": "#56615b",
+      "dark": "#161d1a",
+      "border": "#d3d9d0"
+    },
+    "fonts": {
+      "heading": "Josefin Sans",
+      "body": "Lora"
+    },
+    "dark": {
+      "primary": "#9fc3b2",
+      "secondary": "#c9d6cd",
+      "accent": "#c8a47e",
+      "bg": "#131916",
+      "surface": "#1b231f",
+      "text": "#e8ece6",
+      "muted": "#a7b2ab",
+      "dark": "#0b0f0d",
+      "border": "#2b3530",
+      "on-primary": "#0f1f18"
+    }
+  },
+  "menus": {
+    "header": "Üst menü",
+    "footer": "Alt menü"
+  },
+  "collections": {
+    "treatments": {
+      "label": "Ritüeller",
+      "singular": "Ritüel",
+      "slug": "ritueller",
+      "icon": "leaf",
+      "detail": true,
+      "cta_text": "Randevu al",
+      "link_text": "Ayrıntılar",
+      "fields": [
+        {
+          "name": "category",
+          "type": "text",
+          "label": "Kategori",
+          "placeholder": "Rahatlama, Terapi, Geleneksel..."
+        },
+        {
+          "name": "duration",
+          "type": "text",
+          "label": "Süre",
+          "placeholder": "60 dk"
+        },
+        {
+          "name": "price",
+          "type": "text",
+          "label": "Fiyat",
+          "placeholder": "₺1.400"
+        },
+        {
+          "name": "image",
+          "type": "image",
+          "label": "Görsel"
+        },
+        {
+          "name": "summary",
+          "type": "textarea",
+          "label": "Kısa açıklama",
+          "wide": true
+        },
+        {
+          "name": "description",
+          "type": "richtext",
+          "label": "Detaylı açıklama"
+        },
+        {
+          "name": "features",
+          "type": "repeater",
+          "label": "Ritüele dahil",
+          "item_label": "Madde",
+          "fields": [
+            {
+              "name": "text",
+              "type": "text",
+              "label": "Metin"
+            }
+          ]
+        }
+      ],
+      "schema": "Service",
+      "description": "Masaj ve bakım ritüelleriniz. Kategori alanı sitedeki filtrede kullanılır."
+    }
+  },
+  "sections": [
+    "hero",
+    "marquee",
+    "page_header",
+    "features",
+    "collection_grid",
+    "about",
+    "stats",
+    "steps",
+    "testimonials",
+    "team",
+    "pricing",
+    "cta",
+    "faq",
+    "hours",
+    "contact",
+    "gallery",
+    "text",
+    "scroll_story",
+    "scroll_gallery",
+    "scroll_text"
+  ]
+}

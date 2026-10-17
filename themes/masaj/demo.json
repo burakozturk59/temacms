@@ -1,0 +1,563 @@
+{
+  "settings": {
+    "site_title": "Nefes Masaj Evi",
+    "tagline": "Bir saat, yalnızca size ait",
+    "phone": "0212 555 63 40",
+    "whatsapp": "0532 555 63 40",
+    "email": "merhaba@nefesmasaj.example",
+    "address": "Cevdetpaşa Caddesi No: 18\nBebek / İstanbul",
+    "working_hours": "Her gün 10:00 – 22:00",
+    "meta_description": "Bebek'te sakin bir masaj evi: İsveç, sıcak taş, derin doku ve aromaterapi ritüelleri. Online randevu alın.",
+    "footer_text": "Sessiz odalar, ılık yağlar, acelesiz seanslar.",
+    "social_instagram": "https://instagram.com/",
+    "header_cta_text": "Randevu al",
+    "header_cta_url": "/randevu",
+    "app_name": "Nefes",
+    "mobile_action": "whatsapp",
+    "biz_city": "İstanbul",
+    "biz_district": "Beşiktaş",
+    "biz_price_range": "₺₺₺",
+    "biz_hours": "Mo-Su 10:00-22:00"
+  },
+  "options": {},
+  "menus": {
+    "header": [
+      {
+        "label": "Ana Sayfa",
+        "url": "/"
+      },
+      {
+        "label": "Ritüeller",
+        "url": "/rituellerimiz"
+      },
+      {
+        "label": "Hakkımızda",
+        "url": "/hakkimizda"
+      },
+      {
+        "label": "Randevu",
+        "url": "/randevu"
+      }
+    ],
+    "footer": [
+      {
+        "label": "Ritüeller",
+        "url": "/rituellerimiz"
+      },
+      {
+        "label": "Paketler",
+        "url": "/rituellerimiz#paketler"
+      },
+      {
+        "label": "Hakkımızda",
+        "url": "/hakkimizda"
+      },
+      {
+        "label": "Randevu",
+        "url": "/randevu"
+      }
+    ]
+  },
+  "pages": [
+    {
+      "title": "Ana Sayfa",
+      "slug": "ana-sayfa",
+      "is_home": true,
+      "meta_title": "Nefes Masaj Evi — Bebek",
+      "sections": [
+        {
+          "uid": "s_2abe4fa8fe",
+          "type": "hero",
+          "data": {
+            "title": "Bir saat, yalnızca size ait.",
+            "text": "Bebek'te sessiz bir ev. Isıtılmış yağlar, loş odalar ve sizi dinleyen terapistlerle bedeninize yavaşlamayı hatırlatın.",
+            "image": "https://images.unsplash.com/photo-1600334089648-b0d9d3028eb2?w=1600&q=80&auto=format&fit=crop",
+            "layout": "split",
+            "height": "tall",
+            "button_text": "Randevu al",
+            "button_url": "/randevu",
+            "button2_text": "Ritüelleri gör",
+            "button2_url": "/rituellerimiz"
+          }
+        },
+        {
+          "uid": "s_39dd881eba",
+          "type": "features",
+          "data": {
+            "title": "Kapıdan girdiğiniz an yavaşlarsınız",
+            "head_layout": "left",
+            "style": "plain",
+            "columns": "3",
+            "items": [
+              {
+                "icon": "leaf",
+                "title": "Sessiz odalar",
+                "text": "Her oda ses yalıtımlı; ışığı ve müziği siz ayarlarsınız."
+              },
+              {
+                "icon": "flame",
+                "title": "Isıtılmış yağlar",
+                "text": "Soğuk dokunuş yok. Yağlar ve havlular seans boyunca ılık kalır."
+              },
+              {
+                "icon": "user",
+                "title": "Size göre baskı",
+                "text": "Terapistiniz başlamadan önce sorar, seans boyunca da sormaya devam eder."
+              }
+            ]
+          }
+        },
+        {
+          "uid": "s_53995da67c",
+          "type": "scroll_text",
+          "data": {
+            "text": "Telefonunuzu kapıda bırakın. Burada saat biraz daha yavaş işler.",
+            "size": "large",
+            "align": "left"
+          }
+        },
+        {
+          "uid": "s_9e4e6fe313",
+          "type": "collection_grid",
+          "data": {
+            "title": "Ritüeller",
+            "subtitle": "Hepsi ılık yağ, temiz keten ve dinlenme odasında bir fincan çayla biter.",
+            "head_layout": "left",
+            "collection": "treatments",
+            "limit": 3,
+            "columns": "3",
+            "mobile_layout": "list",
+            "button_text": "Tüm ritüeller",
+            "button_url": "/rituellerimiz"
+          }
+        },
+        {
+          "uid": "s_54fd66e979",
+          "type": "steps",
+          "data": {
+            "title": "Ziyaretiniz nasıl geçer?",
+            "head_layout": "left",
+            "items": [
+              {
+                "title": "Varış",
+                "text": "Randevudan on dakika önce gelin; terlik, bornoz ve bitki çayı hazır."
+              },
+              {
+                "title": "Kısa görüşme",
+                "text": "Baskı tercihinizi, hassas bölgeleri ve yağ seçiminizi konuşuruz."
+              },
+              {
+                "title": "Ritüel",
+                "text": "Loş ve sessiz bir odada, yalnızca siz ve terapistiniz."
+              },
+              {
+                "title": "Dinlenme",
+                "text": "Acele yok. Dinlenme odasında istediğiniz kadar kalın."
+              }
+            ]
+          }
+        },
+        {
+          "uid": "s_e2317952ef",
+          "type": "about",
+          "data": {
+            "title": "Bebek’te küçük bir ev",
+            "text": "<p>Nefes, eski bir taş evin üç odasında açıldı. Kalabalık bir spa değil; aynı anda en fazla üç misafir ağırlıyoruz.</p><p>Terapistlerimiz en az beş yıllık deneyime sahip ve her biri farklı bir gelenekten geliyor.</p>",
+            "image": "https://images.unsplash.com/photo-1620733723572-11c53f73a416?w=1400&q=80&auto=format&fit=crop",
+            "image2": "https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=900&q=80&auto=format&fit=crop",
+            "image_position": "left",
+            "button_text": "Bizi tanıyın",
+            "button_url": "/hakkimizda"
+          }
+        },
+        {
+          "uid": "s_2b69b2c25c",
+          "type": "testimonials",
+          "data": {
+            "title": "Misafirlerimizden",
+            "head_layout": "left",
+            "layout": "grid",
+            "items": [
+              {
+                "name": "Defne",
+                "role": "Sıcak taş ritüeli",
+                "text": "İlk kez bir masajda uyuyakaldım. Çıkışta çay ve sessizlik, tam ihtiyacım olan.",
+                "rating": "5"
+              },
+              {
+                "name": "Kerem",
+                "role": "Derin doku",
+                "text": "Masa başı boyun ağrım için geldim; baskıyı sürekli sordular, hiç fazla gelmedi.",
+                "rating": "5"
+              },
+              {
+                "name": "Aslı",
+                "role": "Aromaterapi",
+                "text": "Kokusunu seçtiğim yağı hâlâ evde kullanıyorum. Mekân gerçekten sakin.",
+                "rating": "5"
+              }
+            ]
+          }
+        },
+        {
+          "uid": "s_95dfbd0876",
+          "type": "cta",
+          "data": {
+            "title": "Kendinize bir saat ayırın",
+            "text": "Size uyan saati seçin; onay için kısa bir mesaj atalım.",
+            "image": "https://images.unsplash.com/photo-1600334129128-685c5582fd35?w=1600&q=80&auto=format&fit=crop",
+            "button_text": "Randevu al",
+            "button_url": "/randevu",
+            "show_phone": "1"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Ritüeller",
+      "slug": "rituellerimiz",
+      "sections": [
+        {
+          "uid": "s_5b8cca4ddf",
+          "type": "page_header",
+          "data": {
+            "title": "Ritüeller",
+            "text": "Rahatlamak, toparlanmak ya da yalnızca bir saat susmak için.",
+            "image": "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=1800&q=80&auto=format&fit=crop",
+            "show_breadcrumb": "1"
+          }
+        },
+        {
+          "uid": "s_cfcef2f7fd",
+          "type": "collection_grid",
+          "data": {
+            "collection": "treatments",
+            "limit": 24,
+            "columns": "3",
+            "mobile_layout": "list",
+            "show_filter": "1"
+          }
+        },
+        {
+          "uid": "s_520c72f7fd",
+          "type": "pricing",
+          "data": {
+            "title": "Paketler",
+            "subtitle": "Paket seanslar bir yıl geçerlidir ve hediye edilebilir.",
+            "head_layout": "left",
+            "anchor": "paketler",
+            "plans": [
+              {
+                "name": "Tek seans",
+                "price": "₺1.400",
+                "period": "60 dk'dan başlayan",
+                "featured": "0",
+                "features": "Dilediğiniz ritüel\nDinlenme odası\nBitki çayı",
+                "button_text": "Randevu al",
+                "button_url": "/randevu"
+              },
+              {
+                "name": "Beş seans",
+                "price": "₺6.300",
+                "period": "seans başı ₺1.260",
+                "featured": "1",
+                "features": "Ritüelleri karıştırabilirsiniz\nAynı terapistle devam\nBir yıl geçerli",
+                "button_text": "Paketi al",
+                "button_url": "/randevu"
+              },
+              {
+                "name": "Çift ritüeli",
+                "price": "₺3.600",
+                "period": "iki kişi, 90 dk",
+                "featured": "0",
+                "features": "Aynı odada iki terapist\nSıcak taş ya da aromaterapi\nÖzel dinlenme saati",
+                "button_text": "Bilgi al",
+                "button_url": "/randevu"
+              }
+            ]
+          }
+        },
+        {
+          "uid": "s_c6ae041b88",
+          "type": "faq",
+          "data": {
+            "title": "Sık sorulanlar",
+            "head_layout": "left",
+            "items": [
+              {
+                "question": "İlk kez geleceğim, hangi ritüeli seçmeliyim?",
+                "answer": "İsveç masajı iyi bir başlangıçtır. Kararsızsanız görüşmede birlikte seçeriz."
+              },
+              {
+                "question": "Ne giymeliyim?",
+                "answer": "Rahat kıyafetler yeterli. Tek kullanımlık iç çamaşırı, bornoz ve terlik biz veriyoruz."
+              },
+              {
+                "question": "Hamileyim, masaj yaptırabilir miyim?",
+                "answer": "İlk üç aydan sonra, doktorunuzun onayıyla, hamilelere uygun yumuşak bir ritüel uyguluyoruz."
+              },
+              {
+                "question": "Randevumu nasıl değiştiririm?",
+                "answer": "En az altı saat önce telefon ya da WhatsApp ile yazmanız yeterli."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Hakkımızda",
+      "slug": "hakkimizda",
+      "sections": [
+        {
+          "uid": "s_c390d2c038",
+          "type": "page_header",
+          "data": {
+            "title": "Hakkımızda",
+            "text": "Üç oda, üç terapist, tek kural: acele yok.",
+            "image": "https://images.unsplash.com/photo-1607006344380-b6775a0824a7?w=1800&q=80&auto=format&fit=crop",
+            "show_breadcrumb": "1"
+          }
+        },
+        {
+          "uid": "s_50504da3e8",
+          "type": "about",
+          "data": {
+            "title": "Neden küçük kaldık?",
+            "text": "<p>Büyüdükçe sessizliğin kaybolduğunu gördük. Bu yüzden aynı anda en fazla üç misafir ağırlıyor, randevular arasında odaları havalandırmaya zaman ayırıyoruz.</p><p>Kullandığımız yağlar soğuk sıkım; havlular her seansta yenilenir.</p>",
+            "image": "https://images.unsplash.com/photo-1591343395082-e120087004b4?w=1400&q=80&auto=format&fit=crop",
+            "image_position": "right",
+            "bullets": [
+              {
+                "text": "Aynı anda en fazla üç misafir"
+              },
+              {
+                "text": "Soğuk sıkım bitkisel yağlar"
+              },
+              {
+                "text": "Her seansta yeni keten"
+              }
+            ]
+          }
+        },
+        {
+          "uid": "s_c6344ab805",
+          "type": "team",
+          "data": {
+            "title": "Terapistlerimiz",
+            "head_layout": "left",
+            "items": [
+              {
+                "name": "Ayşe Karaca",
+                "role": "İsveç ve sıcak taş",
+                "photo": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=600&q=80&auto=format&fit=crop"
+              },
+              {
+                "name": "Emre Yalın",
+                "role": "Derin doku ve spor masajı",
+                "photo": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=600&q=80&auto=format&fit=crop"
+              },
+              {
+                "name": "Nil Arda",
+                "role": "Aromaterapi ve Bali",
+                "photo": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=600&q=80&auto=format&fit=crop"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Randevu",
+      "slug": "randevu",
+      "sections": [
+        {
+          "uid": "s_3fe63c09b1",
+          "type": "page_header",
+          "data": {
+            "title": "Randevu",
+            "text": "Gün ve saati seçin; uygunluğu kontrol edip size dönelim.",
+            "image": "https://images.unsplash.com/photo-1620733723572-11c53f73a416?w=1800&q=80&auto=format&fit=crop",
+            "show_breadcrumb": "1"
+          }
+        },
+        {
+          "uid": "s_746d75543b",
+          "type": "contact",
+          "data": {
+            "title": "Randevu alın",
+            "subtitle": "Formu doldurun ya da WhatsApp’tan yazın.",
+            "head_layout": "left",
+            "show_form": "1",
+            "show_map": "1",
+            "booking": "appointment",
+            "form_title": "Randevu talebi",
+            "subject_options": "İsveç masajı\nSıcak taş ritüeli\nDerin doku masajı\nAromaterapi\nBali masajı\nYüz ve baş masajı\nÇift ritüeli",
+            "button_text": "Randevu iste"
+          }
+        },
+        {
+          "uid": "s_8f9a11a522",
+          "type": "hours",
+          "data": {
+            "title": "Açık olduğumuz saatler",
+            "text": "Akşam seansları için en geç 20:30’da başlıyoruz.",
+            "image": "https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=1200&q=80&auto=format&fit=crop",
+            "rows": [
+              {
+                "day": "Pazartesi – Cuma",
+                "hours": "10:00 – 22:00"
+              },
+              {
+                "day": "Cumartesi – Pazar",
+                "hours": "10:00 – 21:00"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "items": {
+    "treatments": [
+      {
+        "title": "İsveç masajı",
+        "slug": "isvec-masaji",
+        "data": {
+          "category": "Rahatlama",
+          "duration": "60 dk",
+          "price": "₺1.400",
+          "image": "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=1200&q=80&auto=format&fit=crop",
+          "summary": "Uzun ve akıcı hareketlerle tüm vücut. İlk kez gelenler için en iyi başlangıç.",
+          "description": "<p>Uzun ve akıcı hareketlerle tüm vücut. İlk kez gelenler için en iyi başlangıç.</p><p>Seanstan önce birkaç dakika konuşur, hassas bölgelerinizi ve tercih ettiğiniz baskıyı not ederiz.</p>",
+          "features": [
+            {
+              "text": "Isıtılmış badem yağı"
+            },
+            {
+              "text": "Baskıyı birlikte seçiyoruz"
+            },
+            {
+              "text": "Seans sonrası bitki çayı"
+            }
+          ]
+        }
+      },
+      {
+        "title": "Sıcak taş ritüeli",
+        "slug": "sicak-tas-rituali",
+        "data": {
+          "category": "Rahatlama",
+          "duration": "75 dk",
+          "price": "₺1.900",
+          "image": "https://images.unsplash.com/photo-1610402601271-5b4bd5b3eba4?w=1200&q=80&auto=format&fit=crop",
+          "summary": "Isıtılmış bazalt taşlar kasları içten gevşetir; masajla birlikte uygulanır.",
+          "description": "<p>Isıtılmış bazalt taşlar kasları içten gevşetir; masajla birlikte uygulanır.</p><p>Seanstan önce birkaç dakika konuşur, hassas bölgelerinizi ve tercih ettiğiniz baskıyı not ederiz.</p>",
+          "features": [
+            {
+              "text": "Bazalt taşlar"
+            },
+            {
+              "text": "Sırt, bacak ve omuz"
+            },
+            {
+              "text": "Dinlenme odasında 15 dk"
+            }
+          ]
+        }
+      },
+      {
+        "title": "Derin doku masajı",
+        "slug": "derin-doku-masaji",
+        "data": {
+          "category": "Terapi",
+          "duration": "60 dk",
+          "price": "₺1.600",
+          "image": "https://images.unsplash.com/photo-1519823551278-64ac92734fb1?w=1200&q=80&auto=format&fit=crop",
+          "summary": "Uzun süre masa başında çalışanlar için boyun, omuz ve bel odaklı güçlü baskı.",
+          "description": "<p>Uzun süre masa başında çalışanlar için boyun, omuz ve bel odaklı güçlü baskı.</p><p>Seanstan önce birkaç dakika konuşur, hassas bölgelerinizi ve tercih ettiğiniz baskıyı not ederiz.</p>",
+          "features": [
+            {
+              "text": "Kısa ön görüşme"
+            },
+            {
+              "text": "Odaklı bölge çalışması"
+            },
+            {
+              "text": "Esneme önerileri"
+            }
+          ]
+        }
+      },
+      {
+        "title": "Aromaterapi",
+        "slug": "aromaterapi",
+        "data": {
+          "category": "Rahatlama",
+          "duration": "60 dk",
+          "price": "₺1.500",
+          "image": "https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=1200&q=80&auto=format&fit=crop",
+          "summary": "Lavanta, okaliptüs ya da portakal çiçeği: yağınızı kokusuna göre seçersiniz.",
+          "description": "<p>Lavanta, okaliptüs ya da portakal çiçeği: yağınızı kokusuna göre seçersiniz.</p><p>Seanstan önce birkaç dakika konuşur, hassas bölgelerinizi ve tercih ettiğiniz baskıyı not ederiz.</p>",
+          "features": [
+            {
+              "text": "Üç yağ seçeneği"
+            },
+            {
+              "text": "Yumuşak baskı"
+            },
+            {
+              "text": "Yağ eşantiyonu"
+            }
+          ]
+        }
+      },
+      {
+        "title": "Bali masajı",
+        "slug": "bali-masaji",
+        "data": {
+          "category": "Geleneksel",
+          "duration": "90 dk",
+          "price": "₺2.100",
+          "image": "https://images.unsplash.com/photo-1596178060671-7a80dc8059ea?w=1200&q=80&auto=format&fit=crop",
+          "summary": "Esneme, avuç içi baskısı ve uzun hareketlerin birleştiği geleneksel ritüel.",
+          "description": "<p>Esneme, avuç içi baskısı ve uzun hareketlerin birleştiği geleneksel ritüel.</p><p>Seanstan önce birkaç dakika konuşur, hassas bölgelerinizi ve tercih ettiğiniz baskıyı not ederiz.</p>",
+          "features": [
+            {
+              "text": "Ayak banyosu ile başlar"
+            },
+            {
+              "text": "Tam vücut"
+            },
+            {
+              "text": "Zencefilli çay"
+            }
+          ]
+        }
+      },
+      {
+        "title": "Yüz ve baş masajı",
+        "slug": "yuz-ve-bas-masaji",
+        "data": {
+          "category": "Bakım",
+          "duration": "45 dk",
+          "price": "₺1.100",
+          "image": "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=1200&q=80&auto=format&fit=crop",
+          "summary": "Yüz, saçlı deri ve boyun. Gün içinde kısa bir mola için.",
+          "description": "<p>Yüz, saçlı deri ve boyun. Gün içinde kısa bir mola için.</p><p>Seanstan önce birkaç dakika konuşur, hassas bölgelerinizi ve tercih ettiğiniz baskıyı not ederiz.</p>",
+          "features": [
+            {
+              "text": "Nemlendirici maske"
+            },
+            {
+              "text": "Saçlı deri masajı"
+            },
+            {
+              "text": "Makyajsız çıkışa uygun"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

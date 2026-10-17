@@ -1,0 +1,145 @@
+/*
+ * Nefes — Masaj Salonu
+ * Diğer demolardan bilinçli olarak farklı: serin taş tonları, sans başlık + serif metin,
+ * çakıl taşı biçimli görseller ve hero arkasında durgun su halkaları. Cesaret yalnızca görsellerde;
+ * geri kalan her şey sessiz: gölge yok, zıplama yok, parıltı yok.
+ * Ortak stiller: themes/_base/assets/base.css
+ */
+.theme-masaj {
+  --radius: 6px;
+  --radius-sm: 4px;
+  --btn-radius: 4px;
+  --btn-h: 50px;
+  --heading-weight: 400;
+  --heading-tracking: 0;
+  --h1: clamp(2.6rem, 5.6vw, 4.5rem);
+  --h2: clamp(1.9rem, 3.4vw, 2.7rem);
+  --shadow-xs: none;
+  --shadow-lg: none;
+  --shadow-hover: none;
+  /* çakıl taşı: dört köşesi farklı yuvarlatılmış organik maske */
+  --pebble: 58% 42% 47% 53% / 46% 55% 45% 54%;
+  --pebble-2: 44% 56% 52% 48% / 55% 43% 57% 45%;
+  --pebble-3: 50% 50% 41% 59% / 60% 52% 48% 40%;
+  /* durgun su halkaları, yalnızca hero ve sayfa başlığının arkasında */
+  --hero-pattern: repeating-radial-gradient(circle at 74% 46%, transparent 0 46px, color-mix(in srgb, var(--c-primary) 11%, transparent) 47px 48px);
+  font-size: 17.5px;
+  line-height: 1.78;
+}
+
+/* ---------- yazı ---------- */
+.theme-masaj h1, .theme-masaj h2 { line-height: 1.08; }
+.theme-masaj h3 { font-size: 1.32rem; line-height: 1.25; }
+.theme-masaj .lead { line-height: 1.75; }
+.theme-masaj .eyebrow { font-family: var(--f-body); font-style: italic; letter-spacing: 0; text-transform: none; font-size: 1rem; }
+.theme-masaj .eyebrow::before { display: none; }
+.theme-masaj .hl { --hl-mark: transparent; font-style: italic; color: inherit; }
+.theme-masaj .section-head:not(.section-head-left):not(.section-head-split) { text-align: left; margin-left: 0; }
+.theme-masaj .section-head:not(.section-head-left):not(.section-head-split) .lead { margin-left: 0; }
+.theme-masaj .section-head h2 { max-width: 18ch; }
+
+/* ---------- butonlar: hap değil, sakin dikdörtgen; parıltı ve zıplama yok ---------- */
+.theme-masaj .btn { font-family: var(--f-heading); font-weight: 600; letter-spacing: .02em; }
+.theme-masaj .btn:hover, .theme-masaj .btn:active { transform: none; }
+.theme-masaj .btn-primary { box-shadow: none; }
+.theme-masaj .btn-primary:hover { box-shadow: none; background: var(--c-secondary); }
+.theme-masaj .btn-primary::after { display: none; }
+.theme-masaj .btn-outline { border-width: 1px; }
+
+/* ---------- üst menü ---------- */
+.theme-masaj .site-header { background: color-mix(in srgb, var(--c-bg) 92%, transparent); }
+.theme-masaj .site-header.scrolled { box-shadow: 0 1px 0 var(--c-border); }
+.theme-masaj .site-logo { font-family: var(--f-heading); font-weight: 400; letter-spacing: .08em; }
+.theme-masaj .site-nav a[aria-current="page"] { background: transparent; box-shadow: inset 0 -1px 0 var(--c-accent); border-radius: 0; }
+
+/* ---------- hero: çakıl taşı görsel + su halkaları ---------- */
+.theme-masaj .hero:not(.hero-cover)::before {
+  background-size: auto;
+  -webkit-mask-image: radial-gradient(ellipse 60% 75% at 74% 46%, #000 20%, transparent 72%);
+  mask-image: radial-gradient(ellipse 60% 75% at 74% 46%, #000 20%, transparent 72%);
+}
+.theme-masaj .hero-inner { grid-template-columns: 1fr 1fr; }
+.theme-masaj .hero-title { max-width: 11ch; }
+.theme-masaj .hero .lead { max-width: 34ch; color: var(--c-muted); }
+.theme-masaj .hero-media { justify-self: center; width: min(100%, 520px); }
+.theme-masaj .hero-media img { aspect-ratio: 1 / 1.12; border-radius: var(--pebble); box-shadow: none; }
+.theme-masaj .hero-badges .icon { color: var(--c-accent); }
+
+/* ---------- sayfa başlığı ---------- */
+.theme-masaj .page-header { text-align: left; }
+.theme-masaj .page-header .lead { margin: 0; max-width: 46ch; }
+.theme-masaj .page-header .breadcrumb { justify-content: flex-start; }
+.theme-masaj .page-header.has-bg {
+  background: linear-gradient(100deg, color-mix(in srgb, var(--c-dark) 88%, transparent) 0%, color-mix(in srgb, var(--c-dark) 40%, transparent) 70%), var(--hero-bg) center/cover;
+}
+
+/* ---------- özellikler: kutu yok, ince çizgi ve sola yaslı ---------- */
+.theme-masaj .features-plain .feature { text-align: left; padding: 22px 0 0; border-top: 1px solid var(--c-border); border-radius: 0; }
+.theme-masaj .features-plain .feature-icon { margin: 0 0 14px; }
+.theme-masaj .feature-icon { background: none; border: 0; box-shadow: none; width: auto; height: auto; color: var(--c-accent); justify-content: start; }
+.theme-masaj .feature:hover, .theme-masaj .feature:hover .feature-icon { transform: none; box-shadow: none; }
+
+/* ---------- ritüel kartları: gölge ve kenarlık yok, çakıl taşı görsel ---------- */
+.theme-masaj .card { background: transparent; border: 0; box-shadow: none; border-radius: 0; overflow: visible; }
+.theme-masaj .item-card:hover { transform: none; box-shadow: none; }
+.theme-masaj .card-img { border-radius: var(--pebble-2); aspect-ratio: 1 / 1; background: var(--c-surface); }
+.theme-masaj .card-grid > .item-card:nth-child(3n+2) .card-img { border-radius: var(--pebble-3); }
+.theme-masaj .card-grid > .item-card:nth-child(3n) .card-img { border-radius: var(--pebble); }
+.theme-masaj .item-card:hover .card-img img { transform: scale(1.02); }
+.theme-masaj .card-body { padding: 20px 4px 4px; }
+.theme-masaj .card-cat { font-family: var(--f-body); font-style: italic; font-weight: 400; letter-spacing: 0; text-transform: none; font-size: .95rem; color: var(--c-accent); }
+.theme-masaj .price { color: var(--c-text); font-family: var(--f-heading); font-weight: 600; }
+.theme-masaj .card-link { font-family: var(--f-heading); border-bottom: 1px solid var(--c-accent); padding-bottom: 2px; }
+.theme-masaj .filter-bar button { border-radius: 4px; }
+
+/* ---------- ziyaret adımları: gerçek bir sıra, ince çizgiyle ---------- */
+.theme-masaj .step { background: transparent; border: 0; border-top: 1px solid var(--c-border); border-radius: 0; padding: 22px 0 0; }
+.theme-masaj .step-no { font-weight: 400; font-size: 1rem; letter-spacing: .06em; color: var(--c-accent); margin-bottom: 10px; }
+
+/* ---------- görsel + metin: çakıl taşı çifti ---------- */
+.theme-masaj .split-media .img-main { border-radius: var(--pebble-3); aspect-ratio: 4 / 5; }
+.theme-masaj .split-media .img-second { border-radius: var(--pebble); border: 10px solid var(--c-bg); box-shadow: none; }
+.theme-masaj .img-badge { border-radius: var(--radius); box-shadow: none; }
+
+/* ---------- yorumlar: kutu değil, sessiz alıntı ---------- */
+.theme-masaj .testimonial { background: transparent; border: 0; border-left: 1px solid var(--c-accent); border-radius: 0; padding: 4px 0 4px 24px; }
+.theme-masaj .testimonial blockquote { font-style: italic; font-size: 1.1rem; }
+.theme-masaj .testimonial .stars { display: none; }
+.theme-masaj .avatar-initial { background: var(--c-surface); color: var(--c-primary); font-family: var(--f-heading); }
+
+/* ---------- ekip: çakıl taşı portreler ---------- */
+.theme-masaj .member-photo { border-radius: var(--pebble-2); overflow: hidden; }
+.theme-masaj .member:nth-child(2) .member-photo { border-radius: var(--pebble); }
+.theme-masaj .member:nth-child(3) .member-photo { border-radius: var(--pebble-3); }
+
+/* ---------- paketler: hareketli çerçeve yerine sakin vurgu ---------- */
+.theme-masaj .plan { background: transparent; border: 1px solid var(--c-border); border-radius: var(--radius); box-shadow: none; }
+.theme-masaj .plan.featured { background: var(--c-surface); border: 1px solid var(--c-primary); transform: none; box-shadow: none; animation: none; }
+.theme-masaj .plan-price strong { font-weight: 400; }
+
+/* ---------- SSS ve saatler ---------- */
+.theme-masaj .faq-item, .theme-masaj .faq-item[open] { border-radius: 0; border-left: 0; border-right: 0; background: transparent; box-shadow: none; }
+.theme-masaj .faq-icon { background: transparent; color: var(--c-accent); }
+.theme-masaj .faq-item[open] .faq-icon { background: transparent; color: var(--c-primary); }
+.theme-masaj .hours .split-media img { border-radius: var(--pebble-2); }
+
+/* ---------- çağrı kutusu ---------- */
+.theme-masaj .cta-box { border-radius: var(--radius); }
+.theme-masaj .cta-box.has-bg {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--c-dark) 90%, transparent), color-mix(in srgb, var(--c-dark) 35%, transparent)), var(--hero-bg) center/cover;
+}
+
+/* ---------- kayan cümle (tek hareketli an) ---------- */
+.theme-masaj .textfill .tf-text { font-family: var(--f-heading); font-weight: 400; max-width: 22ch; }
+
+/* ---------- alt bilgi ---------- */
+.theme-masaj .footer-wordmark span { font-weight: 400; letter-spacing: .04em; }
+
+/* ---------- telefon ---------- */
+@media (max-width: 860px) {
+  .theme-masaj .hero-inner { grid-template-columns: 1fr; }
+  .theme-masaj .hero-media { width: min(100%, 420px); }
+  .theme-masaj .hero-title { max-width: none; }
+  .theme-masaj .m-list .card-img { border-radius: var(--pebble-2); aspect-ratio: 1 / 1; flex-basis: 96px; align-self: center; }
+  .theme-masaj .m-list .card-body { padding: 4px 0 4px 16px; }
+}
