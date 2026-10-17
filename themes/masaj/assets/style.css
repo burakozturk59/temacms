@@ -1,31 +1,42 @@
 /*
  * Nefes — Masaj Salonu
- * Diğer demolardan bilinçli olarak farklı: serin taş tonları, sans başlık + serif metin,
- * çakıl taşı biçimli görseller ve hero arkasında durgun su halkaları. Cesaret yalnızca görsellerde;
- * geri kalan her şey sessiz: gölge yok, zıplama yok, parıltı yok.
+ *
+ * Yapı olarak diğer demolardan farklı:
+ *  - Masaüstünde üst menü yerine solda sabit, dikey bir menü sütunu (logo, menü, randevu, açık/koyu düğmesi).
+ *  - Ritüeller kart ızgarası değil, görseli bir sağda bir solda duran zikzak liste; görseller kemer biçimli.
+ *  - Sayfa başlıkları karartılmış tam genişlik fotoğraf yerine: solda başlık, sağda kemer pencere.
+ *  - "Ziyaretiniz nasıl geçer?" kaydırdıkça dolan dikey bir zaman çizelgesi.
+ *
+ * Hareket (ölçülü, yalnızca CSS; "hareketi azalt" ve Hareket: Kapalı ayarında tamamen durur):
+ *  - Hero'da nefes ritmi: su halkaları 4 sn genişler, 4 sn daralır; çakıl taşı görsel yavaşça biçim değiştirir.
+ *  - Görseller ekrana girerken perdeyle açılır (kaydırmaya bağlı animasyon; desteklemeyen tarayıcıda düz görünür).
+ *  - Zaman çizelgesi çizgisi kaydırdıkça dolar.
  * Ortak stiller: themes/_base/assets/base.css
  */
 .theme-masaj {
+  --rail: 260px;
   --radius: 6px;
   --radius-sm: 4px;
   --btn-radius: 4px;
   --btn-h: 50px;
   --heading-weight: 400;
   --heading-tracking: 0;
-  --h1: clamp(2.6rem, 5.6vw, 4.5rem);
-  --h2: clamp(1.9rem, 3.4vw, 2.7rem);
+  --h1: clamp(2.6rem, 5.4vw, 4.6rem);
+  --h2: clamp(1.9rem, 3.2vw, 2.7rem);
   --shadow-xs: none;
   --shadow-lg: none;
   --shadow-hover: none;
-  /* çakıl taşı: dört köşesi farklı yuvarlatılmış organik maske */
   --pebble: 58% 42% 47% 53% / 46% 55% 45% 54%;
   --pebble-2: 44% 56% 52% 48% / 55% 43% 57% 45%;
   --pebble-3: 50% 50% 41% 59% / 60% 52% 48% 40%;
-  /* durgun su halkaları, yalnızca hero ve sayfa başlığının arkasında */
-  --hero-pattern: repeating-radial-gradient(circle at 74% 46%, transparent 0 46px, color-mix(in srgb, var(--c-primary) 11%, transparent) 47px 48px);
+  --arch: 999px 999px 10px 10px;
+  --ring: color-mix(in srgb, var(--c-primary) 13%, transparent);
+  --hero-pattern: repeating-radial-gradient(circle at 70% 50%, transparent 0 46px, var(--ring) 47px 48px);
   font-size: 17.5px;
   line-height: 1.78;
 }
+:root[data-scheme="dark"] .theme-masaj { --ring: color-mix(in srgb, var(--c-primary) 22%, transparent); }
+@media (prefers-color-scheme: dark) { :root:not([data-scheme="light"]) .theme-masaj { --ring: color-mix(in srgb, var(--c-primary) 22%, transparent); } }
 
 /* ---------- yazı ---------- */
 .theme-masaj h1, .theme-masaj h2 { line-height: 1.08; }
@@ -34,112 +45,202 @@
 .theme-masaj .eyebrow { font-family: var(--f-body); font-style: italic; letter-spacing: 0; text-transform: none; font-size: 1rem; }
 .theme-masaj .eyebrow::before { display: none; }
 .theme-masaj .hl { --hl-mark: transparent; font-style: italic; color: inherit; }
-.theme-masaj .section-head:not(.section-head-left):not(.section-head-split) { text-align: left; margin-left: 0; }
-.theme-masaj .section-head:not(.section-head-left):not(.section-head-split) .lead { margin-left: 0; }
+.theme-masaj .section-head:not(.section-head-split) { text-align: left; margin-left: 0; }
+.theme-masaj .section-head:not(.section-head-split) .lead { margin-left: 0; }
 .theme-masaj .section-head h2 { max-width: 18ch; }
 
-/* ---------- butonlar: hap değil, sakin dikdörtgen; parıltı ve zıplama yok ---------- */
+/* ---------- butonlar ---------- */
 .theme-masaj .btn { font-family: var(--f-heading); font-weight: 600; letter-spacing: .02em; }
 .theme-masaj .btn:hover, .theme-masaj .btn:active { transform: none; }
 .theme-masaj .btn-primary { box-shadow: none; }
-.theme-masaj .btn-primary:hover { box-shadow: none; background: var(--c-secondary); }
+.theme-masaj .btn-primary:hover { box-shadow: none; background: var(--c-secondary); color: var(--c-bg); }
 .theme-masaj .btn-primary::after { display: none; }
 .theme-masaj .btn-outline { border-width: 1px; }
 
-/* ---------- üst menü ---------- */
+/* ---------- üst menü (telefon ve tablet) ---------- */
 .theme-masaj .site-header { background: color-mix(in srgb, var(--c-bg) 92%, transparent); }
 .theme-masaj .site-header.scrolled { box-shadow: 0 1px 0 var(--c-border); }
 .theme-masaj .site-logo { font-family: var(--f-heading); font-weight: 400; letter-spacing: .08em; }
-.theme-masaj .site-nav a[aria-current="page"] { background: transparent; box-shadow: inset 0 -1px 0 var(--c-accent); border-radius: 0; }
+.theme-masaj .site-nav ul a { border-radius: 0; background: none; position: relative; }
+.theme-masaj .site-nav ul a::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 4px; height: 1px; background: var(--c-accent); transform: scaleX(0); transform-origin: left; transition: transform .45s var(--ease-out); }
+.theme-masaj .site-nav ul a:hover, .theme-masaj .site-nav ul a[aria-current] { background: none; }
+.theme-masaj .site-nav ul a:hover::after, .theme-masaj .site-nav ul a[aria-current]::after { transform: scaleX(1); }
 
-/* ---------- hero: çakıl taşı görsel + su halkaları ---------- */
+/* ---------- sayfa başlığı (telefon/tablet) ---------- */
+.theme-masaj .page-header { text-align: left; position: relative; isolation: isolate; }
+.theme-masaj .page-header .lead { margin: 0; max-width: 46ch; }
+.theme-masaj .page-header .breadcrumb { justify-content: flex-start; }
+.theme-masaj .page-header.has-bg { background: linear-gradient(100deg, color-mix(in srgb, var(--c-dark) 88%, transparent), color-mix(in srgb, var(--c-dark) 40%, transparent) 70%), var(--hero-bg) center/cover; }
+
+/* ---------- masaüstü: soldaki dikey menü sütunu ---------- */
+@media (min-width: 1100px) {
+  .theme-masaj .site-header,
+  .theme-masaj.header-overlay .site-header {
+    position: fixed; inset: 0 auto 0 0; width: var(--rail); height: 100vh; z-index: 60;
+    background: var(--c-bg); border-right: 1px solid var(--c-border);
+    -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none;
+  }
+  .theme-masaj.header-overlay .site-header:not(.scrolled) { --c-text: inherit; color: var(--c-text); background: var(--c-bg); }
+  .theme-masaj.header-overlay .site-header:not(.scrolled) .site-logo img { filter: none; }
+  .theme-masaj.header-overlay .site-header .site-nav ul a:hover,
+  .theme-masaj.header-overlay .site-header .site-nav ul a[aria-current] { background: none; }
+  .theme-masaj .site-header .header-inner,
+  .theme-masaj .site-header.scrolled .header-inner {
+    height: 100%; max-width: none; flex-direction: column; align-items: flex-start; gap: 0; padding: 48px 34px 36px;
+  }
+  .theme-masaj .site-logo { margin: 0 0 auto; font-size: 1.35rem; line-height: 1.3; max-width: 12ch; }
+  .theme-masaj .site-nav { flex-direction: column; align-items: flex-start; gap: 36px; margin: 0 0 auto; width: 100%; }
+  .theme-masaj .site-nav ul { flex-direction: column; gap: 2px; }
+  .theme-masaj .site-nav ul a { padding: 7px 0 7px 26px; font-size: 1.06rem; opacity: .75; }
+  .theme-masaj .site-nav ul a::after { left: 0; right: auto; top: 50%; bottom: auto; width: 14px; }
+  .theme-masaj .site-nav ul a:hover, .theme-masaj .site-nav ul a[aria-current] { opacity: 1; }
+  .theme-masaj .header-cta { width: 100%; }
+  .theme-masaj .scheme-toggle { margin-top: 28px; }
+  .theme-masaj main, .theme-masaj .site-footer, .theme-masaj .maintenance-bar { margin-left: var(--rail); }
+  .theme-masaj { --header-h: 0px; }
+  .theme-masaj.header-overlay main > .page-header:first-child { padding-top: clamp(64px, 8vw, 120px); }
+
+  /* sayfa başlığı: solda başlık, sağda kemer pencere (karartılmış tam genişlik görsel yerine) */
+  .theme-masaj .page-header,
+  .theme-masaj .page-header.has-bg {
+    background: var(--c-bg); color: var(--c-text); --c-heading: var(--c-text); --c-muted: var(--c-muted);
+    text-align: left; min-height: 460px; display: flex; align-items: center; padding: 96px 0;
+  }
+  .theme-masaj .page-header.has-bg .container { padding-right: calc(34% + 48px); }
+  .theme-masaj .page-header.has-bg::after {
+    content: ""; position: absolute; z-index: -1; right: clamp(24px, 4vw, 64px); top: 48px; bottom: 0; width: 30%;
+    background: var(--hero-bg) center/cover; border-radius: var(--arch);
+  }
+  .theme-masaj .page-header h1 { font-size: clamp(3rem, 6vw, 5.2rem); }
+}
+
+/* ---------- hero: nefes ritmi ---------- */
 .theme-masaj .hero:not(.hero-cover)::before {
   background-size: auto;
-  -webkit-mask-image: radial-gradient(ellipse 60% 75% at 74% 46%, #000 20%, transparent 72%);
-  mask-image: radial-gradient(ellipse 60% 75% at 74% 46%, #000 20%, transparent 72%);
+  -webkit-mask-image: radial-gradient(ellipse 58% 78% at 70% 50%, #000 22%, transparent 72%);
+  mask-image: radial-gradient(ellipse 58% 78% at 70% 50%, #000 22%, transparent 72%);
+  transform-origin: 70% 50%;
 }
+.theme-masaj .hero:not(.hero-cover)::after { display: none; }
 .theme-masaj .hero-inner { grid-template-columns: 1fr 1fr; }
 .theme-masaj .hero-title { max-width: 11ch; }
 .theme-masaj .hero .lead { max-width: 34ch; color: var(--c-muted); }
-.theme-masaj .hero-media { justify-self: center; width: min(100%, 520px); }
+.theme-masaj .hero-media { justify-self: center; width: min(100%, 500px); }
 .theme-masaj .hero-media img { aspect-ratio: 1 / 1.12; border-radius: var(--pebble); box-shadow: none; }
 .theme-masaj .hero-badges .icon { color: var(--c-accent); }
 
-/* ---------- sayfa başlığı ---------- */
-.theme-masaj .page-header { text-align: left; }
-.theme-masaj .page-header .lead { margin: 0; max-width: 46ch; }
-.theme-masaj .page-header .breadcrumb { justify-content: flex-start; }
-.theme-masaj .page-header.has-bg {
-  background: linear-gradient(100deg, color-mix(in srgb, var(--c-dark) 88%, transparent) 0%, color-mix(in srgb, var(--c-dark) 40%, transparent) 70%), var(--hero-bg) center/cover;
-}
-
-/* ---------- özellikler: kutu yok, ince çizgi ve sola yaslı ---------- */
+/* ---------- özellikler: kutu yok, ince çizgi ---------- */
 .theme-masaj .features-plain .feature { text-align: left; padding: 22px 0 0; border-top: 1px solid var(--c-border); border-radius: 0; }
 .theme-masaj .features-plain .feature-icon { margin: 0 0 14px; }
 .theme-masaj .feature-icon { background: none; border: 0; box-shadow: none; width: auto; height: auto; color: var(--c-accent); justify-content: start; }
 .theme-masaj .feature:hover, .theme-masaj .feature:hover .feature-icon { transform: none; box-shadow: none; }
 
-/* ---------- ritüel kartları: gölge ve kenarlık yok, çakıl taşı görsel ---------- */
+/* ---------- ritüeller: zikzak liste, kemer görseller ---------- */
 .theme-masaj .card { background: transparent; border: 0; box-shadow: none; border-radius: 0; overflow: visible; }
 .theme-masaj .item-card:hover { transform: none; box-shadow: none; }
-.theme-masaj .card-img { border-radius: var(--pebble-2); aspect-ratio: 1 / 1; background: var(--c-surface); }
-.theme-masaj .card-grid > .item-card:nth-child(3n+2) .card-img { border-radius: var(--pebble-3); }
-.theme-masaj .card-grid > .item-card:nth-child(3n) .card-img { border-radius: var(--pebble); }
-.theme-masaj .item-card:hover .card-img img { transform: scale(1.02); }
+.theme-masaj .card-img { border-radius: var(--arch); aspect-ratio: 4 / 5; background: var(--c-surface); }
+.theme-masaj .item-card:hover .card-img img { transform: scale(1.03); }
 .theme-masaj .card-body { padding: 20px 4px 4px; }
-.theme-masaj .card-cat { font-family: var(--f-body); font-style: italic; font-weight: 400; letter-spacing: 0; text-transform: none; font-size: .95rem; color: var(--c-accent); }
+.theme-masaj .card-cat { font-family: var(--f-body); font-style: italic; font-weight: 400; letter-spacing: 0; text-transform: none; font-size: .98rem; color: var(--c-accent); }
 .theme-masaj .price { color: var(--c-text); font-family: var(--f-heading); font-weight: 600; }
-.theme-masaj .card-link { font-family: var(--f-heading); border-bottom: 1px solid var(--c-accent); padding-bottom: 2px; }
+.theme-masaj .card-link { font-family: var(--f-heading); position: relative; padding-bottom: 3px; }
+.theme-masaj .card-link::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--c-accent); transform-origin: left; transition: transform .5s var(--ease-out); }
+.theme-masaj .item-card:hover .card-link::after { transform: scaleX(1.25); }
+.theme-masaj .filter-bar { justify-content: flex-start; }
 .theme-masaj .filter-bar button { border-radius: 4px; }
+@media (min-width: 861px) {
+  .theme-masaj .collection .card-grid { grid-template-columns: 1fr; gap: clamp(56px, 7vw, 104px); max-width: 980px; }
+  .theme-masaj .collection .item-card { display: grid; grid-template-columns: 5fr 6fr; align-items: center; gap: clamp(32px, 6vw, 88px); }
+  .theme-masaj .collection .item-card:nth-child(even) { grid-template-columns: 6fr 5fr; }
+  .theme-masaj .collection .item-card:nth-child(even) .card-img { order: 2; }
+  .theme-masaj .collection .card-img { width: 100%; }
+  .theme-masaj .collection .card-body { padding: 0; }
+  .theme-masaj .collection .card-body h3 { font-size: clamp(1.7rem, 2.6vw, 2.3rem); }
+  .theme-masaj .collection .card-body p { font-size: 1.02rem; max-width: 40ch; }
+  .theme-masaj .collection .card-foot { justify-content: flex-start; gap: 28px; border-top: 1px solid var(--c-border); padding-top: 18px; }
+  .theme-masaj .collection .section-foot { text-align: left; }
+}
 
-/* ---------- ziyaret adımları: gerçek bir sıra, ince çizgiyle ---------- */
-.theme-masaj .step { background: transparent; border: 0; border-top: 1px solid var(--c-border); border-radius: 0; padding: 22px 0 0; }
-.theme-masaj .step-no { font-weight: 400; font-size: 1rem; letter-spacing: .06em; color: var(--c-accent); margin-bottom: 10px; }
+/* ---------- ziyaret adımları: dikey zaman çizelgesi ---------- */
+.theme-masaj .steps .steps-grid { grid-template-columns: 1fr; gap: 0; max-width: 760px; position: relative; padding: 0; }
+.theme-masaj .steps .steps-grid::before,
+.theme-masaj .steps .steps-grid::after { content: ""; position: absolute; left: 19px; top: 20px; bottom: 20px; width: 1px; background: var(--c-border); }
+.theme-masaj .steps .steps-grid::after { background: var(--c-accent); transform-origin: top; }
+.theme-masaj .steps .step { position: relative; background: transparent; border: 0; border-radius: 0; padding: 0 0 44px 68px; }
+.theme-masaj .steps .step:last-child { padding-bottom: 0; }
+.theme-masaj .steps .step-no {
+  position: absolute; left: 0; top: 0; z-index: 1; width: 39px; height: 39px; margin: 0; border-radius: 50%;
+  display: grid; place-items: center; background: var(--c-bg); border: 1px solid var(--c-accent);
+  font: 400 .92rem/1 var(--f-heading); color: var(--c-accent);
+}
+.theme-masaj .steps .step h3 { padding-top: 7px; }
 
-/* ---------- görsel + metin: çakıl taşı çifti ---------- */
+/* ---------- görsel + metin ---------- */
 .theme-masaj .split-media .img-main { border-radius: var(--pebble-3); aspect-ratio: 4 / 5; }
 .theme-masaj .split-media .img-second { border-radius: var(--pebble); border: 10px solid var(--c-bg); box-shadow: none; }
 .theme-masaj .img-badge { border-radius: var(--radius); box-shadow: none; }
 
-/* ---------- yorumlar: kutu değil, sessiz alıntı ---------- */
-.theme-masaj .testimonial { background: transparent; border: 0; border-left: 1px solid var(--c-accent); border-radius: 0; padding: 4px 0 4px 24px; }
-.theme-masaj .testimonial blockquote { font-style: italic; font-size: 1.1rem; }
+/* ---------- yorumlar ---------- */
+.theme-masaj .testimonial { background: transparent; border: 0; border-left: 1px solid var(--c-accent); border-radius: 0; padding: 4px 0 4px 24px; max-width: 420px; }
+.theme-masaj .testimonial blockquote { font-style: italic; font-size: 1.12rem; }
 .theme-masaj .testimonial .stars { display: none; }
 .theme-masaj .avatar-initial { background: var(--c-surface); color: var(--c-primary); font-family: var(--f-heading); }
 
-/* ---------- ekip: çakıl taşı portreler ---------- */
-.theme-masaj .member-photo { border-radius: var(--pebble-2); overflow: hidden; }
-.theme-masaj .member:nth-child(2) .member-photo { border-radius: var(--pebble); }
-.theme-masaj .member:nth-child(3) .member-photo { border-radius: var(--pebble-3); }
+/* ---------- ekip ---------- */
+.theme-masaj .member-photo { border-radius: var(--arch); overflow: hidden; }
 
-/* ---------- paketler: hareketli çerçeve yerine sakin vurgu ---------- */
+/* ---------- paketler ---------- */
 .theme-masaj .plan { background: transparent; border: 1px solid var(--c-border); border-radius: var(--radius); box-shadow: none; }
 .theme-masaj .plan.featured { background: var(--c-surface); border: 1px solid var(--c-primary); transform: none; box-shadow: none; animation: none; }
 .theme-masaj .plan-price strong { font-weight: 400; }
 
 /* ---------- SSS ve saatler ---------- */
+.theme-masaj .faq .container { margin-left: 0; }
 .theme-masaj .faq-item, .theme-masaj .faq-item[open] { border-radius: 0; border-left: 0; border-right: 0; background: transparent; box-shadow: none; }
 .theme-masaj .faq-icon { background: transparent; color: var(--c-accent); }
 .theme-masaj .faq-item[open] .faq-icon { background: transparent; color: var(--c-primary); }
-.theme-masaj .hours .split-media img { border-radius: var(--pebble-2); }
+.theme-masaj .hours .split-media img { border-radius: var(--arch); }
 
 /* ---------- çağrı kutusu ---------- */
 .theme-masaj .cta-box { border-radius: var(--radius); }
-.theme-masaj .cta-box.has-bg {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--c-dark) 90%, transparent), color-mix(in srgb, var(--c-dark) 35%, transparent)), var(--hero-bg) center/cover;
-}
+.theme-masaj .cta-box.has-bg { background: linear-gradient(90deg, color-mix(in srgb, var(--c-dark) 90%, transparent), color-mix(in srgb, var(--c-dark) 35%, transparent)), var(--hero-bg) center/cover; }
 
-/* ---------- kayan cümle (tek hareketli an) ---------- */
+/* ---------- kayan cümle ---------- */
 .theme-masaj .textfill .tf-text { font-family: var(--f-heading); font-weight: 400; max-width: 22ch; }
 
 /* ---------- alt bilgi ---------- */
 .theme-masaj .footer-wordmark span { font-weight: 400; letter-spacing: .04em; }
 
+/* ---------- hareket ---------- */
+@keyframes nefes-breathe { 0%, 100% { transform: scale(.94); opacity: .55; } 50% { transform: scale(1.04); opacity: 1; } }
+@keyframes nefes-morph {
+  0%, 100% { border-radius: 58% 42% 47% 53% / 46% 55% 45% 54%; }
+  33% { border-radius: 46% 54% 56% 44% / 53% 45% 55% 47%; }
+  66% { border-radius: 52% 48% 42% 58% / 44% 58% 42% 56%; }
+}
+@keyframes nefes-unveil { from { clip-path: inset(16% 10% 16% 10% round 40px); transform: scale(1.1); } to { clip-path: inset(0 round 0); transform: scale(1); } }
+@keyframes nefes-fill { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@media (prefers-reduced-motion: no-preference) {
+  .theme-masaj:not(.motion-off) .hero:not(.hero-cover)::before { animation: nefes-breathe 8s ease-in-out infinite; }
+  .theme-masaj:not(.motion-off) .hero-media img { animation: nefes-morph 18s ease-in-out infinite; }
+  @supports (animation-timeline: view()) {
+    .theme-masaj:not(.motion-off) .collection .card-img img,
+    .theme-masaj:not(.motion-off) .split-media .img-main,
+    .theme-masaj:not(.motion-off) .member-photo img {
+      animation: nefes-unveil linear both; animation-timeline: view(); animation-range: entry 5% cover 38%;
+    }
+    .theme-masaj:not(.motion-off) .steps .steps-grid::after { animation: nefes-fill linear both; animation-timeline: view(); animation-range: cover 10% cover 60%; }
+  }
+}
+@supports not (animation-timeline: view()) { .theme-masaj .steps .steps-grid::after { display: none; } }
+
 /* ---------- telefon ---------- */
 @media (max-width: 860px) {
   .theme-masaj .hero-inner { grid-template-columns: 1fr; }
   .theme-masaj .hero-media { width: min(100%, 420px); }
+  .theme-masaj .hero-media img { aspect-ratio: 1 / 1.05; }
   .theme-masaj .hero-title { max-width: none; }
-  .theme-masaj .m-list .card-img { border-radius: var(--pebble-2); aspect-ratio: 1 / 1; flex-basis: 96px; align-self: center; }
+  .theme-masaj .m-list .card-img { border-radius: var(--arch); aspect-ratio: 4 / 5; flex-basis: 92px; align-self: center; }
   .theme-masaj .m-list .card-body { padding: 4px 0 4px 16px; }
+  .theme-masaj .steps .step { padding-left: 58px; }
 }

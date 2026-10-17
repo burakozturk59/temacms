@@ -17,7 +17,9 @@
     "biz_city": "İstanbul",
     "biz_district": "Beşiktaş",
     "biz_price_range": "₺₺₺",
-    "biz_hours": "Mo-Su 10:00-22:00"
+    "biz_hours": "Mo-Su 10:00-22:00",
+    "color_scheme": "toggle",
+    "motion_level": "rich"
   },
   "options": {},
   "menus": {
@@ -73,7 +75,7 @@
             "text": "Bebek'te sessiz bir ev. Isıtılmış yağlar, loş odalar ve sizi dinleyen terapistlerle bedeninize yavaşlamayı hatırlatın.",
             "image": "https://images.unsplash.com/photo-1600334089648-b0d9d3028eb2?w=1600&q=80&auto=format&fit=crop",
             "layout": "split",
-            "height": "tall",
+            "height": "full",
             "button_text": "Randevu al",
             "button_url": "/randevu",
             "button2_text": "Ritüelleri gör",
@@ -176,7 +178,7 @@
           "data": {
             "title": "Misafirlerimizden",
             "head_layout": "left",
-            "layout": "grid",
+            "layout": "marquee",
             "items": [
               {
                 "name": "Defne",
@@ -223,7 +225,7 @@
           "data": {
             "title": "Ritüeller",
             "text": "Rahatlamak, toparlanmak ya da yalnızca bir saat susmak için.",
-            "image": "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=1800&q=80&auto=format&fit=crop",
+            "image": "https://images.unsplash.com/photo-1600334129128-685c5582fd35?w=1800&q=80&auto=format&fit=crop",
             "show_breadcrumb": "1"
           }
         },
