@@ -871,9 +871,10 @@ final class Admin
         $cache = Settings::get('update_cache');
         $checkedAt = is_array($cache) ? (int)($cache['checked_at'] ?? 0) : 0;
         $backups = Backup::list(ROOT);
+        $daily = AutoBackup::list(ROOT);
         $configured = $u->configured();
         $channel = $u->channel();
-        self::view('update', compact('entry', 'error', 'checkedAt', 'backups', 'configured', 'channel'), 'Güncellemeler');
+        self::view('update', compact('entry', 'error', 'checkedAt', 'backups', 'daily', 'configured', 'channel'), 'Güncellemeler');
     }
 
     public static function updateCheck(): never
@@ -947,6 +948,51 @@ final class Admin
         redirect(admin_url('update'));
     }
 
+    public static function backupNow(): never
+    {
+        Auth::require(true);
+        try {
+            AutoBackup::run(ROOT);
+            flash('success', 'Veritabanı yedeği alındı.');
+        } catch (Throwable $ex) {
+            flash('error', 'Yedek alınamadı: ' . $ex->getMessage());
+        }
+        redirect(admin_url('update') . '#otomatik-yedekler');
+    }
+
+    /** The dump holds password hashes and SMTP details: admin + password only. */
+    public static function backupDownload(string $id): never
+    {
+        Auth::require(true);
+        $b = AutoBackup::find(ROOT, $id);
+        if (!$b || !self::confirmPassword()) {
+            if (!$b) {
+                flash('error', 'Yedek bulunamadı.');
+            }
+            redirect(admin_url('update') . '#otomatik-yedekler');
+        }
+        header('Content-Type: application/gzip');
+        header('Content-Disposition: attachment; filename="' . $b['id'] . '.sql.gz"');
+        header('Content-Length: ' . $b['size']);
+        header('Cache-Control: no-store');
+        readfile($b['dir'] . '/db.sql.gz');
+        exit;
+    }
+
+    public static function backupRestore(string $id): never
+    {
+        Auth::require(true);
+        if (self::confirmPassword()) {
+            try {
+                AutoBackup::restore(ROOT, $id);
+                flash('success', 'Veritabanı yedeği geri yüklendi.');
+            } catch (Throwable $ex) {
+                flash('error', $ex->getMessage());
+            }
+        }
+        redirect(admin_url('update') . '#otomatik-yedekler');
+    }
+
     /** Answers the post-install self check; no session needed, guarded by a one-time token. */
     public static function updateHealth(): never
     {
@@ -1014,6 +1060,7 @@ final class Admin
                 ['name' => 'cookie_text', 'type' => 'textarea', 'label' => 'Pencere metni', 'wide' => true, 'placeholder' => 'Sitemizin düzgün çalışması için zorunlu çerezler, ziyaretleri anlamamız için ise izniniz olursa analiz çerezleri kullanıyoruz.'],
             ],
             'Güncellemeler' => [
+                ['name' => 'auto_backup', 'type' => 'toggle', 'label' => 'Günlük otomatik veritabanı yedeği', 'default' => '1', 'help' => 'Günde bir kez, siteye gelen ilk ziyaretten sonra arka planda alınır; son 7 yedek saklanır. Yedekler Güncellemeler sayfasında.'],
                 ['name' => 'update_channel', 'type' => 'select', 'label' => 'Güncelleme kanalı', 'options' => ['stable' => 'Kararlı (önerilen)', 'beta' => 'Beta — yeni özellikler önce gelir'], 'default' => 'stable', 'help' => 'Beta sürümler kararlıya geçmeden önce denemek içindir; müşteri sitelerinde Kararlı kalsın.'],
             ],
             'Demo vitrini' => [

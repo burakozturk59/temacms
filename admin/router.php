@@ -85,6 +85,9 @@ match (true) {
     $route === 'update' && $seg[1] === 'check' && is_post() => Admin::updateCheck(),
     $route === 'update' && $seg[1] === 'install' && is_post() => Admin::updateInstall(),
     $route === 'update' && $seg[1] === 'rollback' && isset($seg[2]) && is_post() => Admin::updateRollback((string)$seg[2]),
+    $route === 'update' && $seg[1] === 'backup-now' && is_post() => Admin::backupNow(),
+    $route === 'update' && $seg[1] === 'backup-download' && isset($seg[2]) && is_post() => Admin::backupDownload((string)$seg[2]),
+    $route === 'update' && $seg[1] === 'backup-restore' && isset($seg[2]) && is_post() => Admin::backupRestore((string)$seg[2]),
 
     $route === 'settings' && ($seg[1] ?? '') === 'test-mail' && is_post() => Admin::settingsTestMail(),
     $route === 'settings' && ($seg[1] ?? '') === 'kvkk-page' && is_post() => Admin::settingsKvkkPage(),

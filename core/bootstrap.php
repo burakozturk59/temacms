@@ -49,6 +49,7 @@ if (INSTALLED) {
     Updater::recover(ROOT); // an update that died midway: put the previous files back (cheap no-op otherwise)
     DB::connect($config['db']);
     Schema::upgrade($config['db']);
+    AutoBackup::schedule(ROOT); // daily database backup after the response (no cron needed)
     define('ADMIN_PATH', trim($config['admin_path'] ?? 'yonetim', '/'));
 } else {
     define('ADMIN_PATH', 'yonetim');
