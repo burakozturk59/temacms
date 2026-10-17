@@ -250,6 +250,14 @@ final class ThemeCheck
         if ($map !== '' && !preg_match('#^https://(www\.)?google\.[a-z.]+/maps/#', $map)) {
             $err[] = 'demo.json: settings.map_embed yalnızca Google Haritalar yerleştirme adresi (https://www.google.com/maps/…) olabilir.';
         }
+        foreach (['color_scheme' => ['light', 'auto', 'toggle'], 'motion_level' => ['off', 'subtle', 'rich']] as $k => $allowed) {
+            if (isset($settings[$k]) && !in_array($settings[$k], $allowed, true)) {
+                $err[] = "demo.json: settings.{$k} şunlardan biri olmalı: " . implode(', ', $allowed) . '.';
+            }
+        }
+        if (($settings['color_scheme'] ?? 'light') !== 'light' && empty($t['options']['dark'])) {
+            $err[] = 'demo.json: settings.color_scheme koyu mod istiyor ama theme.json içinde options.dark paleti yok.';
+        }
         if (str_contains((string)($settings['custom_css'] ?? ''), '<')) {
             $err[] = 'demo.json: settings.custom_css içinde “<” karakteri kullanılamaz.';
         }

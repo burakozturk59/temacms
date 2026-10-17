@@ -14,6 +14,7 @@ final class Importer
         'map_embed', 'meta_description', 'footer_text', 'social_instagram', 'social_facebook', 'social_twitter', 'social_youtube',
         'header_cta_text', 'header_cta_url', 'custom_css', 'seo_sep', 'seo_title_home', 'seo_title_page', 'seo_title_item', 'seo_default_image',
         'biz_type', 'biz_price_range', 'biz_city', 'biz_district', 'biz_postal', 'biz_lat', 'biz_lng', 'biz_hours', 'mobile_app', 'mobile_action', 'app_name', 'app_icon',
+        'color_scheme', 'motion_level',
     ];
 
     private string $slug;

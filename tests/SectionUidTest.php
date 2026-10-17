@@ -52,4 +52,13 @@ return [
         ok(valid_section_uid($uids[1]) && $uids[1] !== $uids[0], 'kopya yeni uid almalı');
         ok(valid_section_uid($uids[2]) && $uids[2] !== $uids[1], 'yeni bölüm uid almalı');
     },
+    'import_carries_scheme_and_motion' => function () {
+        test_db();
+        $slug = test_theme(['settings' => ['color_scheme' => 'toggle', 'motion_level' => 'rich'], 'pages' => [['title' => 'Ana', 'slug' => 'ana', 'is_home' => true, 'sections' => []]]]);
+        (new Importer($slug, false))->run(true);
+        eq('toggle', Settings::get('color_scheme'));
+        eq('rich', Settings::get('motion_level'));
+        $out = (new Exporter($slug))->build(false);
+        eq('toggle', $out['settings']['color_scheme'] ?? null);
+    },
 ];
