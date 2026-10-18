@@ -31,7 +31,9 @@ final class Media
      */
     public static function svgSafe(string $svg): bool
     {
-        if (preg_match('/<!DOCTYPE|<!ENTITY|<\?xml-stylesheet/i', $svg) || !class_exists('DOMDocument')) {
+        // UTF-8 only: a UTF-16 file would hide <!DOCTYPE>/<!ENTITY> from the byte check below
+        if (str_contains($svg, "\0") || str_starts_with($svg, "\xFF\xFE") || str_starts_with($svg, "\xFE\xFF") || !mb_check_encoding($svg, 'UTF-8')
+            || preg_match('/<!DOCTYPE|<!ENTITY|<\?xml-stylesheet|encoding\s*=\s*["\'](?!utf-8)/i', $svg) || !class_exists('DOMDocument')) {
             return false;
         }
         $doc = new DOMDocument();
@@ -39,13 +41,18 @@ final class Media
         $ok = $doc->loadXML($svg, LIBXML_NONET);
         libxml_clear_errors();
         libxml_use_internal_errors($prev);
-        if (!$ok || !$doc->documentElement || strtolower($doc->documentElement->localName) !== 'svg') {
+        if (!$ok || $doc->doctype !== null || !$doc->documentElement || strtolower($doc->documentElement->localName) !== 'svg') {
             return false;
+        }
+        foreach ((new DOMXPath($doc))->query('//node()') ?: [] as $n) {
+            if ($n instanceof DOMEntityReference) {
+                return false;
+            }
         }
         $bad = ['script', 'foreignobject', 'style', 'iframe', 'embed', 'object', 'animate', 'set', 'animatemotion', 'animatetransform', 'handler', 'listener', 'a'];
         foreach ($doc->getElementsByTagName('*') as $el) {
-            if (in_array(strtolower($el->localName), $bad, true)) {
-                return false;
+            if (in_array(strtolower($el->localName), $bad, true) || ($el->namespaceURI !== null && $el->namespaceURI !== 'http://www.w3.org/2000/svg')) {
+                return false; // also no XHTML (forms) or other namespaces inside the SVG
             }
             foreach ($el->attributes as $attr) {
                 $name = strtolower($attr->localName);

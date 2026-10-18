@@ -65,7 +65,7 @@ final class Auth
         }
         $u = DB::one('SELECT * FROM {users} WHERE email = ?', [$email]);
         // verify against a dummy hash for unknown e-mails, so timing does not reveal which accounts exist
-        $ok = password_verify($password, $u['password'] ?? '$2y$10$abcdefghijklmnopqrstuuJ8g2mHK0FzVwU8V8uC4ZL3JxQ4n0l6e');
+        $ok = password_verify($password, $u['password'] ?? self::dummyHash());
         if (!$u || !$ok) {
             DB::insert('login_attempts', ['ip' => rate_ip(client_ip()), 'email' => $email, 'created_at' => date('Y-m-d H:i:s')]);
             usleep(random_int(200000, 500000));
@@ -84,6 +84,13 @@ final class Auth
         unset($_SESSION['_csrf']);
         DB::update('users', ['last_login' => date('Y-m-d H:i:s')], ['id' => $u['id']]);
         return true;
+    }
+
+    /** A hash with the current default cost, so unknown e-mails take as long as real ones. */
+    public static function dummyHash(): string
+    {
+        static $h = null;
+        return $h ??= password_hash(bin2hex(random_bytes(8)), PASSWORD_DEFAULT);
     }
 
     /** Session marker derived from the stored password hash (the hash itself never goes into the session). */

@@ -16,6 +16,8 @@ final class DB
             PDO::ATTR_EMULATE_PREPARES   => false,
         ]);
         self::$prefix = $c['prefix'] ?? 'tp_';
+        // MySQL NOW() must agree with PHP's date(): rate limits and time windows compare the two
+        self::$pdo->exec("SET time_zone = '" . date('P') . "'");
         return self::$pdo;
     }
 

@@ -118,6 +118,6 @@ final class Blog
 
     private static function xml(string $s): string
     {
-        return htmlspecialchars(strip_tags($s), ENT_XML1 | ENT_QUOTES, 'UTF-8');
+        return htmlspecialchars(html_entity_decode(strip_tags($s), ENT_QUOTES | ENT_HTML5, 'UTF-8'), ENT_XML1 | ENT_QUOTES, 'UTF-8');
     }
 }
