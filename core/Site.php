@@ -25,6 +25,9 @@ final class Site
             self::slots();
         }
         Redirects::handle($path);
+        if ($path === 'blog' || str_starts_with($path, 'blog/')) {
+            self::blog($path);
+        }
 
         // Single page
         if ($path === '') {
@@ -84,8 +87,7 @@ final class Site
 
     private static function contact(): never
     {
-        $back = Fields::safeUrl((string)($_POST['_back'] ?? '/')) ?: '/';
-        $back = str_starts_with($back, '/') && !str_starts_with($back, '//') ? $back : '/';
+        $back = safe_back((string)($_POST['_back'] ?? '/'));
         $ajax = str_contains((string)($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json');
         $messages = [
             'ok' => 'Mesajınız alındı. En kısa sürede dönüş yapacağız.',
@@ -108,7 +110,7 @@ final class Site
         if (!empty($_POST['website']) || (time() - (int)($_POST['_ts'] ?? 0)) < 3) {
             $finish('ok');
         }
-        $recent = (int)DB::value('SELECT COUNT(*) FROM {messages} WHERE ip = ? AND created_at > (NOW() - INTERVAL 10 MINUTE)', [client_ip()]);
+        $recent = (int)DB::value('SELECT COUNT(*) FROM {messages} WHERE ip = ? AND created_at > (NOW() - INTERVAL 10 MINUTE)', [rate_ip(client_ip())]);
         if ($recent >= 5) {
             $finish('limit');
         }
@@ -187,14 +189,16 @@ final class Site
         }
         $messageId = DB::insert('messages', [
             'name' => $name, 'email' => $email, 'phone' => $phone, 'subject' => $subject,
-            'message' => $msg !== '' ? $msg : '—', 'page' => mb_substr($back, 0, 200), 'ip' => client_ip(),
+            'message' => $msg !== '' ? $msg : '—', 'page' => mb_substr($back, 0, 200), 'ip' => rate_ip(client_ip()),
             'meta' => $meta ? json_encode($meta, JSON_UNESCAPED_UNICODE) : null, 'created_at' => date('Y-m-d H:i:s'),
         ]);
         if ($bookingId) {
             DB::update('bookings', ['message_id' => $messageId], ['id' => $bookingId]);
         }
         $to = (string)setting('notify_email', '');
-        if ($to !== '' && filter_var($to, FILTER_VALIDATE_EMAIL)) {
+        // at most 30 notification mails an hour: a flood fills the inbox list, not the mailbox (and keeps SMTP off blacklists)
+        $mailsThisHour = (int)DB::value('SELECT COUNT(*) FROM {messages} WHERE created_at > (NOW() - INTERVAL 1 HOUR)');
+        if ($to !== '' && filter_var($to, FILTER_VALIDATE_EMAIL) && $mailsThisHour <= 30) {
             $lines = ["Ad: $name", 'E-posta: ' . ($email ?? '—'), 'Telefon: ' . ($phone ?? '—')];
             if ($subject) {
                 $lines[] = "Konu: $subject";
@@ -205,6 +209,33 @@ final class Site
             Mailer::send($to, ($subject ?: 'Yeni mesaj') . ': ' . $name, implode("\n", $lines) . "\n\n" . $msg, $email);
         }
         $finish('ok');
+    }
+
+    /** /blog, /blog/<slug>, /blog/feed.xml */
+    private static function blog(string $path): never
+    {
+        if ($path === 'blog/feed.xml') {
+            header('Content-Type: application/rss+xml; charset=utf-8');
+            echo Blog::rss();
+            exit;
+        }
+        if ($path === 'blog') {
+            $page = max(1, (int)($_GET['sayfa'] ?? 1));
+            $data = Blog::published($page);
+            if ($page > 1 && !$data['posts']) {
+                abort(404);
+            }
+            echo Theme::renderBlog($data);
+            exit;
+        }
+        $slug = substr($path, 5);
+        $post = !str_contains($slug, '/') ? Blog::find($slug, isset($_GET['preview']) && Auth::check()) : null;
+        if (!$post) {
+            Redirects::log404($path);
+            abort(404);
+        }
+        echo Theme::renderPost($post);
+        exit;
     }
 
     /** Free times of a day for the booking form: GET form/slots?date=YYYY-MM-DD */

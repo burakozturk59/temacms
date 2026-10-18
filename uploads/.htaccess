@@ -6,3 +6,10 @@
     php_flag engine off
 </IfModule>
 Options -Indexes -ExecCGI
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    # an SVG opened directly runs in a sandbox: no script, no same-origin access
+    <FilesMatch "\.svg$">
+        Header set Content-Security-Policy "default-src 'none'; img-src data:; style-src 'unsafe-inline'; sandbox"
+    </FilesMatch>
+</IfModule>

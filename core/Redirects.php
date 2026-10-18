@@ -62,6 +62,17 @@ final class Redirects
         if (!isset(self::CODES[$code])) {
             $code = 301;
         }
+        if ($code !== 410 && !preg_match('#^https?://#i', $target)) {
+            // follow the existing chain from the target: reaching the source again would loop forever
+            $seen = [$source => true];
+            for ($hop = $target, $i = 0; $hop !== '' && $i < 25; $i++) {
+                if (isset($seen[$hop])) {
+                    throw new RuntimeException('Bu yönlendirme bir döngü oluşturur (' . $source . ' → … → ' . $source . ').');
+                }
+                $seen[$hop] = true;
+                $hop = (string)DB::value('SELECT target FROM {redirects} WHERE source = ? AND code <> 410', [$hop]);
+            }
+        }
         $row = ['source' => $source, 'target' => $target, 'code' => $code];
         $existing = DB::value('SELECT id FROM {redirects} WHERE source = ?', [$source]);
         if ($id || $existing) {

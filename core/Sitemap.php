@@ -13,6 +13,9 @@ final class Sitemap
         if ($path === 'sitemap-sayfalar.xml') {
             self::pages();
         }
+        if ($path === 'sitemap-blog.xml') {
+            self::blog();
+        }
         if (preg_match('#^sitemap-([a-z0-9\-]+)\.xml$#', $path, $m)) {
             foreach (Theme::collections() as $key => $c) {
                 if (!empty($c['detail']) && ($c['slug'] ?? $key) === $m[1]) {
@@ -62,7 +65,24 @@ final class Sitemap
                 $x .= '<sitemap><loc>' . e(full_url('sitemap-' . ($c['slug'] ?? $key) . '.xml')) . '</loc><lastmod>' . self::date($last) . '</lastmod></sitemap>';
             }
         }
+        $last = DB::value("SELECT MAX(updated_at) FROM {posts} WHERE status = 'published' AND published_at <= ?", [date('Y-m-d H:i:s')]);
+        if ($last) {
+            $x .= '<sitemap><loc>' . e(full_url('sitemap-blog.xml')) . '</loc><lastmod>' . self::date($last) . '</lastmod></sitemap>';
+        }
         self::out($x . '</sitemapindex>');
+    }
+
+    private static function blog(): never
+    {
+        $entries = [];
+        if (setting('seo_noindex_site', '0') !== '1') {
+            foreach (Blog::published(1, 1000)['posts'] as $p) {
+                if (Seo::isIndexable($p)) {
+                    $entries[] = ['loc' => full_url('blog/' . $p['slug']), 'mod' => $p['updated_at'], 'images' => [(string)$p['cover']]];
+                }
+            }
+        }
+        self::urlset($entries);
     }
 
     private static function urlset(array $entries): never

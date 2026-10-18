@@ -2,7 +2,8 @@
 $status = $_GET['form'] ?? '';
 $msgs = ['ok' => ['success', 'Mesajınız alındı. En kısa sürede dönüş yapacağız.'], 'invalid' => ['error', 'Lütfen işaretli alanları kontrol edin.'], 'expired' => ['error', 'Oturum süresi doldu, lütfen tekrar deneyin.'], 'limit' => ['error', 'Çok fazla mesaj gönderildi. Lütfen biraz sonra tekrar deneyin.']];
 $subjects = array_filter(array_map('trim', explode("\n", (string)($s['subject_options'] ?? ''))));
-$map = setting('map_embed', '');
+$map = (string)setting('map_embed', '');
+$map = valid_map_embed($map) ? $map : '';
 $back = '/' . current_path();
 $booking = in_array($s['booking'] ?? '', ['appointment', 'reservation'], true) ? $s['booking'] : 'none';
 $privacy = Privacy::privacyUrl();
@@ -56,7 +57,7 @@ $fid = 'f-' . $section_id;
       <?php endif; ?>
     </div>
     <?php if (($s['show_map'] ?? '1') === '1' && $map): ?>
-      <div class="map reveal"><iframe src="<?= e($map) ?>" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Harita" allowfullscreen></iframe></div>
+      <div class="map reveal"><iframe src="<?= e($map) ?>" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Harita" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" allowfullscreen></iframe></div>
     <?php endif; ?>
   </div>
 </section>

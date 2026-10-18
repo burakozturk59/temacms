@@ -85,10 +85,10 @@ final class Schema
     }
 
     /** Every table the CMS owns (without prefix). Backups and restores touch only these. */
-    public const TABLES = ['users', 'settings', 'pages', 'items', 'menus', 'media', 'messages', 'login_attempts', 'redirects', 'not_found', 'revisions', 'bookings'];
+    public const TABLES = ['users', 'settings', 'pages', 'items', 'menus', 'media', 'messages', 'login_attempts', 'redirects', 'not_found', 'revisions', 'bookings', 'posts'];
 
     /** Current database version. Bump it and add a step to migrations() for every schema change. */
-    public const VERSION = 5;
+    public const VERSION = 6;
 
     public static function install(PDO $pdo, string $prefix): void
     {
@@ -159,6 +159,23 @@ final class Schema
                     created_at DATETIME NOT NULL,
                     updated_at DATETIME NOT NULL,
                     KEY slot (date, time, status)
+                ) $opt",
+            ],
+            6 => [
+                "CREATE TABLE IF NOT EXISTS `{$p}posts` (
+                    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                    title VARCHAR(200) NOT NULL,
+                    slug VARCHAR(200) NOT NULL UNIQUE,
+                    excerpt VARCHAR(500) NULL,
+                    content MEDIUMTEXT NULL,
+                    cover VARCHAR(500) NULL,
+                    status ENUM('published','draft') NOT NULL DEFAULT 'draft',
+                    published_at DATETIME NOT NULL,
+                    seo TEXT NULL,
+                    author_id INT UNSIGNED NULL,
+                    created_at DATETIME NOT NULL,
+                    updated_at DATETIME NOT NULL,
+                    KEY pub (status, published_at)
                 ) $opt",
             ],
         ];

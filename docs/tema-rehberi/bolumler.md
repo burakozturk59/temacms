@@ -36,6 +36,19 @@ Hakkımızda gibi yanında görsel olan metin alanı.
 | `button_text` | text | Buton yazısı |  |
 | `button_url` | url | Buton adresi |  |
 
+## `blog_latest` — Son blog yazıları
+
+Blogdaki en yeni yazıları kart olarak gösterir. Yazı yoksa bölüm görünmez.
+
+| Alan | Tip | Etiket | Not |
+|---|---|---|---|
+| `eyebrow` | text | Üst etiket |  |
+| `title` | text | Başlık |  |
+| `subtitle` | textarea | Açıklama |  |
+| `limit` | number | Kaç yazı | varsayılan: `3` |
+| `columns` | select | Sütun | seçenekler: `2`, `3` · varsayılan: `3` |
+| `button_text` | text | Buton yazısı |  |
+
 ## `collection_grid` — Koleksiyon listesi
 
 Ürünler, hizmetler gibi koleksiyon öğelerini kart olarak listeler.

@@ -56,7 +56,7 @@ final class Showcase
     private static function guard(): void
     {
         $v = self::visibility();
-        if ($v === 'off' || ($v === 'admin' && !Auth::check())) {
+        if ($v === 'off' || ($v === 'admin' && !Auth::isAdmin())) {
             http_response_code(404);
             exit('<!doctype html><meta charset="utf-8"><title>Bulunamadı</title><p style="font-family:system-ui;padding:40px">Sayfa bulunamadı.</p>');
         }

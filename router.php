@@ -2,7 +2,7 @@
 // Development server router:  php -S localhost:8000 router.php
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $file = __DIR__ . $path;
-if (preg_match('#^/(core|storage|admin/views)(/|$)|^/config\.php$|^/themes/.*\.php$|\.(json|lock|log)$#', $path)
+if (preg_match('#^/(core|storage|admin/views|tests|tools|docs|dist)(/|$)|^/admin/.*\.php$|^/config\.php$|^/themes/.*\.php$|\.(json|lock|log|sql|gz)$#', $path)
     && !preg_match('#^/install/#', $path)) {
     http_response_code(403);
     exit('Forbidden');

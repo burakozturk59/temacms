@@ -22,9 +22,11 @@
           <small class="help">Koyu renkler temayla birlikte gelir: <?php foreach ($meta['options']['dark'] as $k => $v): ?><span class="swatch-dot" style="background:<?= e($v) ?>" title="<?= e($k) ?>"></span><?php endforeach; ?></small>
         </div>
       <?php else: ?><p class="muted small">Bu tema koyu renk paleti içermiyor.</p><?php endif; ?>
+      <?php if (Auth::isAdmin()): ?>
       <h2 style="margin-top:24px">Özel CSS</h2>
-      <p class="muted small">İleri düzey: temaya ek CSS kuralları.</p>
+      <p class="muted small">İleri düzey: temaya ek CSS kuralları (yalnızca yöneticiler).</p>
       <textarea name="custom_css" rows="8" class="code" spellcheck="false"><?= e(setting('custom_css', '')) ?></textarea>
+      <?php endif; ?>
     </section>
   </div>
   <div class="sticky-save">

@@ -1,0 +1,13 @@
+{
+  "label": "Son blog yazıları",
+  "description": "Blogdaki en yeni yazıları kart olarak gösterir. Yazı yoksa bölüm görünmez.",
+  "icon": "info",
+  "fields": [
+    {"name": "eyebrow", "type": "text", "label": "Üst etiket"},
+    {"name": "title", "type": "text", "label": "Başlık", "placeholder": "Blogdan"},
+    {"name": "subtitle", "type": "textarea", "label": "Açıklama"},
+    {"name": "limit", "type": "number", "label": "Kaç yazı", "min": 1, "max": 12, "default": "3"},
+    {"name": "columns", "type": "select", "label": "Sütun", "options": ["2", "3"], "default": "3"},
+    {"name": "button_text", "type": "text", "label": "Buton yazısı", "placeholder": "Tüm yazılar"}
+  ]
+}

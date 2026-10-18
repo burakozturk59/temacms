@@ -532,7 +532,7 @@ final class Admin
         // optional exact output size (e.g. 1200x630 for social sharing), never upscaled
         $ow = (int)($_POST['out_w'] ?? 0);
         $oh = (int)($_POST['out_h'] ?? 0);
-        if ($ow < 1 || $oh < 1 || $ow > $w) {
+        if ($ow < 1 || $oh < 1 || $ow > $w || $oh > $h) {
             $ow = $w;
             $oh = $h;
         }
@@ -646,7 +646,9 @@ final class Admin
                     $opts[$group] = array_filter(Fields::sanitizeAll($fs, $_POST['opt'][$group] ?? []), fn($v) => $v !== '');
                 }
                 Settings::set('theme_options_' . $slug, $opts);
-                Settings::set('custom_css', mb_substr(str_ireplace(['</style', '<script'], '', (string)($_POST['custom_css'] ?? '')), 0, 20000));
+                if (Auth::isAdmin()) { // CSS runs on every public page: administrators only, and never a "<"
+                    Settings::set('custom_css', mb_substr(str_replace('<', '', (string)($_POST['custom_css'] ?? '')), 0, 20000));
+                }
                 Settings::set('color_scheme', in_array($_POST['color_scheme'] ?? '', ['auto', 'toggle'], true) ? $_POST['color_scheme'] : 'light');
                 flash('success', 'Görünüm ayarları kaydedildi.');
             }
@@ -797,6 +799,63 @@ final class Admin
             flash('error', $ex->getMessage());
         }
         redirect(admin_url('themes'));
+    }
+
+    /* ---------- blog ---------- */
+
+    private static function postFields(): array
+    {
+        return [
+            ['name' => 'title', 'type' => 'text', 'label' => 'Başlık', 'wide' => true],
+            ['name' => 'excerpt', 'type' => 'textarea', 'label' => 'Kısa özet', 'help' => 'Listede ve arama sonuçlarında görünür (en fazla 500 karakter).', 'wide' => true],
+            ['name' => 'content', 'type' => 'richtext', 'label' => 'Yazı', 'wide' => true],
+            ['name' => 'cover', 'type' => 'image', 'label' => 'Kapak görseli'],
+            ['name' => 'status', 'type' => 'select', 'label' => 'Durum', 'options' => ['draft' => 'Taslak', 'published' => 'Yayında'], 'default' => 'draft'],
+            ['name' => 'published_at', 'type' => 'text', 'label' => 'Yayın tarihi', 'placeholder' => date('Y-m-d H:i'), 'help' => 'İleri bir tarih verirseniz yazı o zaman görünür.'],
+            ['name' => 'slug', 'type' => 'text', 'label' => 'Adres', 'help' => 'Boş bırakılırsa başlıktan oluşturulur: /blog/adres'],
+            ['name' => 'seo_title', 'type' => 'text', 'label' => 'SEO başlığı (isteğe bağlı)'],
+            ['name' => 'seo_description', 'type' => 'textarea', 'label' => 'SEO açıklaması (isteğe bağlı)'],
+            ['name' => 'noindex', 'type' => 'toggle', 'label' => 'Arama motorlarında gösterme', 'default' => '0'],
+        ];
+    }
+
+    public static function posts(): never
+    {
+        $rows = DB::all('SELECT id, title, slug, status, published_at, updated_at FROM {posts} ORDER BY published_at DESC, id DESC LIMIT 500');
+        self::view('posts', compact('rows'), 'Blog yazıları');
+    }
+
+    public static function postEdit(int $id): never
+    {
+        $post = $id ? DB::one('SELECT * FROM {posts} WHERE id = ?', [$id]) : null;
+        if ($id && !$post) {
+            self::notFound();
+        }
+        if (is_post()) {
+            try {
+                $newId = Blog::save((array)($_POST['p'] ?? []), $id);
+                flash('success', $id ? 'Yazı kaydedildi.' : 'Yazı oluşturuldu.');
+                redirect(admin_url('posts/edit/' . $newId));
+            } catch (Throwable $ex) {
+                flash('error', $ex->getMessage());
+                redirect(admin_url($id ? 'posts/edit/' . $id : 'posts/new'));
+            }
+        }
+        $seo = json_decode((string)($post['seo'] ?? ''), true) ?: [];
+        $values = $post ? [
+            'title' => $post['title'], 'slug' => $post['slug'], 'excerpt' => (string)$post['excerpt'], 'content' => (string)$post['content'],
+            'cover' => (string)$post['cover'], 'status' => $post['status'], 'published_at' => substr($post['published_at'], 0, 16),
+            'seo_title' => $seo['title'] ?? '', 'seo_description' => $seo['description'] ?? '', 'noindex' => ($seo['noindex'] ?? '') === '1' ? '1' : '0',
+        ] : ['published_at' => date('Y-m-d H:i'), 'status' => 'draft'];
+        $fields = self::postFields();
+        self::view('post_edit', compact('post', 'values', 'fields'), $post ? 'Yazıyı düzenle' : 'Yeni yazı');
+    }
+
+    public static function postDelete(int $id): never
+    {
+        DB::delete('posts', ['id' => $id]);
+        flash('success', 'Yazı silindi.');
+        redirect(admin_url('posts'));
     }
 
     /* ---------- bookings ---------- */
@@ -1097,6 +1156,11 @@ final class Admin
                 ['name' => 'privacy_url', 'type' => 'url', 'label' => 'Aydınlatma metni sayfası', 'placeholder' => '/kvkk-aydinlatma-metni'],
                 ['name' => 'cookie_text', 'type' => 'textarea', 'label' => 'Pencere metni', 'wide' => true, 'placeholder' => 'Sitemizin düzgün çalışması için zorunlu çerezler, ziyaretleri anlamamız için ise izniniz olursa analiz çerezleri kullanıyoruz.'],
             ],
+            'Blog' => [
+                ['name' => 'blog_title', 'type' => 'text', 'label' => 'Blog başlığı', 'placeholder' => 'Blog'],
+                ['name' => 'blog_description', 'type' => 'textarea', 'label' => 'Blog açıklaması', 'help' => '/blog sayfasının üstünde ve arama sonuçlarında görünür.'],
+                ['name' => 'blog_per_page', 'type' => 'number', 'label' => 'Sayfa başına yazı', 'min' => 1, 'max' => 48, 'placeholder' => '9'],
+            ],
             'Randevu' => array_merge([
                 ['name' => 'booking_manage', 'type' => 'toggle', 'label' => 'Randevuları yönet (boş saatleri göster, çakışmayı engelle)', 'default' => '1', 'help' => 'Açıkken iletişim bölümündeki randevu/rezervasyon formu yalnızca aşağıdaki gün ve saatlerdeki boş zamanları gösterir; aynı saate fazla randevu alınmaz. Gelen randevular Randevular sayfasında.'],
                 ['name' => 'booking_open', 'type' => 'text', 'label' => 'İlk randevu saati', 'placeholder' => '09:00'],
@@ -1126,7 +1190,23 @@ final class Admin
     }
 
     /** Groups only administrators may see and change. */
-    private const ADMIN_SETTINGS = ['Bakım modu', 'E-posta (SMTP)', 'Güncellemeler'];
+    private const ADMIN_SETTINGS = ['Bakım modu', 'E-posta (SMTP)', 'Güncellemeler', 'KVKK & Çerezler', 'Demo vitrini'];
+    /** Single fields in shared groups that only administrators may see and change. */
+    private const ADMIN_FIELDS = ['notify_email', 'map_embed'];
+
+    /** Settings groups a user may see: editors get neither admin groups nor admin fields. */
+    public static function settingsGroupsFor(bool $admin): array
+    {
+        $groups = self::settingsFields();
+        if ($admin) {
+            return $groups;
+        }
+        $groups = array_diff_key($groups, array_flip(self::ADMIN_SETTINGS));
+        foreach ($groups as $label => $fields) {
+            $groups[$label] = array_values(array_filter($fields, fn($f) => !in_array($f['name'], self::ADMIN_FIELDS, true)));
+        }
+        return array_filter($groups);
+    }
 
     public static function settingsKvkkPage(): never
     {
@@ -1138,10 +1218,7 @@ final class Admin
 
     public static function settings(): never
     {
-        $groups = self::settingsFields();
-        if (!Auth::isAdmin()) {
-            $groups = array_diff_key($groups, array_flip(self::ADMIN_SETTINGS));
-        }
+        $groups = self::settingsGroupsFor(Auth::isAdmin());
         if (is_post()) {
             foreach ($groups as $fields) {
                 $types = array_column($fields, 'type', 'name');
@@ -1153,7 +1230,7 @@ final class Admin
                         flash('error', 'Gönderen adresi geçerli bir e-posta adresi olmalı.');
                         continue;
                     }
-                    if ($k === 'map_embed' && $v !== '' && !preg_match('#^https://(www\.)?google\.[a-z.]+/maps/#', $v)) {
+                    if ($k === 'map_embed' && $v !== '' && !valid_map_embed($v)) {
                         flash('error', 'Harita adresi yalnızca Google Haritalar yerleştirme adresi olabilir.');
                         continue;
                     }
@@ -1429,7 +1506,7 @@ final class Admin
             if ((!$id || $pass !== '') && (strlen($pass) < 10 || !preg_match('/[A-Za-z]/', $pass) || !preg_match('/[0-9]/', $pass))) {
                 $errors[] = 'Şifre en az 10 karakter olmalı, harf ve rakam içermelidir.';
             }
-            if ($self && $pass !== '' && !password_verify((string)($_POST['current_password'] ?? ''), (string)DB::value('SELECT password FROM {users} WHERE id = ?', [$id]))) {
+            if ($self && ($pass !== '' || $email !== ($u['email'] ?? '')) && !password_verify((string)($_POST['current_password'] ?? ''), (string)DB::value('SELECT password FROM {users} WHERE id = ?', [$id]))) {
                 $errors[] = 'Mevcut şifre hatalı.';
             }
             if ($id && $role !== 'admin' && ($u['role'] ?? '') === 'admin' && (int)DB::value('SELECT COUNT(*) FROM {users} WHERE role = "admin"') <= 1) {
@@ -1442,6 +1519,9 @@ final class Admin
                 }
                 if ($id) {
                     DB::update('users', $row, ['id' => $id]);
+                    if ($self && isset($row['password'])) {
+                        $_SESSION['pw'] = Auth::passwordMark($row['password']); // stay signed in here; other sessions end
+                    }
                 } else {
                     $row['created_at'] = date('Y-m-d H:i:s');
                     $id = DB::insert('users', $row);
