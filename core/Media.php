@@ -25,6 +25,52 @@ final class Media
         return self::store($file['tmp_name'], (string)$file['name'], true);
     }
 
+    /**
+     * SVG allowlist check: parsed as XML without entity expansion; rejects DOCTYPE/ENTITY, processing instructions,
+     * script-capable elements (in any namespace), event attributes, style and any non-local href.
+     */
+    public static function svgSafe(string $svg): bool
+    {
+        if (preg_match('/<!DOCTYPE|<!ENTITY|<\?xml-stylesheet/i', $svg) || !class_exists('DOMDocument')) {
+            return false;
+        }
+        $doc = new DOMDocument();
+        $prev = libxml_use_internal_errors(true);
+        $ok = $doc->loadXML($svg, LIBXML_NONET);
+        libxml_clear_errors();
+        libxml_use_internal_errors($prev);
+        if (!$ok || !$doc->documentElement || strtolower($doc->documentElement->localName) !== 'svg') {
+            return false;
+        }
+        $bad = ['script', 'foreignobject', 'style', 'iframe', 'embed', 'object', 'animate', 'set', 'animatemotion', 'animatetransform', 'handler', 'listener', 'a'];
+        foreach ($doc->getElementsByTagName('*') as $el) {
+            if (in_array(strtolower($el->localName), $bad, true)) {
+                return false;
+            }
+            foreach ($el->attributes as $attr) {
+                $name = strtolower($attr->localName);
+                $value = (string)preg_replace('/[\x00-\x20]+/', '', html_entity_decode($attr->value, ENT_QUOTES | ENT_HTML5));
+                if (str_starts_with($name, 'on') || $name === 'style' || preg_match('/javascript:|data:|url\(/i', $value)
+                    || ($name === 'href' && !str_starts_with($value, '#'))) {
+                    return false;
+                }
+            }
+        }
+        foreach ($doc->childNodes as $n) {
+            if ($n instanceof DOMProcessingInstruction) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Decompression-bomb guard: refuses raster images over 40 megapixels before GD loads them. */
+    public static function tooManyPixels(string $file): bool
+    {
+        $info = @getimagesize($file);
+        return is_array($info) && (int)$info[0] * (int)$info[1] > 40_000_000;
+    }
+
     /** Store a local file (uploaded or demo asset) into uploads/YYYY/MM and register it. */
     public static function store(string $src, string $originalName, bool $move = false): array
     {
@@ -35,11 +81,11 @@ final class Media
         if (!isset(self::ALLOWED[$mime])) {
             throw new RuntimeException('Bu dosya türüne izin verilmiyor: ' . $mime);
         }
-        if ($mime === 'image/svg+xml') {
-            $svg = (string)file_get_contents($src);
-            if (preg_match('/<script|on\w+\s*=|javascript:|<foreignObject/i', $svg)) {
-                throw new RuntimeException('SVG dosyası güvenli değil.');
-            }
+        if ($mime === 'image/svg+xml' && !self::svgSafe((string)file_get_contents($src))) {
+            throw new RuntimeException('SVG dosyası güvenli değil (betik, dış bağlantı, stil ya da tanım içeriyor). Logoyu PNG olarak yükleyin.');
+        }
+        if (str_starts_with($mime, 'image/') && $mime !== 'image/svg+xml' && self::tooManyPixels($src)) {
+            throw new RuntimeException('Görsel çok büyük (en fazla 40 megapiksel). Yüklemeden önce küçültün.');
         }
         // Reuse an identical file that is already in the library (e.g. re-importing a demo)
         $hash = sha1_file($src);

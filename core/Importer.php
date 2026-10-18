@@ -167,12 +167,7 @@ final class Importer
 
     public static function cleanRichtext(string $html): string
     {
-        $html = clean_html($html);
-        if (ThemeCheck::unsafeHtml($html)) {
-            $html = strip_tags($html, '<p><br><strong><b><em><i><u><ul><ol><li><h2><h3><h4><blockquote>'); // drop links and spans that still carry a scheme
-            $html = (string)preg_replace('/\s+[a-z\-]+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $html);
-        }
-        return $html;
+        return clean_html($html);
     }
 
     private static function sanitizeSetting(string $key, mixed $v): mixed
@@ -181,7 +176,7 @@ final class Importer
             return $v;
         }
         return match (true) {
-            $key === 'map_embed' => preg_match('#^https://(www\.)?google\.[a-z.]+/maps/#', $v) ? $v : '',
+            $key === 'map_embed' => valid_map_embed($v) ? $v : '',
             $key === 'custom_css' => str_replace('<', '', $v),
             in_array($key, ['header_cta_url', 'social_instagram', 'social_facebook', 'social_twitter', 'social_youtube'], true) => ThemeCheck::safeUrl($v) ? $v : '',
             default => $v,

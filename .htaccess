@@ -8,6 +8,8 @@ DirectoryIndex index.php
     RewriteRule ^(core|storage|admin/views)(/|$) - [F,L]
     RewriteRule ^config\.php$ - [F,L]
     RewriteRule ^themes/.*\.php$ - [F,L]
+    RewriteRule ^admin/.*\.php$ - [F,L]
+    RewriteRule ^(tests|tools|docs|dist)(/|$) - [F,L]
     RewriteRule ^(.*/)?\.(git|env|htaccess) - [F,L]
 
     # Everything that is not a real file goes to the front controller
@@ -21,3 +23,7 @@ DirectoryIndex index.php
         Require all denied
     </IfModule>
 </FilesMatch>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+</IfModule>

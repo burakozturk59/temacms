@@ -35,10 +35,20 @@ function url(string $path = ''): string
     return base_path() . '/' . $path;
 }
 
+/** Scheme + host of the site: config.php 'site_url' when set (trusted), else the request's Host header. */
+function site_origin(): string
+{
+    $configured = (string)($GLOBALS['config']['site_url'] ?? '');
+    if (preg_match('#^(https?://[a-z0-9.\-]+(:\d+)?)#i', $configured, $m)) {
+        return rtrim($m[1], '/');
+    }
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+    return ($https ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost');
+}
+
 function full_url(string $path = ''): string
 {
-    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
-    return ($https ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . url($path);
+    return site_origin() . url($path);
 }
 
 function admin_url(string $path = ''): string
@@ -236,12 +246,118 @@ function nohl(?string $text): string
 /** Allow a safe subset of HTML for rich text fields. */
 function clean_html(string $html): string
 {
-    $html = strip_tags($html, '<p><br><strong><b><em><i><u><a><ul><ol><li><h2><h3><h4><blockquote><span>');
-    // remove event handlers and javascript: urls
-    $html = preg_replace('/\s+on[a-z]+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $html);
-    $html = preg_replace('/(href|src)\s*=\s*(["\'])\s*javascript:[^"\']*\2/i', '$1="#"', $html);
-    $html = preg_replace('/\sstyle\s*=\s*("[^"]*"|\'[^\']*\')/i', '', $html);
-    return (string)$html;
+    return sanitize_html($html)[0];
+}
+
+/**
+ * Allowlist HTML sanitizer for richtext: the markup is parsed and rebuilt, keeping only basic text tags and
+ * href on links (checked after entity decoding). Regex filters were bypassable (unquoted attributes, "/on…",
+ * entity-encoded "javascript:"). Returns the clean HTML and how many tags or attributes were removed.
+ * @return array{0: string, 1: int}
+ */
+function sanitize_html(string $html): array
+{
+    static $allowed = ['p', 'br', 'strong', 'b', 'em', 'i', 'u', 'a', 'ul', 'ol', 'li', 'h2', 'h3', 'h4', 'blockquote', 'span'];
+    static $drop = ['script', 'style', 'iframe', 'object', 'embed', 'svg', 'math', 'template', 'noscript', 'textarea', 'select', 'title', 'head', 'link', 'meta', 'base', 'form', 'input', 'button', 'frame', 'frameset', 'applet', 'audio', 'video', 'img', 'picture', 'source'];
+    if (trim($html) === '') {
+        return ['', 0];
+    }
+    if (!class_exists('DOMDocument')) {
+        $text = strip_tags($html, '<p><br><strong><b><em><i><u><ul><ol><li><h2><h3><h4><blockquote>');
+        $text = (string)preg_replace('/<([a-z0-9]+)\b[^>]*>/i', '<$1>', $text);
+        return [$text, (int)($text !== $html)];
+    }
+    $doc = new DOMDocument();
+    $prev = libxml_use_internal_errors(true);
+    $doc->loadHTML('<?xml encoding="UTF-8"><div>' . $html . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD | LIBXML_NONET);
+    libxml_clear_errors();
+    libxml_use_internal_errors($prev);
+    $root = null;
+    foreach ($doc->childNodes as $n) {
+        if ($n instanceof DOMElement) {
+            $root = $n;
+            break;
+        }
+    }
+    if (!$root) {
+        return ['', 1];
+    }
+    $removed = 0;
+    $walk = function (DOMNode $parent) use (&$walk, &$removed, $allowed, $drop): void {
+        foreach (iterator_to_array($parent->childNodes) as $node) {
+            if ($node instanceof DOMElement) {
+                $tag = strtolower($node->localName ?? '');
+                if (!in_array($tag, $allowed, true)) {
+                    $removed++;
+                    if (in_array($tag, $drop, true)) {
+                        $parent->removeChild($node);
+                        continue;
+                    }
+                    while ($node->firstChild) { // unknown wrapper: keep its text, drop the tag
+                        $parent->insertBefore($node->firstChild, $node);
+                    }
+                    $next = $node->previousSibling;
+                    $parent->removeChild($node);
+                    $walk($parent); // re-walk to clean the moved children
+                    return;
+                }
+                foreach (iterator_to_array($node->attributes) as $attr) {
+                    $keep = $tag === 'a' && strtolower($attr->name) === 'href' && safe_href($attr->value);
+                    if (!$keep) {
+                        $node->removeAttribute($attr->name);
+                        $removed++;
+                    }
+                }
+                $walk($node);
+            } elseif ($node instanceof DOMComment || $node instanceof DOMProcessingInstruction || $node instanceof DOMCdataSection) {
+                $parent->removeChild($node);
+            }
+        }
+    };
+    $walk($root);
+    $out = '';
+    foreach ($root->childNodes as $child) {
+        $out .= $doc->saveHTML($child);
+    }
+    return [$out, $removed];
+}
+
+/** Link targets allowed in richtext and menus: http(s), mailto, tel, site paths and anchors. */
+function safe_href(string $v): bool
+{
+    $v = (string)preg_replace('/[\x00-\x20\x7f]+/', '', html_entity_decode($v, ENT_QUOTES | ENT_HTML5));
+    if ($v === '' || str_starts_with($v, '#') || (str_starts_with($v, '/') && !str_starts_with($v, '//') && !str_contains($v, '\\'))) {
+        return true;
+    }
+    if (preg_match('/^([a-z][a-z0-9+.\-]*):/i', $v, $m)) {
+        return in_array(strtolower($m[1]), ['http', 'https', 'mailto', 'tel'], true);
+    }
+    return !str_contains($v, '\\') && !str_starts_with($v, '//'); // relative path like "iletisim"
+}
+
+/** A site path to send the visitor back to: must start with one "/" (no "//", no "\", no control characters). */
+function safe_back(string $v): string
+{
+    return preg_match('#^/(?![/\\\\])[^\x00-\x1f\x7f\\\\]*$#', $v) ? $v : '/';
+}
+
+/** Rate-limit key: IPv4 as is, IPv6 grouped by its /64 (one subscriber usually gets a whole /64). */
+function rate_ip(string $ip): string
+{
+    if (!str_contains($ip, ':')) {
+        return $ip;
+    }
+    $bin = @inet_pton($ip);
+    if ($bin === false || strlen($bin) !== 16) {
+        return substr($ip, 0, 45);
+    }
+    return inet_ntop(substr($bin, 0, 8) . str_repeat("\0", 8)) . '/64';
+}
+
+/** Google Maps embed address (Haritalar → Paylaş → Harita yerleştir). */
+function valid_map_embed(string $v): bool
+{
+    return (bool)preg_match('#^https://(www\.)?google\.(com|com\.tr)/maps/embed(\?|/|$)#', $v);
 }
 
 function json_out(mixed $data, int $code = 200): never

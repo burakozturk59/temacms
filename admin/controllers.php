@@ -532,7 +532,7 @@ final class Admin
         // optional exact output size (e.g. 1200x630 for social sharing), never upscaled
         $ow = (int)($_POST['out_w'] ?? 0);
         $oh = (int)($_POST['out_h'] ?? 0);
-        if ($ow < 1 || $oh < 1 || $ow > $w) {
+        if ($ow < 1 || $oh < 1 || $ow > $w || $oh > $h) {
             $ow = $w;
             $oh = $h;
         }
@@ -646,7 +646,9 @@ final class Admin
                     $opts[$group] = array_filter(Fields::sanitizeAll($fs, $_POST['opt'][$group] ?? []), fn($v) => $v !== '');
                 }
                 Settings::set('theme_options_' . $slug, $opts);
-                Settings::set('custom_css', mb_substr(str_ireplace(['</style', '<script'], '', (string)($_POST['custom_css'] ?? '')), 0, 20000));
+                if (Auth::isAdmin()) { // CSS runs on every public page: administrators only, and never a "<"
+                    Settings::set('custom_css', mb_substr(str_replace('<', '', (string)($_POST['custom_css'] ?? '')), 0, 20000));
+                }
                 Settings::set('color_scheme', in_array($_POST['color_scheme'] ?? '', ['auto', 'toggle'], true) ? $_POST['color_scheme'] : 'light');
                 flash('success', 'Görünüm ayarları kaydedildi.');
             }
@@ -1126,7 +1128,23 @@ final class Admin
     }
 
     /** Groups only administrators may see and change. */
-    private const ADMIN_SETTINGS = ['Bakım modu', 'E-posta (SMTP)', 'Güncellemeler'];
+    private const ADMIN_SETTINGS = ['Bakım modu', 'E-posta (SMTP)', 'Güncellemeler', 'KVKK & Çerezler', 'Demo vitrini'];
+    /** Single fields in shared groups that only administrators may see and change. */
+    private const ADMIN_FIELDS = ['notify_email', 'map_embed'];
+
+    /** Settings groups a user may see: editors get neither admin groups nor admin fields. */
+    public static function settingsGroupsFor(bool $admin): array
+    {
+        $groups = self::settingsFields();
+        if ($admin) {
+            return $groups;
+        }
+        $groups = array_diff_key($groups, array_flip(self::ADMIN_SETTINGS));
+        foreach ($groups as $label => $fields) {
+            $groups[$label] = array_values(array_filter($fields, fn($f) => !in_array($f['name'], self::ADMIN_FIELDS, true)));
+        }
+        return array_filter($groups);
+    }
 
     public static function settingsKvkkPage(): never
     {
@@ -1138,10 +1156,7 @@ final class Admin
 
     public static function settings(): never
     {
-        $groups = self::settingsFields();
-        if (!Auth::isAdmin()) {
-            $groups = array_diff_key($groups, array_flip(self::ADMIN_SETTINGS));
-        }
+        $groups = self::settingsGroupsFor(Auth::isAdmin());
         if (is_post()) {
             foreach ($groups as $fields) {
                 $types = array_column($fields, 'type', 'name');
@@ -1153,7 +1168,7 @@ final class Admin
                         flash('error', 'Gönderen adresi geçerli bir e-posta adresi olmalı.');
                         continue;
                     }
-                    if ($k === 'map_embed' && $v !== '' && !preg_match('#^https://(www\.)?google\.[a-z.]+/maps/#', $v)) {
+                    if ($k === 'map_embed' && $v !== '' && !valid_map_embed($v)) {
                         flash('error', 'Harita adresi yalnızca Google Haritalar yerleştirme adresi olabilir.');
                         continue;
                     }
@@ -1429,7 +1444,7 @@ final class Admin
             if ((!$id || $pass !== '') && (strlen($pass) < 10 || !preg_match('/[A-Za-z]/', $pass) || !preg_match('/[0-9]/', $pass))) {
                 $errors[] = 'Şifre en az 10 karakter olmalı, harf ve rakam içermelidir.';
             }
-            if ($self && $pass !== '' && !password_verify((string)($_POST['current_password'] ?? ''), (string)DB::value('SELECT password FROM {users} WHERE id = ?', [$id]))) {
+            if ($self && ($pass !== '' || $email !== ($u['email'] ?? '')) && !password_verify((string)($_POST['current_password'] ?? ''), (string)DB::value('SELECT password FROM {users} WHERE id = ?', [$id]))) {
                 $errors[] = 'Mevcut şifre hatalı.';
             }
             if ($id && $role !== 'admin' && ($u['role'] ?? '') === 'admin' && (int)DB::value('SELECT COUNT(*) FROM {users} WHERE role = "admin"') <= 1) {
@@ -1442,6 +1457,9 @@ final class Admin
                 }
                 if ($id) {
                     DB::update('users', $row, ['id' => $id]);
+                    if ($self && isset($row['password'])) {
+                        $_SESSION['pw'] = Auth::passwordMark($row['password']); // stay signed in here; other sessions end
+                    }
                 } else {
                     $row['created_at'] = date('Y-m-d H:i:s');
                     $id = DB::insert('users', $row);

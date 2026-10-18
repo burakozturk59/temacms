@@ -4,10 +4,11 @@ declare(strict_types=1);
 require dirname(__DIR__) . '/core/bootstrap.php';
 
 $justFinished = (int)($_GET['step'] ?? 0) === 5 && !empty($_SESSION['install']['log']);
-if (INSTALLED && !$justFinished) {
+// an existing config.php also counts as installed (a half-finished install must not be re-run by a stranger)
+if ((INSTALLED || is_file(CONFIG_FILE)) && !$justFinished) {
     http_response_code(403);
     exit('<!doctype html><meta charset="utf-8"><title>Kurulu</title><body style="font-family:system-ui;padding:40px">'
-        . '<h2>Sistem zaten kurulu.</h2><p>Yeniden kurmak için <code>storage/installed.lock</code> ve <code>config.php</code> dosyalarını sunucudan silin.</p>'
+        . '<h2>Sistem zaten kurulu.</h2><p>Yeniden kurmak için <code>storage/installed.lock</code> ve <code>config.php</code> dosyalarını sunucudan silin. Kurulum yarıda kaldıysa da aynı şekilde <code>config.php</code> dosyasını silip baştan başlayın.</p>'
         . '<p><a href="' . e(url('')) . '">Siteye git</a></p></body>');
 }
 
@@ -35,6 +36,9 @@ if (is_post()) {
             ];
             if (!preg_match('/^[A-Za-z0-9_\-]+$/', $db['name'])) {
                 throw new RuntimeException('Veritabanı adı geçersiz.');
+            }
+            if (!preg_match('/^[A-Za-z0-9.\-]{1,253}$/', $db['host']) || $db['port'] < 1 || $db['port'] > 65535) {
+                throw new RuntimeException('Sunucu adı veya port geçersiz (ör. localhost, 3306).');
             }
             $pdo = new PDO("mysql:host={$db['host']};port={$db['port']};charset=utf8mb4", $db['user'], $db['pass'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
             $pdo->exec("CREATE DATABASE IF NOT EXISTS `{$db['name']}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
@@ -107,7 +111,8 @@ if (is_post()) {
             redirect('?step=5');
         }
     } catch (Throwable $ex) {
-        $error = $ex instanceof PDOException ? 'Veritabanı hatası: ' . $ex->getMessage() : $ex->getMessage();
+        // PDO messages can describe internal hosts: show only the error code to the browser
+        $error = $ex instanceof PDOException ? 'Veritabanına bağlanılamadı (kod ' . $ex->getCode() . '). Sunucu, kullanıcı adı ve şifreyi kontrol edin.' : $ex->getMessage();
     }
 }
 

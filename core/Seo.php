@@ -150,8 +150,7 @@ final class Seo
         if (preg_match('#^https?://#i', $v)) {
             return $v;
         }
-        $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-        return $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . img($v);
+        return site_origin() . img($v);
     }
 
     public static function canonical(array $ctx): string

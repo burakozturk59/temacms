@@ -33,6 +33,9 @@ header_remove('X-Powered-By');
 
 // Hardened session
 $secure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') {
+    header('Strict-Transport-Security: max-age=15552000'); // browsers keep using HTTPS for 6 months
+}
 session_name('tpsid');
 session_set_cookie_params([
     'lifetime' => 0,

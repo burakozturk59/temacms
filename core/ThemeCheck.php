@@ -252,8 +252,8 @@ final class ThemeCheck
             }
         }
         $map = (string)($settings['map_embed'] ?? '');
-        if ($map !== '' && !preg_match('#^https://(www\.)?google\.[a-z.]+/maps/#', $map)) {
-            $err[] = 'demo.json: settings.map_embed yalnızca Google Haritalar yerleştirme adresi (https://www.google.com/maps/…) olabilir.';
+        if ($map !== '' && !valid_map_embed($map)) {
+            $err[] = 'demo.json: settings.map_embed yalnızca Google Haritalar yerleştirme adresi (https://www.google.com/maps/embed?…) olabilir.';
         }
         foreach (['color_scheme' => ['light', 'auto', 'toggle'], 'motion_level' => ['off', 'subtle', 'rich']] as $k => $allowed) {
             if (isset($settings[$k]) && !in_array($settings[$k], $allowed, true)) {
@@ -307,7 +307,7 @@ final class ThemeCheck
 
     public static function unsafeHtml(string $v): bool
     {
-        return clean_html($v) !== $v || (bool)preg_match('/(javascript|vbscript|data)\s*:/i', html_entity_decode($v, ENT_QUOTES | ENT_HTML5));
+        return sanitize_html($v)[1] > 0;
     }
 
     public static function safeUrl(string $v): bool

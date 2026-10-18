@@ -212,7 +212,8 @@ final class Theme
         $out .= self::cssVars();
         $custom = (string)Settings::get('custom_css', '');
         if ($custom !== '') {
-            $out .= '<style>' . str_ireplace('</style', '', $custom) . '</style>';
+            // "<" can never appear in CSS output: CSS-escaped, so no tag (</style>) can be formed
+            $out .= '<style>' . str_replace('<', '\\3c ', $custom) . '</style>';
         }
         return $out;
     }
