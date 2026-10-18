@@ -17,7 +17,19 @@
     "biz_city": "İstanbul",
     "biz_district": "Şişli",
     "biz_price_range": "₺₺",
-    "biz_hours": "Tu-Su 10:00-20:00"
+    "biz_hours": "Tu-Su 10:00-20:00",
+    "booking_open": "10:00",
+    "booking_close": "20:00",
+    "booking_slot": "30",
+    "booking_capacity": "2",
+    "booking_notice": "2",
+    "booking_day_1": "0",
+    "booking_day_2": "1",
+    "booking_day_3": "1",
+    "booking_day_4": "1",
+    "booking_day_5": "1",
+    "booking_day_6": "1",
+    "booking_day_7": "1"
   },
   "options": {},
   "menus": {

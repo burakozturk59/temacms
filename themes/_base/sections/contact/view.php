@@ -20,7 +20,7 @@ $fid = 'f-' . $section_id;
         <?php if ($h = setting('working_hours', '')): ?><div class="info-row"><span class="feature-icon"><?= icon('clock', 22) ?></span><span><small>Çalışma saatleri</small><strong><?= e($h) ?></strong></span></div><?php endif; ?>
       </div>
       <?php if (($s['show_form'] ?? '1') === '1'): ?>
-      <form class="contact-form card reveal" id="iletisim-formu" method="post" action="<?= e(url('form/contact')) ?>" novalidate data-ajax-form>
+      <form class="contact-form card reveal" id="iletisim-formu" method="post" action="<?= e(url('form/contact')) ?>" novalidate data-ajax-form<?php if ($booking !== 'none' && Booking::managed() && !DemoPreview::active()): ?> data-slots="<?= e(url('form/slots')) ?>"<?php endif; ?>>
         <h3><?= e($s['form_title'] ?? 'Bize yazın') ?></h3>
         <?php if (DemoPreview::active()): ?><div class="form-alert form-success">Bu bir demo önizlemesidir; form gönderimi kapalıdır.</div><?php endif; ?>
         <div class="form-alert<?= isset($msgs[$status]) ? ' form-' . $msgs[$status][0] : '' ?>" role="status" aria-live="polite" data-form-status<?= isset($msgs[$status]) ? '' : ' hidden' ?>><?= isset($msgs[$status]) ? e($msgs[$status][1]) : '' ?></div>
@@ -36,7 +36,7 @@ $fid = 'f-' . $section_id;
         <div class="ff"><label for="<?= $fid ?>-email">E-posta</label><input id="<?= $fid ?>-email" name="email" type="email" maxlength="190" autocomplete="email" aria-describedby="<?= $fid ?>-email-err"><small class="ff-err" id="<?= $fid ?>-email-err"></small></div>
         <?php if ($booking !== 'none'): ?>
           <div class="form-row form-row-<?= $booking === 'reservation' ? '3' : '2' ?>">
-            <div class="ff"><label for="<?= $fid ?>-date">Tarih <span aria-hidden="true">*</span></label><input id="<?= $fid ?>-date" name="date" type="date" required min="<?= date('Y-m-d') ?>" aria-describedby="<?= $fid ?>-date-err"><small class="ff-err" id="<?= $fid ?>-date-err"></small></div>
+            <div class="ff"><label for="<?= $fid ?>-date">Tarih <span aria-hidden="true">*</span></label><input id="<?= $fid ?>-date" name="date" type="date" required min="<?= date('Y-m-d') ?>"<?php if (Booking::managed()): ?> max="<?= date('Y-m-d', strtotime('+' . Booking::config()['max_days'] . ' days')) ?>"<?php endif; ?> aria-describedby="<?= $fid ?>-date-err"><small class="ff-err" id="<?= $fid ?>-date-err"></small></div>
             <div class="ff"><label for="<?= $fid ?>-time">Saat <span aria-hidden="true">*</span></label><input id="<?= $fid ?>-time" name="time" type="time" required step="900" aria-describedby="<?= $fid ?>-time-err"><small class="ff-err" id="<?= $fid ?>-time-err"></small></div>
             <?php if ($booking === 'reservation'): ?>
               <div class="ff"><label for="<?= $fid ?>-guests">Kişi sayısı <span aria-hidden="true">*</span></label><input id="<?= $fid ?>-guests" name="guests" type="number" required min="1" max="50" value="2" inputmode="numeric" aria-describedby="<?= $fid ?>-guests-err"><small class="ff-err" id="<?= $fid ?>-guests-err"></small></div>

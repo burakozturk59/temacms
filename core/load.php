@@ -28,3 +28,5 @@ require CORE . '/Updater.php';
 require CORE . '/DemoSync.php';
 require CORE . '/ThemeCheck.php';
 require CORE . '/ThemePackage.php';
+require CORE . '/AutoBackup.php';
+require CORE . '/Booking.php';

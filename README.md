@@ -223,6 +223,16 @@ Sayfa ve ürün düzenleyicide **SEO ayarları**: SEO başlığı, açıklama (k
   - Form alanlarında etiket, `aria-invalid` ve `aria-describedby` var; durum mesajları `aria-live` ile duyurulur.
   - Görsellerde alt metin, simge butonlarda erişilebilir ad bulunur.
 
+## Randevu ve rezervasyon
+
+İletişim bölümünde form türü "Randevu" ya da "Rezervasyon" seçiliyse:
+
+- **Ayarlar → Randevu:** çalışma günleri (gün gün), ilk randevu ve kapanış saati, randevu süresi, aynı saatte kaç randevu alınabileceği, en az kaç saat önceden ve en fazla kaç gün sonrasına randevu alınabileceği, kapalı günler, otomatik onay.
+- **Formda:** tarih seçilince yalnızca o günün boş saatleri listelenir; dolu saatler "dolu" diye görünür. JS kapalıysa normal saat alanı çalışır, kontrol sunucuda yine yapılır.
+- **Çakışma:** son yer, aynı anda gelen iki istekte bile tek kişiye verilir (kilitli sayım).
+- **Panel → Randevular:** günlere göre liste, onay bekleyen sayısı menüde. "Onayla" ya da "İptal et" müşteriye e-posta gönderir (e-postası varsa); WhatsApp düğmesi hazır mesajla açılır. Genel bakış'ta bugünün randevuları görünür.
+- Demolar kendi saatlerini taşır (`booking_*` ayarları); "Randevuları yönet" kapatılırsa eski davranışa dönülür (her saat kabul, yalnızca mesaj).
+
 ## Yönetim paneli
 
 - **Canlı önizleme:** Sayfa ve ürün düzenleyicide **Canlı önizleme** butonu ekranı ikiye böler. Sağda, kaydedilmemiş haliyle sitenin kendisi görünür ve yazdıkça yenilenir; kaydırma konumu korunur.

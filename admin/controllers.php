@@ -799,6 +799,44 @@ final class Admin
         redirect(admin_url('themes'));
     }
 
+    /* ---------- bookings ---------- */
+
+    public static function bookings(): never
+    {
+        $filter = (string)($_GET['durum'] ?? '');
+        $map = ['bekleyen' => 'pending', 'onayli' => 'confirmed', 'iptal' => 'cancelled'];
+        $rows = Booking::upcoming($map[$filter] ?? null, $filter === 'tumu');
+        $counts = ['pending' => 0, 'confirmed' => 0, 'cancelled' => 0];
+        foreach (DB::all('SELECT status, COUNT(*) AS n FROM {bookings} WHERE date >= ? GROUP BY status', [date('Y-m-d')]) as $r) {
+            $counts[$r['status']] = (int)$r['n'];
+        }
+        self::view('bookings', compact('rows', 'filter', 'counts'), 'Randevular');
+    }
+
+    public static function bookingStatus(int $id): never
+    {
+        $b = Booking::find($id);
+        $status = (string)($_POST['status'] ?? '');
+        $back = admin_url('bookings') . (preg_match('/^[a-z]+$/', (string)($_POST['durum'] ?? '')) ? '?durum=' . $_POST['durum'] : '');
+        if (!$b || !in_array($status, ['confirmed', 'cancelled'], true)) {
+            flash('error', 'Randevu bulunamadı.');
+            redirect($back);
+        }
+        Booking::setStatus($id, $status);
+        $msg = $status === 'confirmed' ? 'Randevu onaylandı.' : 'Randevu iptal edildi.';
+        if (!empty($_POST['notify']) && $b['email']) {
+            $site = (string)setting('site_title', '');
+            $when = Booking::longDate($b['date']) . ' · ' . $b['time'];
+            $body = $status === 'confirmed'
+                ? "Merhaba {$b['name']},\n\n{$site} randevunuz onaylandı.\n\n{$when}" . ($b['service'] ? "\n{$b['service']}" : '') . "\n\nAdres: " . setting('address', '') . "\nTelefon: " . setting('phone', '') . "\n\nGörüşmek üzere."
+                : "Merhaba {$b['name']},\n\n{$site} için {$when} randevunuz iptal edildi. Yeni bir saat için bize ulaşabilirsiniz.\n\nTelefon: " . setting('phone', '');
+            $sent = Mailer::send((string)$b['email'], ($status === 'confirmed' ? 'Randevunuz onaylandı' : 'Randevunuz iptal edildi') . ($site !== '' ? " — {$site}" : ''), $body);
+            $msg .= $sent ? ' Müşteriye e-posta gönderildi.' : ' E-posta gönderilemedi (Ayarlar → E-posta).';
+        }
+        flash('success', $msg);
+        redirect($back);
+    }
+
     /* ---------- demo sync ---------- */
 
     public static function themeSync(): never
@@ -871,9 +909,10 @@ final class Admin
         $cache = Settings::get('update_cache');
         $checkedAt = is_array($cache) ? (int)($cache['checked_at'] ?? 0) : 0;
         $backups = Backup::list(ROOT);
+        $daily = AutoBackup::list(ROOT);
         $configured = $u->configured();
         $channel = $u->channel();
-        self::view('update', compact('entry', 'error', 'checkedAt', 'backups', 'configured', 'channel'), 'Güncellemeler');
+        self::view('update', compact('entry', 'error', 'checkedAt', 'backups', 'daily', 'configured', 'channel'), 'Güncellemeler');
     }
 
     public static function updateCheck(): never
@@ -947,6 +986,51 @@ final class Admin
         redirect(admin_url('update'));
     }
 
+    public static function backupNow(): never
+    {
+        Auth::require(true);
+        try {
+            AutoBackup::run(ROOT);
+            flash('success', 'Veritabanı yedeği alındı.');
+        } catch (Throwable $ex) {
+            flash('error', 'Yedek alınamadı: ' . $ex->getMessage());
+        }
+        redirect(admin_url('update') . '#otomatik-yedekler');
+    }
+
+    /** The dump holds password hashes and SMTP details: admin + password only. */
+    public static function backupDownload(string $id): never
+    {
+        Auth::require(true);
+        $b = AutoBackup::find(ROOT, $id);
+        if (!$b || !self::confirmPassword()) {
+            if (!$b) {
+                flash('error', 'Yedek bulunamadı.');
+            }
+            redirect(admin_url('update') . '#otomatik-yedekler');
+        }
+        header('Content-Type: application/gzip');
+        header('Content-Disposition: attachment; filename="' . $b['id'] . '.sql.gz"');
+        header('Content-Length: ' . $b['size']);
+        header('Cache-Control: no-store');
+        readfile($b['dir'] . '/db.sql.gz');
+        exit;
+    }
+
+    public static function backupRestore(string $id): never
+    {
+        Auth::require(true);
+        if (self::confirmPassword()) {
+            try {
+                AutoBackup::restore(ROOT, $id);
+                flash('success', 'Veritabanı yedeği geri yüklendi.');
+            } catch (Throwable $ex) {
+                flash('error', $ex->getMessage());
+            }
+        }
+        redirect(admin_url('update') . '#otomatik-yedekler');
+    }
+
     /** Answers the post-install self check; no session needed, guarded by a one-time token. */
     public static function updateHealth(): never
     {
@@ -1013,7 +1097,20 @@ final class Admin
                 ['name' => 'privacy_url', 'type' => 'url', 'label' => 'Aydınlatma metni sayfası', 'placeholder' => '/kvkk-aydinlatma-metni'],
                 ['name' => 'cookie_text', 'type' => 'textarea', 'label' => 'Pencere metni', 'wide' => true, 'placeholder' => 'Sitemizin düzgün çalışması için zorunlu çerezler, ziyaretleri anlamamız için ise izniniz olursa analiz çerezleri kullanıyoruz.'],
             ],
+            'Randevu' => array_merge([
+                ['name' => 'booking_manage', 'type' => 'toggle', 'label' => 'Randevuları yönet (boş saatleri göster, çakışmayı engelle)', 'default' => '1', 'help' => 'Açıkken iletişim bölümündeki randevu/rezervasyon formu yalnızca aşağıdaki gün ve saatlerdeki boş zamanları gösterir; aynı saate fazla randevu alınmaz. Gelen randevular Randevular sayfasında.'],
+                ['name' => 'booking_open', 'type' => 'text', 'label' => 'İlk randevu saati', 'placeholder' => '09:00'],
+                ['name' => 'booking_close', 'type' => 'text', 'label' => 'Kapanış saati', 'placeholder' => '19:00', 'help' => 'Son randevu, bitişi bu saati geçmeyecek şekilde verilir.'],
+                ['name' => 'booking_slot', 'type' => 'select', 'label' => 'Randevu süresi', 'options' => ['15' => '15 dakika', '20' => '20 dakika', '30' => '30 dakika', '45' => '45 dakika', '60' => '1 saat', '90' => '1,5 saat', '120' => '2 saat'], 'default' => '30'],
+                ['name' => 'booking_capacity', 'type' => 'number', 'label' => 'Aynı saatte kaç randevu', 'min' => 1, 'max' => 50, 'placeholder' => '1', 'help' => 'Örn. iki terapist varsa 2; restoranda aynı saatte alınabilecek masa sayısı.'],
+                ['name' => 'booking_notice', 'type' => 'number', 'label' => 'En az kaç saat önceden', 'min' => 0, 'max' => 168, 'placeholder' => '2'],
+                ['name' => 'booking_max_days', 'type' => 'number', 'label' => 'En fazla kaç gün sonrası', 'min' => 1, 'max' => 365, 'placeholder' => '60'],
+                ['name' => 'booking_closed_dates', 'type' => 'textarea', 'label' => 'Kapalı günler', 'placeholder' => "2026-12-31\n2027-01-01", 'help' => 'Tatil ve izin günleri; her satıra bir tarih (YYYY-AA-GG).'],
+                ['name' => 'booking_auto_confirm', 'type' => 'toggle', 'label' => 'Gelen randevuları otomatik onayla', 'default' => '0'],
+            ], array_map(fn($d, $label) => ['name' => 'booking_day_' . $d, 'type' => 'toggle', 'label' => $label . ' açık', 'default' => $d <= 6 ? '1' : '0'],
+                range(1, 7), ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'])),
             'Güncellemeler' => [
+                ['name' => 'auto_backup', 'type' => 'toggle', 'label' => 'Günlük otomatik veritabanı yedeği', 'default' => '1', 'help' => 'Günde bir kez, siteye gelen ilk ziyaretten sonra arka planda alınır; son 7 yedek saklanır. Yedekler Güncellemeler sayfasında.'],
                 ['name' => 'update_channel', 'type' => 'select', 'label' => 'Güncelleme kanalı', 'options' => ['stable' => 'Kararlı (önerilen)', 'beta' => 'Beta — yeni özellikler önce gelir'], 'default' => 'stable', 'help' => 'Beta sürümler kararlıya geçmeden önce denemek içindir; müşteri sitelerinde Kararlı kalsın.'],
             ],
             'Demo vitrini' => [

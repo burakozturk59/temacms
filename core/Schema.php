@@ -85,10 +85,10 @@ final class Schema
     }
 
     /** Every table the CMS owns (without prefix). Backups and restores touch only these. */
-    public const TABLES = ['users', 'settings', 'pages', 'items', 'menus', 'media', 'messages', 'login_attempts', 'redirects', 'not_found', 'revisions'];
+    public const TABLES = ['users', 'settings', 'pages', 'items', 'menus', 'media', 'messages', 'login_attempts', 'redirects', 'not_found', 'revisions', 'bookings'];
 
     /** Current database version. Bump it and add a step to migrations() for every schema change. */
-    public const VERSION = 4;
+    public const VERSION = 5;
 
     public static function install(PDO $pdo, string $prefix): void
     {
@@ -140,6 +140,25 @@ final class Schema
                     data MEDIUMTEXT NOT NULL,
                     created_at DATETIME NOT NULL,
                     KEY ref (kind, ref_id, created_at)
+                ) $opt",
+            ],
+            5 => [
+                "CREATE TABLE IF NOT EXISTS `{$p}bookings` (
+                    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                    name VARCHAR(150) NOT NULL,
+                    phone VARCHAR(50) NULL,
+                    email VARCHAR(190) NULL,
+                    service VARCHAR(200) NULL,
+                    date DATE NOT NULL,
+                    time CHAR(5) NOT NULL,
+                    guests SMALLINT UNSIGNED NULL,
+                    note TEXT NULL,
+                    status ENUM('pending','confirmed','cancelled') NOT NULL DEFAULT 'pending',
+                    message_id INT UNSIGNED NULL,
+                    ip VARCHAR(45) NULL,
+                    created_at DATETIME NOT NULL,
+                    updated_at DATETIME NOT NULL,
+                    KEY slot (date, time, status)
                 ) $opt",
             ],
         ];

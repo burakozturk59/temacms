@@ -15,6 +15,8 @@ final class Importer
         'header_cta_text', 'header_cta_url', 'custom_css', 'seo_sep', 'seo_title_home', 'seo_title_page', 'seo_title_item', 'seo_default_image',
         'biz_type', 'biz_price_range', 'biz_city', 'biz_district', 'biz_postal', 'biz_lat', 'biz_lng', 'biz_hours', 'mobile_app', 'mobile_action', 'app_name', 'app_icon',
         'color_scheme', 'motion_level',
+        'booking_open', 'booking_close', 'booking_slot', 'booking_capacity', 'booking_notice', 'booking_max_days',
+        'booking_day_1', 'booking_day_2', 'booking_day_3', 'booking_day_4', 'booking_day_5', 'booking_day_6', 'booking_day_7',
     ];
 
     private string $slug;

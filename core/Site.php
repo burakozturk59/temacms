@@ -21,6 +21,9 @@ final class Site
         if ($path === 'form/contact' && is_post()) {
             self::contact();
         }
+        if ($path === 'form/slots') {
+            self::slots();
+        }
         Redirects::handle($path);
 
         // Single page
@@ -144,6 +147,8 @@ final class Site
             }
             if (!preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $time)) {
                 $errors['time'] = 'Bir saat seçin.';
+            } elseif (!isset($errors['date']) && !Booking::isAvailable($date, $time)) {
+                $errors['time'] = 'Bu saat dolu ya da randevuya kapalı. Lütfen başka bir saat seçin.';
             }
             $meta = ['booking' => $booking, 'date' => $date, 'time' => $time];
             if ($booking === 'reservation') {
@@ -167,11 +172,27 @@ final class Site
         if ($booking !== 'none' && !$subject) {
             $subject = $booking === 'reservation' ? 'Rezervasyon talebi' : 'Randevu talebi';
         }
-        DB::insert('messages', [
+        $bookingId = null;
+        if ($booking !== 'none') {
+            try {
+                // checked again under a lock: the last place may have been taken a moment ago
+                $bookingId = Booking::create([
+                    'name' => $name, 'phone' => $phone, 'email' => $email, 'service' => $subject, 'date' => $meta['date'], 'time' => $meta['time'],
+                    'guests' => $meta['guests'] ?? null, 'note' => $msg, 'ip' => client_ip(),
+                ]);
+            } catch (RuntimeException $ex) {
+                $finish('invalid', ['time' => $ex->getMessage()]);
+            }
+            $meta['booking_id'] = $bookingId;
+        }
+        $messageId = DB::insert('messages', [
             'name' => $name, 'email' => $email, 'phone' => $phone, 'subject' => $subject,
             'message' => $msg !== '' ? $msg : '—', 'page' => mb_substr($back, 0, 200), 'ip' => client_ip(),
             'meta' => $meta ? json_encode($meta, JSON_UNESCAPED_UNICODE) : null, 'created_at' => date('Y-m-d H:i:s'),
         ]);
+        if ($bookingId) {
+            DB::update('bookings', ['message_id' => $messageId], ['id' => $bookingId]);
+        }
         $to = (string)setting('notify_email', '');
         if ($to !== '' && filter_var($to, FILTER_VALIDATE_EMAIL)) {
             $lines = ["Ad: $name", 'E-posta: ' . ($email ?? '—'), 'Telefon: ' . ($phone ?? '—')];
@@ -184,6 +205,17 @@ final class Site
             Mailer::send($to, ($subject ?: 'Yeni mesaj') . ': ' . $name, implode("\n", $lines) . "\n\n" . $msg, $email);
         }
         $finish('ok');
+    }
+
+    /** Free times of a day for the booking form: GET form/slots?date=YYYY-MM-DD */
+    private static function slots(): never
+    {
+        header('Cache-Control: no-store');
+        $date = (string)($_GET['date'] ?? '');
+        if (!Booking::managed() || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+            json_out(['managed' => Booking::managed(), 'slots' => []], Booking::managed() ? 422 : 200);
+        }
+        json_out(['managed' => true, 'date' => $date, 'slots' => Booking::slots($date)]);
     }
 
     /** Web app manifest so the site can be added to the home screen like an app. */
