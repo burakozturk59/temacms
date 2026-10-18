@@ -50,6 +50,16 @@ final class Release
         return $files;
     }
 
+    /**
+     * Files a fresh install counts as "ours" (written to storage/installed-files.json by the installer), so the
+     * first update can also delete files a release dropped. Only core/, admin/, themes/ and root-level files.
+     * @return list<string>
+     */
+    public static function installedList(string $root): array
+    {
+        return array_values(array_filter(self::files($root, true), fn($f) => !str_contains($f, '/') || preg_match('#^(core|admin|themes)/#', $f)));
+    }
+
     /** Whether an update package may write this project-relative path. */
     public static function safeEntry(string $path): bool
     {

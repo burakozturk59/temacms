@@ -454,7 +454,7 @@ final class Updater
                 throw new RuntimeException('Güncelleme beslemesi eksik bilgi içeriyor: ' . $k);
             }
         }
-        if (!preg_match('/^[0-9a-f]{64}$/', $e['sha256']) || !preg_match('/^\d+\.\d+\.\d+([.\-+][0-9A-Za-z.\-]+)?$/', $e['version'])) {
+        if (!preg_match('/^[0-9a-f]{64}$/', $e['sha256']) || !preg_match('/^\d+\.\d+\.\d+(-[0-9A-Za-z.\-]+)?$/', $e['version'])) {
             throw new RuntimeException('Güncelleme beslemesi geçersiz.');
         }
         $e['size'] = (int)($e['size'] ?? 0);

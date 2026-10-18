@@ -56,7 +56,9 @@ final class DemoSync
                         'label' => $schemas[$sec['type']]['label'] . ($title !== '' ? ' — ' . $title : ''), 'after_uid' => $prev,
                     ];
                 }
-                $prev = $uid;
+                if ($present) {
+                    $prev = $uid; // anchor = nearest demo section the page really has
+                }
             }
         }
 
@@ -141,7 +143,7 @@ final class DemoSync
             }
             DB::insert('pages', [
                 'title' => $dp['title'], 'slug' => $pslug, 'status' => 'draft', 'is_home' => 0,
-                'sections' => json_encode($imp->prepare(with_section_uids($dp['sections'] ?? [])), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                'sections' => json_encode(array_map([$imp, 'sanitizeSection'], $imp->prepare(with_section_uids($dp['sections'] ?? []))), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
                 'meta_title' => $dp['meta_title'] ?? null, 'meta_description' => $dp['meta_description'] ?? null,
                 'seo' => !empty($dp['seo']) ? json_encode($imp->prepare($dp['seo']), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null,
                 'sort' => (int)DB::value('SELECT COALESCE(MAX(sort), 0) + 1 FROM {pages}'), 'updated_at' => $now, 'created_at' => $now,
@@ -186,15 +188,18 @@ final class DemoSync
             foreach (self::legacyMatches($sections, $demoByPage[$pslug] ?? [], $siteUids) as $i => $uid) {
                 $sections[$i] = ['uid' => $uid] + $sections[$i];
             }
+            $chain = []; // anchor => last section inserted after it, so picked neighbours keep their demo order
             foreach ($list as $s) {
-                $new = $imp->prepare($demoSections[$s['uid']]);
+                $new = $imp->sanitizeSection($imp->prepare($demoSections[$s['uid']]));
                 $new['hidden'] = true;
+                $anchor = $chain[$s['after_uid'] ?? ''] ?? $s['after_uid'];
+                $chain[$s['after_uid'] ?? ''] = $s['uid'];
                 $pos = count($sections);
-                if ($s['after_uid'] === null) {
+                if ($anchor === null) {
                     $pos = 0;
                 } else {
                     foreach ($sections as $i => $sec) {
-                        if (($sec['uid'] ?? null) === $s['after_uid']) {
+                        if (($sec['uid'] ?? null) === $anchor) {
                             $pos = $i + 1;
                             break;
                         }
@@ -216,7 +221,7 @@ final class DemoSync
                 }
                 DB::insert('items', [
                     'collection' => $coll, 'title' => $row['title'], 'slug' => $islug,
-                    'data' => json_encode($imp->prepare($row['data'] ?? []), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                    'data' => json_encode($imp->sanitizeItem((string)$coll, $imp->prepare($row['data'] ?? [])), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
                     'seo' => !empty($row['seo']) ? json_encode($imp->prepare($row['seo']), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null,
                     'status' => 'draft', 'sort' => (int)DB::value('SELECT COALESCE(MAX(sort), -1) + 1 FROM {items} WHERE collection = ?', [$coll]),
                     'updated_at' => $now, 'created_at' => $now,

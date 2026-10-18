@@ -188,6 +188,9 @@ final class ThemePackage
                     throw new RuntimeException('Mevcut tema yedeklenemedi.');
                 }
             }
+            if (isset($backup)) {
+                self::pruneBackups($slug);
+            }
             if (!rename($staging, $dest)) {
                 if (isset($backup)) {
                     @rename($backup, $dest); // put the previous version back
@@ -200,6 +203,16 @@ final class ThemePackage
             if (is_dir($staging)) {
                 Backup::rmdir($staging);
             }
+        }
+    }
+
+    /** Keeps the newest $keep backups of a theme replaced in the studio. */
+    public static function pruneBackups(string $slug, int $keep = 5): void
+    {
+        $dirs = glob(STORAGE . '/backups/tema-' . $slug . '-v*', GLOB_ONLYDIR) ?: [];
+        usort($dirs, fn($a, $b) => filemtime($b) <=> filemtime($a));
+        foreach (array_slice($dirs, $keep) as $d) {
+            Backup::rmdir($d);
         }
     }
 

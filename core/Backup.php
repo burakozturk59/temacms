@@ -243,7 +243,9 @@ final class Backup
     private static function tables(): array
     {
         $like = str_replace(['\\', '_', '%'], ['\\\\', '\\_', '\\%'], DB::prefix()) . '%';
-        return DB::pdo()->query('SHOW TABLES LIKE ' . DB::pdo()->quote($like))->fetchAll(PDO::FETCH_COLUMN);
+        $ours = array_map(fn($t) => DB::prefix() . $t, Schema::TABLES);
+        // LIKE 'tp_%' also matches another install's 'tp_shop_*' tables in the same database: keep only ours
+        return array_values(array_intersect(DB::pdo()->query('SHOW TABLES LIKE ' . DB::pdo()->quote($like))->fetchAll(PDO::FETCH_COLUMN), $ours));
     }
 
     public static function rmdir(string $dir): void

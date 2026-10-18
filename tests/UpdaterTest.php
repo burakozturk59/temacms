@@ -322,4 +322,12 @@ return [
         ok(!is_file("$root/core/new.php"), 'güncellemenin eklediği dosya kaldırılmalı');
         eq('eski', file_get_contents("$root/core/old.php"));
     },
+    'build_metadata_version_rejected' => function () {
+        test_db();
+        $root = UpdFx::root();
+        $e = UpdFx::publish(['core/a.php' => 'v2'], '1.7.0');
+        $e['version'] = '1.7.0+b1';
+        UpdFx::feed(['stable' => $e]);
+        throws(fn() => UpdFx::updater($root)->check(true), RuntimeException::class);
+    },
 ];

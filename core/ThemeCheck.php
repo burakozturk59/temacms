@@ -37,6 +37,11 @@ final class ThemeCheck
         if (!glob("$dir/preview.{jpg,jpeg,png,webp}", GLOB_BRACE)) {
             $err[] = 'Önizleme görseli (preview.jpg) yok.';
         }
+        foreach (glob("$dir/assets/*.css") ?: [] as $css) {
+            if (preg_match('/@import|url\(\s*[\'"]?\s*(https?:)?\/\//i', (string)file_get_contents($css))) {
+                $warn[] = 'assets/' . basename($css) . ': dış adres kullanılıyor (@import veya url(https://…)); ziyaretçi bilgisi üçüncü tarafa gider. Görseli demo-assets/ içine koyun.';
+            }
+        }
         if (is_dir("$dir/sections")) {
             $err[] = 'Temaya özel sections/ klasörü kullanılamaz (PHP içerir). Yeni bölüm tipleri themes/_base/sections altına kodla eklenir.';
         }
@@ -285,7 +290,7 @@ final class ThemeCheck
         }
     }
 
-    private static function unsafeHtml(string $v): bool
+    public static function unsafeHtml(string $v): bool
     {
         return clean_html($v) !== $v || (bool)preg_match('/(javascript|vbscript|data)\s*:/i', html_entity_decode($v, ENT_QUOTES | ENT_HTML5));
     }
