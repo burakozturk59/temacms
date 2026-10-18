@@ -159,6 +159,9 @@ final class Seo
         if (!empty($seo['canonical']) && preg_match('#^https?://#i', $seo['canonical'])) {
             return $seo['canonical'];
         }
+        if (($ctx['type'] ?? '') === 'blog' && (int)($ctx['paged'] ?? 1) > 1) {
+            return full_url('blog') . '?sayfa=' . (int)$ctx['paged'];
+        }
         return full_url(current_path());
     }
 

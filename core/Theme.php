@@ -191,7 +191,7 @@ final class Theme
     public static function renderBlog(array $data): string
     {
         $desc = (string)setting('blog_description', '');
-        return self::layout(self::partial('blog', $data), ['seo' => ['type' => 'blog', 'page' => [
+        return self::layout(self::partial('blog', $data), ['seo' => ['type' => 'blog', 'paged' => $data['page'] ?? 1, 'page' => [
             'title' => Blog::title(), 'seo' => $desc !== '' ? json_encode(['description' => $desc], JSON_UNESCAPED_UNICODE) : null,
         ]]]);
     }

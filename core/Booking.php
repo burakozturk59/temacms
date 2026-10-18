@@ -73,6 +73,9 @@ final class Booking
         $out = [];
         $start = strtotime("$date {$c['open']}");
         $end = strtotime("$date {$c['close']}");
+        if ($end <= $start) {
+            $end = strtotime("$date 23:59:59") + 1; // closing at 00:00 (or after midnight) means open until the end of the day
+        }
         for ($t = $start; $t + $c['slot'] * 60 <= $end; $t += $c['slot'] * 60) {
             $hm = date('H:i', $t);
             $out[] = ['time' => $hm, 'available' => $t >= $now + $c['notice'] * 3600 && ($taken[$hm] ?? 0) < $c['capacity']];
@@ -97,38 +100,62 @@ final class Booking
      * Stores a booking after checking the slot again inside a transaction (two visitors cannot take the last place).
      * @param array{name: string, phone?: ?string, email?: ?string, service?: ?string, date: string, time: string, guests?: ?int, note?: ?string, message_id?: ?int} $b
      */
-    public static function create(array $b): int
+    public static function create(array $b, bool $ownTransaction = true): int
     {
-        $name = trim((string)($b['name'] ?? ''));
+        $name = mb_substr(trim((string)($b['name'] ?? '')), 0, 150);
         $date = (string)($b['date'] ?? '');
         $time = (string)($b['time'] ?? '');
         if ($name === '' || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $time)) {
             throw new RuntimeException('Randevu bilgileri eksik.');
         }
+        $row = [
+            'name' => $name, 'phone' => isset($b['phone']) ? mb_substr((string)$b['phone'], 0, 50) : null,
+            'email' => isset($b['email']) ? mb_substr((string)$b['email'], 0, 190) : null,
+            'service' => isset($b['service']) && $b['service'] !== '' ? mb_substr((string)$b['service'], 0, 200) : null,
+            'date' => $date, 'time' => $time, 'guests' => isset($b['guests']) ? max(0, min(999, (int)$b['guests'])) : null,
+            'note' => isset($b['note']) && $b['note'] !== '' ? mb_substr((string)$b['note'], 0, 5000) : null,
+            'message_id' => $b['message_id'] ?? null, 'ip' => isset($b['ip']) ? mb_substr((string)$b['ip'], 0, 45) : null,
+        ];
+        for ($attempt = 1; ; $attempt++) {
+            try {
+                return self::insert($row, $ownTransaction);
+            } catch (PDOException $ex) {
+                // two visitors racing for the last place: InnoDB picks one as deadlock victim; try once more, then say it is taken
+                $deadlock = in_array((string)($ex->errorInfo[1] ?? ''), ['1213', '1205'], true) || $ex->getCode() === '40001';
+                if ($deadlock && $ownTransaction && $attempt === 1) {
+                    continue;
+                }
+                throw new RuntimeException('Bu saat az önce doldu ya da kaydedilemedi. Lütfen başka bir saat seçin.');
+            }
+        }
+    }
+
+    private static function insert(array $row, bool $ownTransaction): int
+    {
         $pdo = DB::pdo();
-        $pdo->beginTransaction();
+        if ($ownTransaction) {
+            $pdo->beginTransaction();
+        }
         try {
             if (self::managed()) {
-                $c = self::config();
                 // lock the slot's rows so a parallel request waits for this one
-                $n = (int)DB::value("SELECT COUNT(*) FROM {bookings} WHERE date = ? AND time = ? AND status <> 'cancelled' FOR UPDATE", [$date, $time]);
-                if ($n >= $c['capacity'] || !self::isAvailable($date, $time)) {
+                $n = (int)DB::value("SELECT COUNT(*) FROM {bookings} WHERE date = ? AND time = ? AND status <> 'cancelled' FOR UPDATE", [$row['date'], $row['time']]);
+                if ($n >= self::config()['capacity'] || !self::isAvailable($row['date'], $row['time'])) {
                     throw new RuntimeException('Bu saat dolu ya da randevuya kapalı. Lütfen başka bir saat seçin.');
                 }
             }
             $now = date('Y-m-d H:i:s');
-            $id = DB::insert('bookings', [
-                'name' => mb_substr($name, 0, 150), 'phone' => $b['phone'] ?? null, 'email' => $b['email'] ?? null,
-                'service' => isset($b['service']) && $b['service'] !== '' ? mb_substr((string)$b['service'], 0, 200) : null,
-                'date' => $date, 'time' => $time, 'guests' => isset($b['guests']) ? (int)$b['guests'] : null,
-                'note' => isset($b['note']) && $b['note'] !== '' ? mb_substr((string)$b['note'], 0, 5000) : null,
-                'status' => self::managed() && self::config()['auto'] ? 'confirmed' : 'pending',
-                'message_id' => $b['message_id'] ?? null, 'ip' => $b['ip'] ?? null, 'created_at' => $now, 'updated_at' => $now,
+            $id = DB::insert('bookings', $row + [
+                'status' => self::managed() && self::config()['auto'] ? 'confirmed' : 'pending', 'created_at' => $now, 'updated_at' => $now,
             ]);
-            $pdo->commit();
+            if ($ownTransaction) {
+                $pdo->commit();
+            }
             return $id;
         } catch (Throwable $ex) {
-            $pdo->rollBack();
+            if ($ownTransaction && $pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
             throw $ex;
         }
     }

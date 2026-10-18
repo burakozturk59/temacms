@@ -9,7 +9,7 @@ DirectoryIndex index.php
     RewriteRule ^config\.php$ - [F,L]
     RewriteRule ^themes/.*\.php$ - [F,L]
     RewriteRule ^admin/.*\.php$ - [F,L]
-    RewriteRule ^(tests|tools|docs|dist)(/|$) - [F,L]
+    RewriteRule ^(tests|tools|docs|dist)/ - [F,L]
     RewriteRule ^(.*/)?\.(git|env|htaccess) - [F,L]
 
     # Everything that is not a real file goes to the front controller

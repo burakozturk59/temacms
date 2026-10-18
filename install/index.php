@@ -81,6 +81,17 @@ if (is_post()) {
             $pdo = DB::connect($db);
             Schema::install($pdo, $db['prefix']);
 
+            DB::query('DELETE FROM {users} WHERE email = ?', [$email]);
+            DB::insert('users', [
+                'name' => $name, 'email' => $email, 'password' => password_hash($pass, PASSWORD_DEFAULT),
+                'role' => 'admin', 'created_at' => date('Y-m-d H:i:s'),
+            ]);
+
+            $imp = new Importer($S['theme'], $S['site']['download']);
+            $imp->run(true, ['site_title' => $site]);
+            Settings::set('notify_email', $email);
+
+            // config.php is written last: if the import fails the installer can simply be run again
             $config = [
                 'db' => $db,
                 'admin_path' => $adminPath,
@@ -93,16 +104,6 @@ if (is_post()) {
                 throw new RuntimeException('config.php yazılamadı. Ana klasöre yazma izni verin.');
             }
             @chmod(CONFIG_FILE, 0640);
-
-            DB::query('DELETE FROM {users} WHERE email = ?', [$email]);
-            DB::insert('users', [
-                'name' => $name, 'email' => $email, 'password' => password_hash($pass, PASSWORD_DEFAULT),
-                'role' => 'admin', 'created_at' => date('Y-m-d H:i:s'),
-            ]);
-
-            $imp = new Importer($S['theme'], $S['site']['download']);
-            $imp->run(true, ['site_title' => $site]);
-            Settings::set('notify_email', $email);
 
             file_put_contents(STORAGE . '/installed.lock', date('c'));
             // the files this install shipped with, so the first update can also remove files a release dropped

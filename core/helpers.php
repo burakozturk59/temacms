@@ -269,52 +269,63 @@ function sanitize_html(string $html): array
     }
     $doc = new DOMDocument();
     $prev = libxml_use_internal_errors(true);
-    $doc->loadHTML('<?xml encoding="UTF-8"><div>' . $html . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD | LIBXML_NONET);
+    // a wrapper the input cannot close (a stray "</div>" would close a <div> wrapper and drop the rest)
+    $doc->loadHTML('<?xml encoding="UTF-8"><temacms-root>' . $html . '</temacms-root>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD | LIBXML_NONET);
     libxml_clear_errors();
     libxml_use_internal_errors($prev);
-    $root = null;
-    foreach ($doc->childNodes as $n) {
-        if ($n instanceof DOMElement) {
-            $root = $n;
-            break;
-        }
-    }
+    $root = $doc->getElementsByTagName('temacms-root')->item(0);
     if (!$root) {
         return ['', 1];
     }
     $removed = 0;
-    $walk = function (DOMNode $parent) use (&$walk, &$removed, $allowed, $drop): void {
-        foreach (iterator_to_array($parent->childNodes) as $node) {
-            if ($node instanceof DOMElement) {
-                $tag = strtolower($node->localName ?? '');
+    // single pass: an unknown wrapper's children move up in place and are processed next (linear time and memory)
+    $clean = function (DOMNode $parent) use (&$clean, &$removed, $allowed, $drop): void {
+        $child = $parent->firstChild;
+        while ($child) {
+            $next = $child->nextSibling;
+            if ($child instanceof DOMElement) {
+                $tag = strtolower($child->localName ?? '');
                 if (!in_array($tag, $allowed, true)) {
                     $removed++;
                     if (in_array($tag, $drop, true)) {
-                        $parent->removeChild($node);
+                        $parent->removeChild($child);
+                        $child = $next;
                         continue;
                     }
-                    while ($node->firstChild) { // unknown wrapper: keep its text, drop the tag
-                        $parent->insertBefore($node->firstChild, $node);
+                    $first = $child->firstChild;
+                    while ($child->firstChild) {
+                        $parent->insertBefore($child->firstChild, $child);
                     }
-                    $next = $node->previousSibling;
-                    $parent->removeChild($node);
-                    $walk($parent); // re-walk to clean the moved children
-                    return;
+                    $parent->removeChild($child);
+                    $child = $first ?? $next;
+                    continue;
                 }
-                foreach (iterator_to_array($node->attributes) as $attr) {
-                    $keep = $tag === 'a' && strtolower($attr->name) === 'href' && safe_href($attr->value);
-                    if (!$keep) {
-                        $node->removeAttribute($attr->name);
+                $blank = false;
+                foreach (iterator_to_array($child->attributes) as $attr) {
+                    $name = strtolower($attr->name);
+                    if ($tag === 'a' && $name === 'href' && safe_href($attr->value)) {
+                        continue;
+                    }
+                    if ($tag === 'a' && $name === 'target' && $attr->value === '_blank') {
+                        $blank = true;
+                        continue;
+                    }
+                    $child->removeAttribute($attr->name);
+                    if (!($tag === 'a' && $name === 'rel')) { // rel is rewritten below, not a removal of content
                         $removed++;
                     }
                 }
-                $walk($node);
-            } elseif ($node instanceof DOMComment || $node instanceof DOMProcessingInstruction || $node instanceof DOMCdataSection) {
-                $parent->removeChild($node);
+                if ($blank) {
+                    $child->setAttribute('rel', 'noopener noreferrer');
+                }
+                $clean($child);
+            } elseif ($child instanceof DOMComment || $child instanceof DOMProcessingInstruction || $child instanceof DOMCdataSection) {
+                $parent->removeChild($child);
             }
+            $child = $next;
         }
     };
-    $walk($root);
+    $clean($root);
     $out = '';
     foreach ($root->childNodes as $child) {
         $out .= $doc->saveHTML($child);
@@ -357,7 +368,7 @@ function rate_ip(string $ip): string
 /** Google Maps embed address (Haritalar → Paylaş → Harita yerleştir). */
 function valid_map_embed(string $v): bool
 {
-    return (bool)preg_match('#^https://(www\.)?google\.(com|com\.tr)/maps/embed(\?|/|$)#', $v);
+    return (bool)preg_match('#^https://(www\.)?google\.(com|com\.tr|de|fr|nl|it|es|at|ch|be|co\.uk|az|com\.cy|ru)/maps/(d/)?embed(\?|/|$)#', $v);
 }
 
 function json_out(mixed $data, int $code = 200): never

@@ -175,25 +175,32 @@ final class Site
             $subject = $booking === 'reservation' ? 'Rezervasyon talebi' : 'Randevu talebi';
         }
         $bookingId = null;
-        if ($booking !== 'none') {
-            try {
-                // checked again under a lock: the last place may have been taken a moment ago
-                $bookingId = Booking::create([
-                    'name' => $name, 'phone' => $phone, 'email' => $email, 'service' => $subject, 'date' => $meta['date'], 'time' => $meta['time'],
-                    'guests' => $meta['guests'] ?? null, 'note' => $msg, 'ip' => client_ip(),
-                ]);
-            } catch (RuntimeException $ex) {
-                $finish('invalid', ['time' => $ex->getMessage()]);
-            }
-            $meta['booking_id'] = $bookingId;
-        }
-        $messageId = DB::insert('messages', [
+        $pdo = DB::pdo();
+        $row = [
             'name' => $name, 'email' => $email, 'phone' => $phone, 'subject' => $subject,
             'message' => $msg !== '' ? $msg : '—', 'page' => mb_substr($back, 0, 200), 'ip' => rate_ip(client_ip()),
-            'meta' => $meta ? json_encode($meta, JSON_UNESCAPED_UNICODE) : null, 'created_at' => date('Y-m-d H:i:s'),
-        ]);
-        if ($bookingId) {
-            DB::update('bookings', ['message_id' => $messageId], ['id' => $bookingId]);
+            'meta' => null, 'created_at' => date('Y-m-d H:i:s'),
+        ];
+        if ($booking !== 'none') {
+            // booking and message are stored together: a failed message insert must not leave the slot taken
+            $pdo->beginTransaction();
+            try {
+                $bookingId = Booking::create([
+                    'name' => $name, 'phone' => $phone, 'email' => $email, 'service' => $subject, 'date' => $meta['date'], 'time' => $meta['time'],
+                    'guests' => $meta['guests'] ?? null, 'note' => $msg, 'ip' => rate_ip(client_ip()),
+                ], false);
+                $meta['booking_id'] = $bookingId;
+                $messageId = DB::insert('messages', ['meta' => json_encode($meta, JSON_UNESCAPED_UNICODE)] + $row);
+                DB::update('bookings', ['message_id' => $messageId], ['id' => $bookingId]);
+                $pdo->commit();
+            } catch (Throwable $ex) {
+                if ($pdo->inTransaction()) {
+                    $pdo->rollBack();
+                }
+                $finish('invalid', ['time' => $ex instanceof PDOException ? 'Bu saat az önce doldu ya da kaydedilemedi. Lütfen başka bir saat seçin.' : $ex->getMessage()]);
+            }
+        } else {
+            $messageId = DB::insert('messages', ['meta' => $meta ? json_encode($meta, JSON_UNESCAPED_UNICODE) : null] + $row);
         }
         $to = (string)setting('notify_email', '');
         // at most 30 notification mails an hour: a flood fills the inbox list, not the mailbox (and keeps SMTP off blacklists)

@@ -24,8 +24,14 @@ final class AutoBackup
             return;
         }
         register_shutdown_function(function () use ($root) {
+            if (session_status() === PHP_SESSION_ACTIVE) {
+                session_write_close(); // the visitor's next request must not wait for this backup's session lock
+            }
+            ignore_user_abort(true);
             if (function_exists('fastcgi_finish_request')) {
-                @fastcgi_finish_request(); // the visitor does not wait for the backup
+                @fastcgi_finish_request(); // PHP-FPM: the visitor does not wait for the backup
+            } elseif (function_exists('litespeed_finish_request')) {
+                @litespeed_finish_request(); // LiteSpeed (Hostinger)
             }
             $lock = @fopen(rtrim($root, '/') . '/storage/auto-backup.lock', 'c');
             if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) {
@@ -54,6 +60,14 @@ final class AutoBackup
         if (!is_dir($base) && !mkdir($base, 0755, true)) {
             throw new RuntimeException('Yedek klasörü oluşturulamadı.');
         }
+        // a backup killed midway (timeout, OOM) leaves a folder without "complete": remove those, and mark the
+        // attempt first so a dying backup is retried in an hour instead of on every request
+        foreach (glob("$base/gunluk-*", GLOB_ONLYDIR) ?: [] as $old) {
+            if (!is_file("$old/complete") && filemtime($old) < time() - 3600) {
+                Backup::rmdir($old);
+            }
+        }
+        Settings::set('auto_backup_last', time() - self::INTERVAL + 3600);
         $id = 'gunluk-' . date('Ymd-His') . '-' . bin2hex(random_bytes(4));
         $dir = "$base/$id";
         mkdir($dir, 0755);

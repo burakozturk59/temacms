@@ -1081,8 +1081,10 @@ final class Admin
         Auth::require(true);
         if (self::confirmPassword()) {
             try {
+                AutoBackup::find(ROOT, $id) ?? throw new RuntimeException('Yedek bulunamadı.');
+                AutoBackup::run(ROOT); // the current state first, so a wrong restore can be undone
                 AutoBackup::restore(ROOT, $id);
-                flash('success', 'Veritabanı yedeği geri yüklendi.');
+                flash('success', 'Veritabanı yedeği geri yüklendi. Geri yüklemeden önceki hal de yedeklendi.');
             } catch (Throwable $ex) {
                 flash('error', $ex->getMessage());
             }
