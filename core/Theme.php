@@ -187,6 +187,20 @@ final class Theme
         return self::layout($html, ['seo' => ['type' => 'item', 'item' => $item, 'coll' => $coll]]);
     }
 
+    /** /blog listing (one page of posts). */
+    public static function renderBlog(array $data): string
+    {
+        $desc = (string)setting('blog_description', '');
+        return self::layout(self::partial('blog', $data), ['seo' => ['type' => 'blog', 'page' => [
+            'title' => Blog::title(), 'seo' => $desc !== '' ? json_encode(['description' => $desc], JSON_UNESCAPED_UNICODE) : null,
+        ]]]);
+    }
+
+    public static function renderPost(array $post): string
+    {
+        return self::layout(self::partial('post', ['post' => $post]), ['seo' => Blog::seoContext($post)]);
+    }
+
     public static function renderNotFound(): string
     {
         return self::layout(self::partial('404'), ['seo' => ['type' => '404']]);

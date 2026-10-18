@@ -20,6 +20,7 @@ $slug = Theme::active();
 <script>(function(d){var r=d.documentElement;r.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)r.classList.add('intro-pending');setTimeout(function(){if(!r.classList.contains('js-ready'))r.classList.add('js-fallback');r.classList.remove('intro-pending')},2500)})(document)</script>
 <?= Theme::headAssets() ?>
 <?= Theme::preloadTag() ?>
+<?php if (!DemoPreview::active()): ?><link rel="alternate" type="application/rss+xml" title="<?= e(Blog::title() . ' — ' . setting('site_title')) ?>" href="<?= e(url('blog/feed.xml')) ?>"><?php endif; ?>
 </head>
 <body class="theme-<?= e($slug) ?><?= mobile_app_enabled() ? ' has-app' : '' ?><?= !empty($meta['overlay']) ? ' header-overlay' : '' ?> <?= e(motion_classes()) ?>">
 <?= Seo::analyticsBody() ?>

@@ -126,6 +126,7 @@
     "text",
     "scroll_story",
     "scroll_gallery",
-    "scroll_text"
+    "scroll_text",
+    "blog_latest"
   ]
 }

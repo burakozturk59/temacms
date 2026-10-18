@@ -223,6 +223,14 @@ Sayfa ve ürün düzenleyicide **SEO ayarları**: SEO başlığı, açıklama (k
   - Form alanlarında etiket, `aria-invalid` ve `aria-describedby` var; durum mesajları `aria-live` ile duyurulur.
   - Görsellerde alt metin, simge butonlarda erişilebilir ad bulunur.
 
+## Blog
+
+- **Panel → Blog:** yazı listesi ve düzenleyici. Alanlar: başlık, özet, içerik (zengin metin), kapak, durum, yayın tarihi (ileri tarih = zamanlanmış yazı), adres, SEO başlığı/açıklaması, "aramada gösterme".
+- **Site:** `/blog` (sayfalı liste, `?sayfa=2`), `/blog/<adres>` (yazı; `BlogPosting` yapılandırılmış verisi, okuma süresi, diğer yazılar), `/blog/feed.xml` (RSS; sayfa başlığında otomatik bağlantı).
+- **Sitemap:** yazılar `sitemap-blog.xml` içinde.
+- **Bölüm:** "Son blog yazıları" her temada kullanılabilir; yazı yoksa görünmez. Menüye `/blog` bağlantısı elle eklenir.
+- **Ayarlar → Blog:** başlık, açıklama, sayfa başına yazı.
+
 ## Randevu ve rezervasyon
 
 İletişim bölümünde form türü "Randevu" ya da "Rezervasyon" seçiliyse:

@@ -25,6 +25,9 @@ final class Site
             self::slots();
         }
         Redirects::handle($path);
+        if ($path === 'blog' || str_starts_with($path, 'blog/')) {
+            self::blog($path);
+        }
 
         // Single page
         if ($path === '') {
@@ -206,6 +209,33 @@ final class Site
             Mailer::send($to, ($subject ?: 'Yeni mesaj') . ': ' . $name, implode("\n", $lines) . "\n\n" . $msg, $email);
         }
         $finish('ok');
+    }
+
+    /** /blog, /blog/<slug>, /blog/feed.xml */
+    private static function blog(string $path): never
+    {
+        if ($path === 'blog/feed.xml') {
+            header('Content-Type: application/rss+xml; charset=utf-8');
+            echo Blog::rss();
+            exit;
+        }
+        if ($path === 'blog') {
+            $page = max(1, (int)($_GET['sayfa'] ?? 1));
+            $data = Blog::published($page);
+            if ($page > 1 && !$data['posts']) {
+                abort(404);
+            }
+            echo Theme::renderBlog($data);
+            exit;
+        }
+        $slug = substr($path, 5);
+        $post = !str_contains($slug, '/') ? Blog::find($slug, isset($_GET['preview']) && Auth::check()) : null;
+        if (!$post) {
+            Redirects::log404($path);
+            abort(404);
+        }
+        echo Theme::renderPost($post);
+        exit;
     }
 
     /** Free times of a day for the booking form: GET form/slots?date=YYYY-MM-DD */

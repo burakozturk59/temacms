@@ -801,6 +801,63 @@ final class Admin
         redirect(admin_url('themes'));
     }
 
+    /* ---------- blog ---------- */
+
+    private static function postFields(): array
+    {
+        return [
+            ['name' => 'title', 'type' => 'text', 'label' => 'Başlık', 'wide' => true],
+            ['name' => 'excerpt', 'type' => 'textarea', 'label' => 'Kısa özet', 'help' => 'Listede ve arama sonuçlarında görünür (en fazla 500 karakter).', 'wide' => true],
+            ['name' => 'content', 'type' => 'richtext', 'label' => 'Yazı', 'wide' => true],
+            ['name' => 'cover', 'type' => 'image', 'label' => 'Kapak görseli'],
+            ['name' => 'status', 'type' => 'select', 'label' => 'Durum', 'options' => ['draft' => 'Taslak', 'published' => 'Yayında'], 'default' => 'draft'],
+            ['name' => 'published_at', 'type' => 'text', 'label' => 'Yayın tarihi', 'placeholder' => date('Y-m-d H:i'), 'help' => 'İleri bir tarih verirseniz yazı o zaman görünür.'],
+            ['name' => 'slug', 'type' => 'text', 'label' => 'Adres', 'help' => 'Boş bırakılırsa başlıktan oluşturulur: /blog/adres'],
+            ['name' => 'seo_title', 'type' => 'text', 'label' => 'SEO başlığı (isteğe bağlı)'],
+            ['name' => 'seo_description', 'type' => 'textarea', 'label' => 'SEO açıklaması (isteğe bağlı)'],
+            ['name' => 'noindex', 'type' => 'toggle', 'label' => 'Arama motorlarında gösterme', 'default' => '0'],
+        ];
+    }
+
+    public static function posts(): never
+    {
+        $rows = DB::all('SELECT id, title, slug, status, published_at, updated_at FROM {posts} ORDER BY published_at DESC, id DESC LIMIT 500');
+        self::view('posts', compact('rows'), 'Blog yazıları');
+    }
+
+    public static function postEdit(int $id): never
+    {
+        $post = $id ? DB::one('SELECT * FROM {posts} WHERE id = ?', [$id]) : null;
+        if ($id && !$post) {
+            self::notFound();
+        }
+        if (is_post()) {
+            try {
+                $newId = Blog::save((array)($_POST['p'] ?? []), $id);
+                flash('success', $id ? 'Yazı kaydedildi.' : 'Yazı oluşturuldu.');
+                redirect(admin_url('posts/edit/' . $newId));
+            } catch (Throwable $ex) {
+                flash('error', $ex->getMessage());
+                redirect(admin_url($id ? 'posts/edit/' . $id : 'posts/new'));
+            }
+        }
+        $seo = json_decode((string)($post['seo'] ?? ''), true) ?: [];
+        $values = $post ? [
+            'title' => $post['title'], 'slug' => $post['slug'], 'excerpt' => (string)$post['excerpt'], 'content' => (string)$post['content'],
+            'cover' => (string)$post['cover'], 'status' => $post['status'], 'published_at' => substr($post['published_at'], 0, 16),
+            'seo_title' => $seo['title'] ?? '', 'seo_description' => $seo['description'] ?? '', 'noindex' => ($seo['noindex'] ?? '') === '1' ? '1' : '0',
+        ] : ['published_at' => date('Y-m-d H:i'), 'status' => 'draft'];
+        $fields = self::postFields();
+        self::view('post_edit', compact('post', 'values', 'fields'), $post ? 'Yazıyı düzenle' : 'Yeni yazı');
+    }
+
+    public static function postDelete(int $id): never
+    {
+        DB::delete('posts', ['id' => $id]);
+        flash('success', 'Yazı silindi.');
+        redirect(admin_url('posts'));
+    }
+
     /* ---------- bookings ---------- */
 
     public static function bookings(): never
@@ -1098,6 +1155,11 @@ final class Admin
                 ['name' => 'cookie_title', 'type' => 'text', 'label' => 'Pencere başlığı', 'placeholder' => 'Çerezleri kullanıyoruz'],
                 ['name' => 'privacy_url', 'type' => 'url', 'label' => 'Aydınlatma metni sayfası', 'placeholder' => '/kvkk-aydinlatma-metni'],
                 ['name' => 'cookie_text', 'type' => 'textarea', 'label' => 'Pencere metni', 'wide' => true, 'placeholder' => 'Sitemizin düzgün çalışması için zorunlu çerezler, ziyaretleri anlamamız için ise izniniz olursa analiz çerezleri kullanıyoruz.'],
+            ],
+            'Blog' => [
+                ['name' => 'blog_title', 'type' => 'text', 'label' => 'Blog başlığı', 'placeholder' => 'Blog'],
+                ['name' => 'blog_description', 'type' => 'textarea', 'label' => 'Blog açıklaması', 'help' => '/blog sayfasının üstünde ve arama sonuçlarında görünür.'],
+                ['name' => 'blog_per_page', 'type' => 'number', 'label' => 'Sayfa başına yazı', 'min' => 1, 'max' => 48, 'placeholder' => '9'],
             ],
             'Randevu' => array_merge([
                 ['name' => 'booking_manage', 'type' => 'toggle', 'label' => 'Randevuları yönet (boş saatleri göster, çakışmayı engelle)', 'default' => '1', 'help' => 'Açıkken iletişim bölümündeki randevu/rezervasyon formu yalnızca aşağıdaki gün ve saatlerdeki boş zamanları gösterir; aynı saate fazla randevu alınmaz. Gelen randevular Randevular sayfasında.'],

@@ -56,7 +56,7 @@ final class Seo
         if ($type === '404') {
             return self::template('Sayfa bulunamadı %sep% %site%', []);
         }
-        $key = ['home' => 'seo_title_home', 'item' => 'seo_title_item'][$type] ?? 'seo_title_page';
+        $key = ['home' => 'seo_title_home', 'item' => 'seo_title_item', 'post' => 'seo_title_item'][$type] ?? 'seo_title_page';
         $tpl = (string)setting($key, '') ?: self::DEFAULT_TITLES[$key];
         return self::template($tpl, self::vars($ctx));
     }
@@ -386,7 +386,12 @@ final class Seo
     public static function breadcrumbs(array $ctx): array
     {
         $trail = [['Ana sayfa', full_url('')]];
-        if (($ctx['type'] ?? '') === 'item' && !empty($ctx['coll'])) {
+        if (($ctx['type'] ?? '') === 'post') {
+            $trail[] = [Blog::title(), full_url('blog')];
+            $trail[] = [$ctx['item']['title'], self::canonical($ctx)];
+        } elseif (($ctx['type'] ?? '') === 'blog') {
+            $trail[] = [Blog::title(), full_url('blog')];
+        } elseif (($ctx['type'] ?? '') === 'item' && !empty($ctx['coll'])) {
             if ($listing = self::listingPage((string)$ctx['coll']['key'])) {
                 $trail[] = [nohl($listing['title']), full_url($listing['slug'])];
             }
@@ -459,6 +464,14 @@ final class Seo
 
         if ($type === 'item' && !empty($ctx['coll'])) {
             $graph[] = self::itemNode($ctx, $canonical, $image, $desc);
+        }
+        if ($type === 'post') {
+            $graph[] = array_filter([
+                '@type' => 'BlogPosting', '@id' => $canonical . '#article', 'headline' => mb_substr((string)$ctx['item']['title'], 0, 110),
+                'description' => $desc, 'image' => $image ?: null, 'url' => $canonical, 'mainEntityOfPage' => ['@id' => $canonical . '#webpage'],
+                'datePublished' => date('c', strtotime((string)$ctx['item']['published_at'])), 'dateModified' => date('c', strtotime((string)$ctx['item']['updated_at'])),
+                'author' => ['@id' => full_url('') . '#organization'], 'publisher' => ['@id' => full_url('') . '#organization'], 'inLanguage' => 'tr-TR',
+            ]);
         }
         foreach ($ctx['sections'] ?? [] as $sec) {
             if (($sec['type'] ?? '') === 'price_list' && !empty($sec['data']['collection'])) {

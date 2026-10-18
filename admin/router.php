@@ -60,6 +60,10 @@ match (true) {
     $route === 'media' && $seg[1] === 'alt' && is_post() => Admin::mediaAlt($id),
     $route === 'media' && $seg[1] === 'crop' && is_post() => Admin::mediaCrop($id),
 
+    $route === 'posts' && !isset($seg[1]) => Admin::posts(),
+    $route === 'posts' && $seg[1] === 'new' => Admin::postEdit(0),
+    $route === 'posts' && $seg[1] === 'edit' => Admin::postEdit($id),
+    $route === 'posts' && $seg[1] === 'delete' && is_post() => Admin::postDelete($id),
     $route === 'bookings' && !isset($seg[1]) => Admin::bookings(),
     $route === 'bookings' && $seg[1] === 'status' && is_post() => Admin::bookingStatus($id),
     $route === 'messages' && !isset($seg[1]) => Admin::messages(),
